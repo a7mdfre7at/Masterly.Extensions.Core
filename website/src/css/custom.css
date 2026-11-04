@@ -1,0 +1,756 @@
+/*
+ * Masterly.Extensions.Core theme.
+ * Semantic tokens (--mec-*) are defined once per color mode; Infima variables and components read from them.
+ * Every text/background pair below meets WCAG 2.1 AA (4.5:1 for body text and links) in both modes.
+ */
+
+/* ---------- Tokens ---------- */
+
+:root {
+  /*
+   * Brand palette, taken from the logo: a teal gradient tile (#14A396 -> #115E59), pale-teal parentheses
+   * (#99F6E4), and one amber accent, the member-access dot (#FBBF24). Neutrals carry a slight teal bias so the
+   * whole site sits in the same hue family as the mark. The deep banner color (#0A3634) anchors the footer and the
+   * announcement bar.
+   */
+  --mec-brand-teal: #14a396;
+  --mec-brand-teal-deep: #115e59;
+  --mec-brand-tint: #99f6e4;
+  --mec-brand-amber: #fbbf24;
+  --mec-brand-banner: #0a3634;
+  --mec-brand-ink: #042f2e;
+  --mec-brand-product: #0f766e;
+  --mec-brand-product-dark: #5eead4;
+  --mec-gradient: linear-gradient(135deg, var(--mec-brand-teal) 0%, var(--mec-brand-teal-deep) 100%);
+  --mec-gradient-text: linear-gradient(100deg, #0f766e 0%, #0d9488 45%, #115e59 100%);
+
+  --mec-bg: #ffffff;
+  --mec-surface: #f4faf9;
+  --mec-surface-raised: #ffffff;
+  --mec-surface-sunken: #eaf4f2;
+  --mec-ink: #042f2e;
+  --mec-ink-muted: #3b5755;
+  --mec-ink-faint: #587572;
+  --mec-border: #dcebe8;
+  --mec-border-strong: #b9d6d1;
+  --mec-accent: #0f766e;
+  --mec-accent-soft: rgba(20, 163, 150, 0.09);
+  --mec-accent-ring: rgba(20, 163, 150, 0.35);
+  --mec-pass: #047857;
+  --mec-pass-soft: rgba(16, 185, 129, 0.12);
+  --mec-pass-fill: #34d399;
+  --mec-broken: #be123c;
+  --mec-broken-soft: rgba(244, 63, 94, 0.1);
+  --mec-broken-fill: #fb7185;
+  --mec-skip: #b45309;
+  --mec-skip-soft: rgba(251, 191, 36, 0.16);
+  --mec-shadow-sm: 0 1px 2px rgba(4, 47, 46, 0.06);
+  --mec-shadow-md: 0 1px 2px rgba(4, 47, 46, 0.04), 0 8px 24px -8px rgba(4, 47, 46, 0.14);
+  --mec-shadow-lg: 0 2px 4px rgba(4, 47, 46, 0.04), 0 24px 48px -16px rgba(4, 47, 46, 0.2);
+  --mec-radius-sm: 6px;
+  --mec-radius: 10px;
+  --mec-radius-lg: 16px;
+  --mec-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --mec-duration: 200ms;
+
+  /* Dark surfaces that stay dark in both modes: code blocks (dark mode), footer and announcement bar. */
+  --mec-code-bg-dark: #0a1f1e;
+  --mec-footer-bg: var(--mec-brand-banner);
+  --mec-footer-border: rgba(94, 234, 212, 0.14);
+  --mec-footer-title: #5eead4;
+  --mec-footer-link: #cfe9e5;
+  --mec-footer-link-hover: #ffffff;
+  --mec-footer-muted: #93bdb7;
+  --mec-announcement-bg: linear-gradient(
+    90deg,
+    var(--mec-brand-banner),
+    var(--mec-brand-product) 50%,
+    var(--mec-brand-banner)
+  );
+  --mec-announcement-ink: #e6fffa;
+  --mec-announcement-link: #ffffff;
+
+  --ifm-color-primary: #0f766e;
+  --ifm-color-primary-dark: #0e6a63;
+  --ifm-color-primary-darker: #0d645e;
+  --ifm-color-primary-darkest: #0a524d;
+  --ifm-color-primary-light: #118279;
+  --ifm-color-primary-lighter: #12887f;
+  --ifm-color-primary-lightest: #149a90;
+
+  --ifm-background-color: var(--mec-bg);
+  --ifm-background-surface-color: var(--mec-surface);
+  --ifm-font-color-base: var(--mec-ink);
+  --ifm-color-content-secondary: var(--mec-ink-muted);
+  --ifm-font-family-base: 'IBM Plex Sans', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --ifm-font-family-monospace: 'JetBrains Mono', ui-monospace, 'Cascadia Code', 'SFMono-Regular', Consolas, monospace;
+  --ifm-font-size-base: 16px;
+  --ifm-line-height-base: 1.7;
+  --ifm-heading-font-weight: 650;
+  --ifm-heading-line-height: 1.25;
+  --ifm-h1-font-size: 2.5rem;
+  --ifm-h2-font-size: 1.65rem;
+  --ifm-h3-font-size: 1.25rem;
+  --ifm-code-font-size: 88%;
+  --ifm-code-border-radius: var(--mec-radius-sm);
+  --ifm-code-padding-horizontal: 0.35em;
+  --ifm-code-padding-vertical: 0.1em;
+  --ifm-pre-border-radius: var(--mec-radius);
+  --ifm-pre-padding: 1.1rem 1.25rem;
+  --ifm-global-radius: var(--mec-radius);
+  --ifm-global-shadow-lw: var(--mec-shadow-sm);
+  --ifm-global-shadow-md: var(--mec-shadow-md);
+  --ifm-toc-border-color: var(--mec-border);
+  --ifm-table-stripe-background: transparent;
+  --ifm-table-border-color: var(--mec-border);
+  --ifm-table-head-background: var(--mec-surface);
+  --ifm-hr-background-color: var(--mec-border);
+  --ifm-navbar-height: 4rem;
+  --ifm-navbar-background-color: rgba(255, 255, 255, 0.8);
+  --ifm-navbar-shadow: none;
+  --ifm-navbar-link-color: var(--mec-ink-muted);
+  /* The search box placeholder and its ctrl/K hint keys: 4.7:1 on the field in light mode, 6:1 in dark mode. */
+  --ifm-navbar-search-input-placeholder-color: var(--mec-ink-faint);
+  --ifm-navbar-search-input-background-color: var(--mec-surface);
+  --ifm-navbar-search-input-color: var(--mec-ink-muted);
+  --ifm-menu-color: var(--mec-ink-muted);
+  --ifm-menu-color-background-active: var(--mec-accent-soft);
+  --ifm-menu-color-background-hover: var(--mec-surface-sunken);
+  --ifm-footer-background-color: var(--mec-footer-bg);
+  --ifm-transition-fast: var(--mec-duration);
+  --docusaurus-highlighted-code-line-bg: rgba(20, 163, 150, 0.12);
+  --docusaurus-announcement-bar-height: auto;
+
+  /* Search matches: the amber of the logo's member-access dot, not the browser's default yellow. */
+  --mec-mark-bg: rgba(251, 191, 36, 0.38);
+  --mec-mark-ink: var(--mec-ink);
+  --mec-mark-underline: #b45309;
+}
+
+[data-theme='dark'] {
+  --mec-gradient-text: linear-gradient(100deg, #5eead4 0%, #99f6e4 50%, #2dd4bf 100%);
+
+  --mec-bg: #061716;
+  --mec-surface: #0a201f;
+  --mec-surface-raised: #0e2826;
+  --mec-surface-sunken: #041110;
+  --mec-ink: #e3f4f1;
+  --mec-ink-muted: #a6c7c2;
+  --mec-ink-faint: #7fa49f;
+  --mec-border: rgba(94, 234, 212, 0.14);
+  --mec-border-strong: rgba(94, 234, 212, 0.3);
+  --mec-accent: #5eead4;
+  --mec-accent-soft: rgba(45, 212, 191, 0.13);
+  --mec-accent-ring: rgba(94, 234, 212, 0.45);
+  --mec-pass: var(--mec-pass-fill);
+  --mec-pass-soft: rgba(52, 211, 153, 0.13);
+  --mec-broken: var(--mec-broken-fill);
+  --mec-broken-soft: rgba(251, 113, 133, 0.13);
+  --mec-skip: var(--mec-brand-amber);
+  --mec-skip-soft: rgba(251, 191, 36, 0.12);
+  --mec-shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.4);
+  --mec-shadow-md: 0 1px 2px rgba(0, 0, 0, 0.3), 0 8px 24px -8px rgba(0, 0, 0, 0.5);
+  --mec-shadow-lg: 0 2px 4px rgba(0, 0, 0, 0.3), 0 24px 48px -16px rgba(0, 0, 0, 0.6);
+  --mec-footer-bg: var(--mec-surface-sunken);
+
+  --ifm-color-primary: #5eead4;
+  --ifm-color-primary-dark: #45e6cd;
+  --ifm-color-primary-darker: #39e4c9;
+  --ifm-color-primary-darkest: #1fd8ba;
+  --ifm-color-primary-light: #77eedb;
+  --ifm-color-primary-lighter: #84f0df;
+  --ifm-color-primary-lightest: #a9f5e9;
+  --ifm-navbar-background-color: rgba(6, 23, 22, 0.75);
+  --docusaurus-highlighted-code-line-bg: rgba(94, 234, 212, 0.12);
+  --mec-mark-bg: rgba(251, 191, 36, 0.2);
+  --mec-mark-ink: #fde68a;
+  --mec-mark-underline: var(--mec-brand-amber);
+}
+
+/* ---------- Base ---------- */
+
+html {
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+body {
+  background-color: var(--mec-bg);
+  font-feature-settings: 'ss01', 'cv01';
+}
+
+::selection {
+  background: var(--mec-accent-ring);
+}
+
+:focus-visible {
+  outline: 2px solid var(--ifm-color-primary);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+a {
+  text-underline-offset: 0.2em;
+  transition: color var(--mec-duration) var(--mec-ease);
+}
+
+/* ---------- Announcement bar ---------- */
+
+div[class*='announcementBar_'] {
+  background: var(--mec-announcement-bg);
+  color: var(--mec-announcement-ink);
+  border-bottom: none;
+  font-size: 0.875rem;
+}
+
+div[class*='announcementBar_'] strong {
+  color: var(--mec-announcement-link);
+  font-weight: 650;
+}
+
+div[class*='announcementBar_'] a {
+  color: var(--mec-announcement-link);
+  font-weight: 600;
+  text-decoration: underline;
+  /* The amber accent from the logo's member-access dot. */
+  text-decoration-color: var(--mec-brand-amber);
+  text-decoration-thickness: 2px;
+}
+
+div[class*='announcementBar_'] a:hover {
+  text-decoration-color: currentColor;
+}
+
+div[class*='announcementBar_'] button {
+  color: var(--mec-announcement-ink);
+}
+
+/* ---------- Navbar ---------- */
+
+.navbar {
+  backdrop-filter: saturate(180%) blur(12px);
+  -webkit-backdrop-filter: saturate(180%) blur(12px);
+  border-bottom: 1px solid var(--mec-border);
+}
+
+.navbar__title {
+  font-weight: 650;
+  letter-spacing: -0.015em;
+  color: var(--mec-ink);
+}
+
+.navbar__logo {
+  height: 1.75rem;
+  margin-right: 0.6rem;
+}
+
+.navbar__link {
+  font-weight: 500;
+  font-size: 0.9375rem;
+}
+
+.navbar__link--active {
+  color: var(--mec-ink);
+}
+
+.navbar-version {
+  display: inline-flex;
+  align-items: center;
+  margin: 0 0.5rem;
+  padding: 0.15rem 0.55rem;
+  border: 1px solid var(--mec-border-strong);
+  border-radius: 999px;
+  font-family: var(--ifm-font-family-monospace);
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: var(--mec-ink-muted);
+  text-decoration: none;
+  transition: border-color var(--mec-duration) var(--mec-ease), color var(--mec-duration) var(--mec-ease);
+}
+
+.navbar-version:hover {
+  border-color: var(--ifm-color-primary);
+  color: var(--ifm-color-primary);
+  text-decoration: none;
+}
+
+.navbar-icon-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  padding: 0;
+  border-radius: 8px;
+}
+
+.navbar-icon-link:hover {
+  background: var(--mec-surface-sunken);
+}
+
+.navbar-icon-link::before {
+  content: '';
+  width: 1.25rem;
+  height: 1.25rem;
+  background-color: currentColor;
+  mask-repeat: no-repeat;
+  mask-position: center;
+  mask-size: contain;
+  -webkit-mask-repeat: no-repeat;
+  -webkit-mask-position: center;
+  -webkit-mask-size: contain;
+}
+
+.navbar-icon-link--github::before {
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 .3a12 12 0 0 0-3.8 23.4c.6.1.8-.3.8-.6v-2c-3.3.7-4-1.6-4-1.6-.6-1.4-1.4-1.8-1.4-1.8-1-.7.1-.7.1-.7 1.2 0 1.9 1.2 1.9 1.2 1 1.8 2.8 1.3 3.5 1 0-.8.4-1.3.7-1.6-2.7-.3-5.5-1.3-5.5-6 0-1.2.5-2.3 1.3-3.1-.2-.4-.6-1.6 0-3.2 0 0 1-.3 3.4 1.2a11.5 11.5 0 0 1 6 0c2.3-1.5 3.3-1.2 3.3-1.2.6 1.6.2 2.8 0 3.2.9.8 1.3 1.9 1.3 3.2 0 4.6-2.8 5.6-5.5 5.9.5.4.9 1 .9 2.2v3.3c0 .3.1.7.8.6A12 12 0 0 0 12 .3'/%3E%3C/svg%3E");
+  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 .3a12 12 0 0 0-3.8 23.4c.6.1.8-.3.8-.6v-2c-3.3.7-4-1.6-4-1.6-.6-1.4-1.4-1.8-1.4-1.8-1-.7.1-.7.1-.7 1.2 0 1.9 1.2 1.9 1.2 1 1.8 2.8 1.3 3.5 1 0-.8.4-1.3.7-1.6-2.7-.3-5.5-1.3-5.5-6 0-1.2.5-2.3 1.3-3.1-.2-.4-.6-1.6 0-3.2 0 0 1-.3 3.4 1.2a11.5 11.5 0 0 1 6 0c2.3-1.5 3.3-1.2 3.3-1.2.6 1.6.2 2.8 0 3.2.9.8 1.3 1.9 1.3 3.2 0 4.6-2.8 5.6-5.5 5.9.5.4.9 1 .9 2.2v3.3c0 .3.1.7.8.6A12 12 0 0 0 12 .3'/%3E%3C/svg%3E");
+}
+
+.navbar-icon-link--nuget::before {
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z'/%3E%3Cpath d='m3.3 7 8.7 5 8.7-5'/%3E%3Cpath d='M12 22V12'/%3E%3C/svg%3E");
+  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z'/%3E%3Cpath d='m3.3 7 8.7 5 8.7-5'/%3E%3Cpath d='M12 22V12'/%3E%3C/svg%3E");
+}
+
+/* Search box from @easyops-cn/docusaurus-search-local */
+.navbar__search-input {
+  border: 1px solid var(--mec-border-strong);
+  background-color: var(--mec-surface);
+  border-radius: 8px;
+  font-size: 0.875rem;
+  transition: border-color var(--mec-duration) var(--mec-ease), box-shadow var(--mec-duration) var(--mec-ease);
+}
+
+.navbar__search-input:focus {
+  border-color: var(--ifm-color-primary);
+  box-shadow: 0 0 0 3px var(--mec-accent-ring);
+  outline: none;
+}
+
+.navbar__search-input::placeholder {
+  color: var(--mec-ink-faint);
+  opacity: 1;
+}
+
+/* The ctrl / K hint keys beside the placeholder. */
+.navbar__search kbd {
+  border-color: var(--mec-border-strong) !important;
+  box-shadow: inset 0 -1px 0 var(--mec-border-strong) !important;
+  color: var(--mec-ink-faint) !important;
+}
+
+/* Search matches: on the search results page and on a page opened from a result. */
+mark {
+  padding: 0 0.1em;
+  border-radius: 3px;
+  background: var(--mec-mark-bg);
+  color: var(--mec-mark-ink);
+  box-shadow: inset 0 -1px 0 var(--mec-mark-underline);
+}
+
+article[class*='searchResultItem_'] {
+  border-bottom-color: var(--mec-border) !important;
+}
+
+article[class*='searchResultItem_'] h2 a {
+  text-decoration: none;
+}
+
+p[class*='searchResultItemSummary_'] {
+  color: var(--mec-ink-muted);
+}
+
+/* ---------- Sidebar ---------- */
+
+.theme-doc-sidebar-container {
+  border-right: 1px solid var(--mec-border) !important;
+}
+
+.theme-doc-sidebar-menu {
+  padding-top: 0.5rem;
+}
+
+.menu {
+  font-size: 0.9rem;
+}
+
+.menu__link {
+  border-radius: 7px;
+  padding: 0.35rem 0.75rem;
+  line-height: 1.45;
+  transition: background var(--mec-duration) var(--mec-ease), color var(--mec-duration) var(--mec-ease);
+}
+
+.menu__link--active:not(.menu__link--sublist) {
+  font-weight: 600;
+  color: var(--ifm-color-primary);
+}
+
+/* Top-level categories read as section headings. */
+.theme-doc-sidebar-item-category-level-1 {
+  margin-top: 1.1rem;
+}
+
+.theme-doc-sidebar-item-category-level-1 > .menu__list-item-collapsible > .menu__link {
+  font-size: 0.72rem;
+  font-weight: 650;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--mec-ink-faint);
+}
+
+.theme-doc-sidebar-item-category-level-1 > .menu__list-item-collapsible > .menu__link--active {
+  color: var(--mec-ink);
+}
+
+.theme-doc-sidebar-item-category-level-1 > .menu__list-item-collapsible:hover {
+  background: transparent;
+}
+
+.theme-doc-sidebar-item-category-level-1 > .menu__list {
+  margin-left: 0.75rem;
+  padding-left: 0.25rem;
+  border-left: 1px solid var(--mec-border);
+}
+
+.theme-doc-sidebar-item-link-level-1 {
+  margin-top: 1.1rem;
+}
+
+/* ---------- Doc content ---------- */
+
+.theme-doc-markdown h1 {
+  letter-spacing: -0.03em;
+  font-weight: 700;
+}
+
+.theme-doc-markdown > header + p,
+.theme-doc-markdown > header + .mec-lead {
+  font-size: 1.15rem;
+  line-height: 1.65;
+  color: var(--mec-ink-muted);
+}
+
+.markdown h2 {
+  margin-top: 3rem;
+  padding-top: 1.75rem;
+  border-top: 1px solid var(--mec-border);
+  letter-spacing: -0.02em;
+}
+
+.markdown h3 {
+  margin-top: 2.25rem;
+  letter-spacing: -0.01em;
+}
+
+.markdown > p,
+.markdown li {
+  color: var(--mec-ink);
+}
+
+.markdown strong {
+  font-weight: 600;
+}
+
+.markdown hr {
+  margin: 2.5rem 0;
+}
+
+.hash-link {
+  color: var(--mec-ink-faint);
+}
+
+/* Inline code */
+.markdown :not(pre) > code,
+.table-of-contents code {
+  border: 1px solid var(--mec-border);
+  background: var(--mec-surface-sunken);
+  color: var(--mec-ink);
+  font-weight: 500;
+  word-break: break-word;
+}
+
+/* Code blocks */
+.theme-code-block {
+  border: 1px solid var(--mec-border);
+  box-shadow: var(--mec-shadow-sm);
+}
+
+[data-theme='dark'] .theme-code-block {
+  background: var(--mec-code-bg-dark);
+}
+
+[data-theme='dark'] .theme-code-block pre {
+  background: var(--mec-code-bg-dark) !important;
+}
+
+.theme-code-block [class*='codeBlockTitle_'] {
+  font-family: var(--ifm-font-family-monospace);
+  font-size: 0.8rem;
+  font-weight: 500;
+  color: var(--mec-ink-muted);
+  border-bottom: 1px solid var(--mec-border) !important;
+  background: var(--mec-surface);
+}
+
+pre code {
+  font-size: 0.86rem;
+  line-height: 1.65;
+}
+
+/* Tables: the wrapper (src/theme/MDXComponents.js) owns the border, the rounded corners and sideways scrolling, so
+   the table fills it and its header shading and row dividers reach the border. */
+.mec-table-wrap {
+  max-width: 100%;
+  margin-bottom: var(--ifm-spacing-vertical);
+  overflow-x: auto;
+  border: 1px solid var(--mec-border);
+  border-radius: var(--mec-radius);
+}
+
+.markdown table {
+  display: table;
+  width: 100%;
+  margin: 0;
+  border-collapse: separate;
+  border-spacing: 0;
+  border: none;
+  font-size: 0.9rem;
+}
+
+/* A table written as raw HTML in MDX has no wrapper, so it keeps a border of its own. */
+.markdown :not(.mec-table-wrap) > table {
+  border: 1px solid var(--mec-border);
+  border-radius: var(--mec-radius);
+}
+
+.markdown table thead tr {
+  border-bottom: none;
+}
+
+.markdown table th {
+  background: var(--mec-surface);
+  font-weight: 600;
+  text-align: left;
+  color: var(--mec-ink);
+  border: none;
+  border-bottom: 1px solid var(--mec-border);
+  white-space: nowrap;
+}
+
+.markdown table td {
+  border: none;
+  border-top: 1px solid var(--mec-border);
+  vertical-align: top;
+}
+
+.markdown table tbody tr:first-child td {
+  border-top: none;
+}
+
+.markdown table tbody tr:hover {
+  background: var(--mec-surface);
+}
+
+.markdown table td:first-child code {
+  white-space: nowrap;
+}
+
+/* Admonitions */
+.theme-admonition {
+  border: 1px solid var(--mec-border);
+  border-left-width: 3px;
+  border-radius: var(--mec-radius);
+  box-shadow: none;
+  background: var(--mec-surface);
+  font-size: 0.95rem;
+}
+
+.theme-admonition-note {
+  border-left-color: var(--mec-ink-faint);
+}
+
+.theme-admonition-info {
+  border-left-color: var(--ifm-color-primary);
+  background: var(--mec-accent-soft);
+}
+
+.theme-admonition-tip {
+  border-left-color: var(--mec-pass);
+  background: var(--mec-pass-soft);
+}
+
+.theme-admonition-warning,
+.theme-admonition-caution {
+  border-left-color: var(--mec-skip);
+  background: var(--mec-skip-soft);
+}
+
+.theme-admonition-danger {
+  border-left-color: var(--mec-broken);
+  background: var(--mec-broken-soft);
+}
+
+.theme-admonition [class*='admonitionHeading_'] {
+  font-size: 0.75rem;
+  letter-spacing: 0.06em;
+  color: var(--mec-ink-muted);
+}
+
+.theme-admonition pre {
+  margin-bottom: 0;
+}
+
+/* Table of contents */
+.table-of-contents {
+  font-size: 0.84rem;
+  border-left: 1px solid var(--mec-border);
+  padding-left: 0;
+}
+
+.table-of-contents__left-border {
+  border-left: none;
+}
+
+.table-of-contents li {
+  margin: 0.3rem 0;
+}
+
+.table-of-contents__link {
+  display: block;
+  padding-left: 0.9rem;
+  margin-left: -1px;
+  border-left: 2px solid transparent;
+  color: var(--mec-ink-faint);
+}
+
+.table-of-contents__link:hover {
+  color: var(--mec-ink);
+}
+
+.table-of-contents__link--active {
+  color: var(--ifm-color-primary);
+  border-left-color: var(--ifm-color-primary);
+  font-weight: 500;
+}
+
+.table-of-contents ul {
+  padding-left: 0.75rem;
+}
+
+.table-of-contents > li > ul {
+  padding-left: 0.6rem;
+}
+
+/* Breadcrumbs */
+.breadcrumbs__link {
+  font-size: 0.8rem;
+  border-radius: 6px;
+}
+
+/* Cards (generated category pages, DocCardList) */
+.card {
+  border: 1px solid var(--mec-border);
+  background: var(--mec-surface-raised);
+  box-shadow: none;
+  transition: border-color var(--mec-duration) var(--mec-ease), transform var(--mec-duration) var(--mec-ease),
+    box-shadow var(--mec-duration) var(--mec-ease);
+}
+
+a.card:hover {
+  border-color: var(--ifm-color-primary);
+  box-shadow: var(--mec-shadow-md);
+  transform: translateY(-2px);
+}
+
+.card h2 {
+  border-top: none;
+  margin-top: 0;
+  padding-top: 0;
+  font-size: 1.05rem;
+}
+
+/* Previous / next */
+.pagination-nav__link {
+  border-color: var(--mec-border);
+  border-radius: var(--mec-radius);
+  transition: border-color var(--mec-duration) var(--mec-ease), box-shadow var(--mec-duration) var(--mec-ease);
+}
+
+.pagination-nav__link:hover {
+  border-color: var(--ifm-color-primary);
+  box-shadow: var(--mec-shadow-md);
+}
+
+.pagination-nav__sublabel {
+  font-size: 0.75rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--mec-ink-faint);
+}
+
+.theme-doc-footer {
+  margin-top: 3rem;
+  font-size: 0.85rem;
+}
+
+/* Tabs inside docs */
+.tabs {
+  border-bottom: 1px solid var(--mec-border);
+}
+
+.tabs__item {
+  border-radius: 6px 6px 0 0;
+  padding: 0.5rem 1rem;
+  font-weight: 500;
+  font-size: 0.9rem;
+}
+
+.tabs__item--active {
+  border-bottom-color: var(--ifm-color-primary);
+}
+
+/* ---------- Footer ---------- */
+
+.footer {
+  border-top: 1px solid var(--mec-footer-border);
+}
+
+/* --mec-footer-bg is the deep banner teal in light mode and the sunken surface in dark mode. */
+.footer--dark {
+  --ifm-footer-background-color: var(--mec-footer-bg);
+}
+
+.footer__title {
+  font-size: 0.75rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--mec-footer-title);
+}
+
+.footer__link-item {
+  color: var(--mec-footer-link);
+  font-size: 0.9rem;
+}
+
+.footer__link-item:hover {
+  color: var(--mec-footer-link-hover);
+}
+
+.footer__copyright {
+  font-size: 0.8rem;
+  color: var(--mec-footer-muted);
+}
+
+/* ---------- Motion preferences ---------- */
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

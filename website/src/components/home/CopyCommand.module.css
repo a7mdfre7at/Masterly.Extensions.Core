@@ -1,0 +1,65 @@
+.command {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.75rem;
+  max-width: 100%;
+  padding: 0.4rem 0.4rem 0.4rem 1rem;
+  border: 1px solid var(--mec-border-strong);
+  border-radius: var(--mec-radius);
+  background: var(--mec-surface-raised);
+  box-shadow: var(--mec-shadow-sm);
+  font-family: var(--ifm-font-family-monospace);
+  font-size: 0.875rem;
+}
+
+.prompt {
+  color: var(--mec-ink-faint);
+  user-select: none;
+}
+
+.text {
+  overflow-x: auto;
+  white-space: nowrap;
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--mec-ink);
+  font-size: inherit;
+}
+
+.button {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  border: 1px solid transparent;
+  border-radius: 7px;
+  background: var(--mec-surface-sunken);
+  color: var(--mec-ink-muted);
+  cursor: pointer;
+  transition: background var(--mec-duration) var(--mec-ease), color var(--mec-duration) var(--mec-ease),
+    border-color var(--mec-duration) var(--mec-ease);
+}
+
+.button:hover {
+  border-color: var(--mec-border-strong);
+  color: var(--mec-ink);
+}
+
+.copied,
+.copied:hover {
+  border-color: transparent;
+  background: var(--mec-pass-soft);
+  color: var(--mec-pass);
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}

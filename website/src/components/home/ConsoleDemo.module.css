@@ -1,0 +1,251 @@
+.window {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid var(--mec-border-strong);
+  border-radius: var(--mec-radius-lg);
+  background: var(--mec-surface-raised);
+  box-shadow: var(--mec-shadow-lg);
+  text-align: left;
+}
+
+[data-theme='dark'] .window {
+  background: var(--mec-code-bg-dark);
+  box-shadow: var(--mec-shadow-lg), 0 0 0 1px rgba(94, 234, 212, 0.05), 0 30px 80px -30px rgba(20, 163, 150, 0.4);
+}
+
+.titleBar {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.6rem 0.75rem 0.6rem 1rem;
+  border-bottom: 1px solid var(--mec-border);
+  background: var(--mec-surface);
+}
+
+.dots {
+  display: inline-flex;
+  gap: 6px;
+}
+
+.dots span {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--mec-border-strong);
+}
+
+.fileName {
+  font-family: var(--ifm-font-family-monospace);
+  font-size: 0.8rem;
+  font-weight: 500;
+  color: var(--mec-ink);
+}
+
+.target {
+  flex: 1;
+  font-family: var(--ifm-font-family-monospace);
+  font-size: 0.72rem;
+  color: var(--mec-ink-faint);
+}
+
+.runButton {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 2rem;
+  padding: 0.25rem 0.75rem;
+  border: 1px solid transparent;
+  border-radius: 7px;
+  background: var(--ifm-color-primary);
+  color: #fff;
+  font-family: inherit;
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: opacity var(--mec-duration) var(--mec-ease), transform var(--mec-duration) var(--mec-ease);
+}
+
+[data-theme='dark'] .runButton {
+  color: var(--mec-brand-ink);
+}
+
+.runButton:hover:not(:disabled) {
+  transform: translateY(-1px);
+}
+
+.runButton:disabled {
+  cursor: progress;
+  opacity: 0.65;
+}
+
+/* ---------- Panes ---------- */
+
+.panes {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, auto);
+}
+
+.codePane {
+  min-width: 0;
+}
+
+.code {
+  height: 100%;
+  margin: 0 !important;
+  border: none !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+}
+
+.code pre {
+  height: 100%;
+  border-radius: 0;
+  background: transparent !important;
+}
+
+.code code {
+  font-size: 0.78rem;
+  line-height: 1.7;
+}
+
+/*
+ * The console pane is dark in both color modes, like a terminal. Its text is set in system monospace fonts first:
+ * the Google Fonts build of JetBrains Mono has no block-element or box-drawing glyphs, and mixing fonts inside one
+ * line would break the column alignment of the bars and the table.
+ */
+.console {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  border-left: 1px solid var(--mec-border);
+  background: #061413;
+  color: #d4f3ee;
+}
+
+.consoleHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.65rem 1.1rem 0;
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #8fb9b3;
+}
+
+.consoleTitle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.status {
+  font-family: var(--ifm-font-family-monospace);
+  font-weight: 500;
+  letter-spacing: 0;
+  text-transform: none;
+  color: #8fb9b3;
+}
+
+.screen {
+  flex: 1;
+  margin: 0;
+  padding: 0.75rem 1.1rem 1.1rem;
+  overflow-x: auto;
+  border-radius: 0;
+  background: transparent;
+  color: inherit;
+  font-family: 'Cascadia Mono', 'Cascadia Code', Consolas, Menlo, Monaco, ui-monospace, 'DejaVu Sans Mono',
+    'Liberation Mono', monospace;
+  font-size: 0.8rem;
+  line-height: 1.35;
+  font-variant-ligatures: none;
+}
+
+.prompt,
+.line {
+  display: block;
+  white-space: pre;
+}
+
+.prompt {
+  margin-bottom: 0.45rem;
+  color: #8fb9b3;
+}
+
+.promptSign {
+  color: var(--mec-brand-tint);
+}
+
+.line {
+  transition: opacity 160ms var(--mec-ease), clip-path 260ms var(--mec-ease);
+}
+
+.pending {
+  opacity: 0;
+  clip-path: inset(0 100% 0 0);
+}
+
+.shown {
+  opacity: 1;
+  clip-path: inset(0 0 0 0);
+}
+
+.current::after {
+  content: '';
+  display: inline-block;
+  width: 0.55em;
+  height: 1.05em;
+  margin-left: 0.15em;
+  vertical-align: -0.15em;
+  background: var(--mec-brand-tint);
+  animation: blink 0.9s steps(1) infinite;
+}
+
+.bar {
+  color: #5eead4;
+}
+
+.frame {
+  color: #5f8b85;
+}
+
+.hot {
+  color: var(--mec-brand-amber);
+  font-weight: 700;
+}
+
+@keyframes blink {
+  50% {
+    opacity: 0;
+  }
+}
+
+/* ---------- Narrow screens: output under the code ---------- */
+
+@media (max-width: 1100px) {
+  .panes {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .console {
+    border-top: 1px solid var(--mec-border);
+    border-left: none;
+  }
+}
+
+@media (max-width: 480px) {
+  .target {
+    display: none;
+  }
+
+  .fileName {
+    flex: 1;
+  }
+
+  .screen {
+    font-size: 0.72rem;
+  }
+}
