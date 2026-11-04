@@ -9,7 +9,7 @@ namespace System.Collections.Generic;
 /// <summary>
 /// Extension methods for dictionaries.
 /// </summary>
-public static class DictionaryExtensions
+public static partial class DictionaryExtensions
 {
     /// <summary>
     /// Creates a <typeparamref name="T"/> and copies each entry to the public writable property with the same name.
