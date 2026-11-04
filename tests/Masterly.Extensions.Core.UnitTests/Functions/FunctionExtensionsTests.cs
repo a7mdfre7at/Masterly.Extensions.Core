@@ -6,6 +6,7 @@ using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using FluentAssertions;
+using Masterly.Extensions.Core.Internal;
 using Xunit;
 
 namespace Masterly.Extensions.Core.UnitTests.Functions;
@@ -503,6 +504,489 @@ public sealed class FunctionExtensionsTests
 
         // Assert
         act.Should().Throw<ArgumentNullException>().WithParameterName("action");
+    }
+
+    [Fact]
+    public async Task MemoizeAsync_WhenCalledRepeatedlyWithTheSameArgument_ShouldCallTheFunctionOnce()
+    {
+        // Arrange
+        int calls = 0;
+        Func<string, Task<int>> length = text =>
+        {
+            Interlocked.Increment(ref calls);
+            return Task.FromResult(text.Length);
+        };
+        Func<string, Task<int>> memoized = length.MemoizeAsync();
+
+        // Act
+        int first = await memoized("abc");
+        int second = await memoized("abc");
+
+        // Assert
+        first.Should().Be(3);
+        second.Should().Be(3);
+        calls.Should().Be(1);
+    }
+
+    [Fact]
+    public async Task MemoizeAsync_WhenArgumentsDiffer_ShouldComputeEachOnce()
+    {
+        // Arrange
+        int calls = 0;
+        Func<int, Task<int>> square = number =>
+        {
+            Interlocked.Increment(ref calls);
+            return Task.FromResult(number * number);
+        };
+        Func<int, Task<int>> memoized = square.MemoizeAsync();
+
+        // Act
+        int[] results = { await memoized(2), await memoized(3), await memoized(2), await memoized(3) };
+
+        // Assert
+        results.Should().Equal(4, 9, 4, 9);
+        calls.Should().Be(2);
+    }
+
+    [Fact]
+    public async Task MemoizeAsync_WhenCallersOverlap_ShouldShareOneInFlightCall()
+    {
+        // Arrange
+        int calls = 0;
+        TaskCompletionSource<int> gate =
+            new TaskCompletionSource<int>(TaskCreationOptions.RunContinuationsAsynchronously);
+        Func<int, Task<int>> slow = async _ =>
+        {
+            Interlocked.Increment(ref calls);
+            return await gate.Task;
+        };
+        Func<int, Task<int>> memoized = slow.MemoizeAsync();
+        Task<int>[] pending = { memoized(1), memoized(1), memoized(1), memoized(1), memoized(1) };
+
+        // Act
+        gate.SetResult(42);
+        int[] results = await Task.WhenAll(pending).WithTimeout(GenerousTimeout);
+
+        // Assert
+        results.Should().Equal(42, 42, 42, 42, 42);
+        calls.Should().Be(1);
+    }
+
+    [Fact]
+    public async Task MemoizeAsync_WhenArgumentIsNull_ShouldCallTheFunctionAndCacheTheResult()
+    {
+        // Arrange
+        int calls = 0;
+        Func<string?, Task<int>> length = text =>
+        {
+            Interlocked.Increment(ref calls);
+            return Task.FromResult(text?.Length ?? -1);
+        };
+        Func<string?, Task<int>> memoized = length.MemoizeAsync();
+
+        // Act
+        int[] results = { await memoized(null), await memoized(null), await memoized("x") };
+
+        // Assert
+        results.Should().Equal(-1, -1, 1);
+        calls.Should().Be(2);
+    }
+
+    [Fact]
+    public async Task MemoizeAsync_WhenACallFails_ShouldNotCacheTheFailure()
+    {
+        // Arrange
+        int calls = 0;
+        Queue<Task<int>> answers = new Queue<Task<int>>(new[]
+        {
+            Task.FromException<int>(new InvalidOperationException("down")),
+            Task.FromResult(5),
+        });
+        Func<int, Task<int>> flaky = _ =>
+        {
+            Interlocked.Increment(ref calls);
+            return answers.Dequeue();
+        };
+        Func<int, Task<int>> memoized = flaky.MemoizeAsync();
+
+        // Act
+        Func<Task> firstCall = () => memoized(1);
+        await firstCall.Should().ThrowAsync<InvalidOperationException>().WithMessage("down");
+        int second = await memoized(1);
+        int third = await memoized(1);
+
+        // Assert
+        second.Should().Be(5);
+        third.Should().Be(5);
+        calls.Should().Be(2);
+    }
+
+    [Fact]
+    public async Task MemoizeAsync_WhenFunctionThrowsSynchronously_ShouldNotCacheTheFailure()
+    {
+        // Arrange
+        Queue<Func<Task<int>>> behaviours = new Queue<Func<Task<int>>>(new Func<Task<int>>[]
+        {
+            () => throw new InvalidOperationException("sync"),
+            () => Task.FromResult(7),
+        });
+        Func<int, Task<int>> flaky = _ => behaviours.Dequeue()();
+        Func<int, Task<int>> memoized = flaky.MemoizeAsync();
+
+        // Act
+        Func<Task> firstCall = () => memoized(1);
+        await firstCall.Should().ThrowAsync<InvalidOperationException>().WithMessage("sync");
+        int second = await memoized(1);
+
+        // Assert
+        second.Should().Be(7);
+    }
+
+    [Fact]
+    public async Task MemoizeAsync_WhenAHungCallIsGuardedByWithTimeout_ShouldFailAndCallTheFunctionAgain()
+    {
+        // Arrange
+        int calls = 0;
+        TaskCompletionSource<int> neverCompletes = new TaskCompletionSource<int>();
+        Queue<Task<int>> answers = new Queue<Task<int>>(new[] { neverCompletes.Task, Task.FromResult(42) });
+        Func<int, Task<int>> load = _ =>
+        {
+            Interlocked.Increment(ref calls);
+            return answers.Dequeue();
+        };
+        Func<int, Task<int>> guarded = x => load(x).WithTimeout(TimeSpan.FromMilliseconds(50));
+        Func<int, Task<int>> memoized = guarded.MemoizeAsync();
+
+        // Act
+        Func<Task> hungCall = () => memoized(1);
+        await hungCall.Should().ThrowAsync<TimeoutException>();
+        int retried = await memoized(1);
+        int cached = await memoized(1);
+
+        // Assert
+        retried.Should().Be(42);
+        cached.Should().Be(42);
+        calls.Should().Be(2);
+    }
+
+    [Fact]
+    public async Task MemoizeAsyncWithTimeToLive_WhenAHungCallIsGuardedByWithTimeout_ShouldFailAndCallTheFunctionAgain()
+    {
+        // Arrange
+        int calls = 0;
+        TaskCompletionSource<int> neverCompletes = new TaskCompletionSource<int>();
+        Queue<Task<int>> answers = new Queue<Task<int>>(new[] { neverCompletes.Task, Task.FromResult(42) });
+        Func<int, Task<int>> load = _ =>
+        {
+            Interlocked.Increment(ref calls);
+            return answers.Dequeue();
+        };
+        Func<int, Task<int>> guarded = x => load(x).WithTimeout(TimeSpan.FromMilliseconds(50));
+        Func<int, Task<int>> memoized = guarded.MemoizeAsync(TimeSpan.FromMinutes(5));
+
+        // Act
+        Func<Task> hungCall = () => memoized(1);
+        await hungCall.Should().ThrowAsync<TimeoutException>();
+        int retried = await memoized(1);
+        int cached = await memoized(1);
+
+        // Assert
+        retried.Should().Be(42);
+        cached.Should().Be(42);
+        calls.Should().Be(2);
+    }
+
+    [Fact]
+    public async Task MemoizeAsyncWithTimeToLive_WhenCalledWithinTheTimeToLive_ShouldReturnTheCachedResult()
+    {
+        // Arrange
+        int calls = 0;
+        Func<int, Task<int>> counter = _ => Task.FromResult(Interlocked.Increment(ref calls));
+        Func<int, Task<int>> memoized = counter.MemoizeAsync(TimeSpan.FromMinutes(5));
+
+        // Act
+        int first = await memoized(1);
+        int second = await memoized(1);
+
+        // Assert
+        first.Should().Be(1);
+        second.Should().Be(1);
+    }
+
+    [Fact]
+    public async Task MemoizeAsyncWithTimeToLive_WhenTheEntryHasExpired_ShouldCallTheFunctionAgain()
+    {
+        // Arrange
+        int calls = 0;
+        Func<int, Task<int>> counter = _ => Task.FromResult(Interlocked.Increment(ref calls));
+        Func<int, Task<int>> memoized = counter.MemoizeAsync(TimeSpan.FromMilliseconds(50));
+
+        // Act
+        int first = await memoized(1);
+        await Task.Delay(TimeSpan.FromMilliseconds(150));
+        int second = await memoized(1);
+
+        // Assert
+        first.Should().Be(1);
+        second.Should().Be(2);
+    }
+
+    [Fact]
+    public async Task MemoizeAsyncWithTimeToLive_WhenTimeToLiveIsInfinite_ShouldCacheTheResult()
+    {
+        // Arrange
+        int calls = 0;
+        Func<int, Task<int>> counter = _ => Task.FromResult(Interlocked.Increment(ref calls));
+        Func<int, Task<int>> memoized = counter.MemoizeAsync(Timeout.InfiniteTimeSpan);
+
+        // Act
+        int first = await memoized(1);
+        int second = await memoized(1);
+
+        // Assert
+        first.Should().Be(1);
+        second.Should().Be(1);
+    }
+
+    [Fact]
+    public async Task MemoizeAsyncWithTimeToLive_WhenTimeToLiveIsMaxValue_ShouldCacheTheResultWithoutOverflowing()
+    {
+        // Arrange
+        int calls = 0;
+        Func<int, Task<int>> counter = _ => Task.FromResult(Interlocked.Increment(ref calls));
+        Func<int, Task<int>> memoized = counter.MemoizeAsync(TimeSpan.MaxValue);
+
+        // Act
+        int first = await memoized(1);
+        int second = await memoized(1);
+
+        // Assert
+        first.Should().Be(1);
+        second.Should().Be(1);
+    }
+
+    [Fact]
+    public async Task MemoizeAsyncWithTimeToLive_WhenFunctionThrowsSynchronously_ShouldNotCacheTheFailure()
+    {
+        // Arrange
+        Queue<Func<Task<int>>> behaviours = new Queue<Func<Task<int>>>(new Func<Task<int>>[]
+        {
+            () => throw new InvalidOperationException("sync"),
+            () => Task.FromResult(7),
+        });
+        Func<int, Task<int>> flaky = _ => behaviours.Dequeue()();
+        Func<int, Task<int>> memoized = flaky.MemoizeAsync(TimeSpan.FromMinutes(5));
+
+        // Act
+        Func<Task> firstCall = () => memoized(1);
+        await firstCall.Should().ThrowAsync<InvalidOperationException>().WithMessage("sync");
+        int second = await memoized(1);
+
+        // Assert
+        second.Should().Be(7);
+    }
+
+    [Fact]
+    public async Task AsyncCache_WhenTimeToLiveWouldOverflowTheClock_ShouldTreatItAsInfinite()
+    {
+        // Arrange
+        TimeSpan now = TimeSpan.FromDays(1);
+        int calls = 0;
+        Func<int, Task<int>> counter = _ => Task.FromResult(Interlocked.Increment(ref calls));
+        AsyncCache<int, int> cache =
+            new AsyncCache<int, int>(counter, TimeSpan.MaxValue - TimeSpan.FromHours(1), () => now);
+
+        // Act
+        int first = await cache.GetAsync(1);
+        now = TimeSpan.FromDays(10_000);
+        int second = await cache.GetAsync(1);
+
+        // Assert
+        first.Should().Be(1);
+        second.Should().Be(1);
+    }
+
+    [Fact]
+    public async Task AsyncCache_WhenACallRunsLongerThanTheTimeToLive_ShouldShareTheInFlightCall()
+    {
+        // Arrange
+        TimeSpan now = TimeSpan.Zero;
+        int calls = 0;
+        TaskCompletionSource<int> gate = new TaskCompletionSource<int>();
+        Func<int, Task<int>> slow = _ =>
+        {
+            Interlocked.Increment(ref calls);
+            return gate.Task;
+        };
+        AsyncCache<int, int> cache = new AsyncCache<int, int>(slow, TimeSpan.FromMilliseconds(200), () => now);
+        Task<int> first = cache.GetAsync(1);
+        now = TimeSpan.FromSeconds(1);
+        Task<int> second = cache.GetAsync(1);
+
+        // Act
+        gate.SetResult(42);
+        int[] results = await Task.WhenAll(first, second).WithTimeout(GenerousTimeout);
+
+        // Assert
+        results.Should().Equal(42, 42);
+        calls.Should().Be(1);
+    }
+
+    [Fact]
+    public async Task AsyncCache_WhenTheCallCompletesLate_ShouldCountTheTimeToLiveFromCompletion()
+    {
+        // Arrange
+        TimeSpan now = TimeSpan.Zero;
+        int calls = 0;
+        TaskCompletionSource<int> gate = new TaskCompletionSource<int>();
+        Func<int, Task<int>> slow = _ =>
+        {
+            Interlocked.Increment(ref calls);
+            return gate.Task;
+        };
+        AsyncCache<int, int> cache = new AsyncCache<int, int>(slow, TimeSpan.FromMinutes(1), () => now);
+        Task<int> first = cache.GetAsync(1);
+        now = TimeSpan.FromMinutes(10);
+        gate.SetResult(42);
+        await first.WithTimeout(GenerousTimeout);
+
+        // Act
+        now = TimeSpan.FromMinutes(10.5);
+        int second = await cache.GetAsync(1);
+
+        // Assert
+        second.Should().Be(42);
+        calls.Should().Be(1);
+    }
+
+    [Fact]
+    public async Task AsyncCache_WhenTheTimeToLiveHasPassedSinceCompletion_ShouldCallTheFunctionAgain()
+    {
+        // Arrange
+        TimeSpan now = TimeSpan.Zero;
+        int calls = 0;
+        Func<int, Task<int>> counter = _ => Task.FromResult(Interlocked.Increment(ref calls));
+        AsyncCache<int, int> cache = new AsyncCache<int, int>(counter, TimeSpan.FromMinutes(1), () => now);
+        int first = await cache.GetAsync(1);
+
+        // Act
+        now = TimeSpan.FromMinutes(1);
+        int second = await cache.GetAsync(1);
+
+        // Assert
+        first.Should().Be(1);
+        second.Should().Be(2);
+    }
+
+    [Fact]
+    public async Task AsyncCache_WhenExpiredKeysAreNeverRequestedAgain_ShouldSweepThemDuringLaterCalls()
+    {
+        // Arrange
+        TimeSpan now = TimeSpan.Zero;
+        Func<int, Task<int>> square = number => Task.FromResult(number * number);
+        AsyncCache<int, int> cache = new AsyncCache<int, int>(square, TimeSpan.FromMinutes(1), () => now);
+        int[] expiringKeys = Enumerable.Range(0, AsyncCache<int, int>.PruneCheckInterval).ToArray();
+        int[] laterKeys = Enumerable.Repeat(-1, AsyncCache<int, int>.PruneCheckInterval).ToArray();
+        await Task.WhenAll(expiringKeys.Select(cache.GetAsync));
+        int countBeforeExpiry = cache.Count;
+
+        // Act
+        now = TimeSpan.FromMinutes(2);
+        await Task.WhenAll(laterKeys.Select(cache.GetAsync));
+
+        // Assert
+        countBeforeExpiry.Should().Be(AsyncCache<int, int>.PruneCheckInterval);
+        cache.Count.Should().Be(1);
+    }
+
+    [Fact]
+    public async Task AsyncCache_WhenEntriesHaveNotExpired_ShouldKeepThemDuringASweep()
+    {
+        // Arrange
+        TimeSpan now = TimeSpan.Zero;
+        Func<int, Task<int>> square = number => Task.FromResult(number * number);
+        AsyncCache<int, int> cache = new AsyncCache<int, int>(square, TimeSpan.FromMinutes(1), () => now);
+        int[] keys = Enumerable.Range(0, AsyncCache<int, int>.PruneCheckInterval).ToArray();
+        int[] laterKeys = Enumerable.Repeat(-1, AsyncCache<int, int>.PruneCheckInterval).ToArray();
+        now = TimeSpan.FromSeconds(30);
+        await Task.WhenAll(keys.Select(cache.GetAsync));
+
+        // Act
+        now = TimeSpan.FromSeconds(70);
+        await Task.WhenAll(laterKeys.Select(cache.GetAsync));
+
+        // Assert
+        cache.Count.Should().Be(AsyncCache<int, int>.PruneCheckInterval + 1);
+    }
+
+    [Fact]
+    public async Task AsyncCache_WhenAKeyIsStillInFlight_ShouldKeepItDuringASweep()
+    {
+        // Arrange
+        TimeSpan now = TimeSpan.Zero;
+        int calls = 0;
+        TaskCompletionSource<int> gate = new TaskCompletionSource<int>();
+        Func<int, Task<int>> slow = _ =>
+        {
+            Interlocked.Increment(ref calls);
+            return gate.Task;
+        };
+        AsyncCache<int, int> cache = new AsyncCache<int, int>(slow, TimeSpan.FromMilliseconds(1), () => now);
+        int[] keys = Enumerable.Repeat(7, AsyncCache<int, int>.PruneCheckInterval).ToArray();
+        Task<int[]> pending = Task.WhenAll(keys.Select(cache.GetAsync));
+
+        // Act
+        now = TimeSpan.FromHours(1);
+        Task<int[]> later = Task.WhenAll(keys.Select(cache.GetAsync));
+        gate.SetResult(3);
+        await Task.WhenAll(pending, later).WithTimeout(GenerousTimeout);
+
+        // Assert
+        calls.Should().Be(1);
+        cache.Count.Should().Be(1);
+    }
+
+    [Theory]
+    [InlineData(0)]
+    [InlineData(-2)]
+    [InlineData(-60_000)]
+    public void MemoizeAsyncWithTimeToLive_WhenTimeToLiveIsNotPositive_ShouldThrowArgumentOutOfRangeException(
+        int milliseconds)
+    {
+        // Arrange
+        Func<int, Task<int>> function = Task.FromResult;
+
+        // Act
+        Action act = () => function.MemoizeAsync(TimeSpan.FromMilliseconds(milliseconds));
+
+        // Assert
+        act.Should().Throw<ArgumentOutOfRangeException>().WithParameterName("timeToLive");
+    }
+
+    [Fact]
+    public void MemoizeAsync_WhenFunctionIsNull_ShouldThrowArgumentNullException()
+    {
+        // Arrange
+        Func<int, Task<int>> function = null!;
+
+        // Act
+        Action act = () => function.MemoizeAsync();
+
+        // Assert
+        act.Should().Throw<ArgumentNullException>().WithParameterName("function");
+    }
+
+    [Fact]
+    public void MemoizeAsyncWithTimeToLive_WhenFunctionIsNull_ShouldThrowArgumentNullException()
+    {
+        // Arrange
+        Func<int, Task<int>> function = null!;
+
+        // Act
+        Action act = () => function.MemoizeAsync(TimeSpan.FromMinutes(1));
+
+        // Assert
+        act.Should().Throw<ArgumentNullException>().WithParameterName("function");
     }
 
     private static void CallRepeatedly(Action action, int times)

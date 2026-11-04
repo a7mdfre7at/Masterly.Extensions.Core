@@ -213,6 +213,120 @@ public sealed class AwaitableExtensionsTests
         await act.Should().ThrowAsync<ArgumentNullException>().WithParameterName("tasks");
     }
 
+    [Fact]
+    public async Task GetAwaiter_WhenWaitHandleIsSetLater_ShouldCompleteAfterItIsSet()
+    {
+        // Arrange
+        using ManualResetEvent ready = new ManualResetEvent(initialState: false);
+        Task waiting = AwaitHandleAsync(ready);
+        await Task.Delay(ShortDelay);
+        bool completedBeforeSet = waiting.IsCompleted;
+
+        // Act
+        ready.Set();
+        Func<Task> act = () => waiting.WithTimeout(GenerousTimeout);
+
+        // Assert
+        completedBeforeSet.Should().BeFalse();
+        await act.Should().NotThrowAsync();
+    }
+
+    [Fact]
+    public async Task GetAwaiter_WhenWaitHandleIsAlreadySet_ShouldComplete()
+    {
+        // Arrange
+        using ManualResetEvent ready = new ManualResetEvent(initialState: true);
+
+        // Act
+        Func<Task> act = () => AwaitHandleAsync(ready).WithTimeout(GenerousTimeout);
+
+        // Assert
+        await act.Should().NotThrowAsync();
+    }
+
+    [Fact]
+    public async Task GetAwaiter_WhenAutoResetEventIsSet_ShouldCompleteAndConsumeTheSignal()
+    {
+        // Arrange
+        using AutoResetEvent signal = new AutoResetEvent(initialState: false);
+        Task waiting = AwaitHandleAsync(signal);
+
+        // Act
+        signal.Set();
+        await waiting.WithTimeout(GenerousTimeout);
+
+        // Assert
+        signal.WaitOne(0).Should().BeFalse();
+    }
+
+    [Fact]
+    public async Task GetAwaiter_WhenWaitHandleIsAMutex_ShouldThrowArgumentException()
+    {
+        // Arrange
+        using Mutex mutex = new Mutex(initiallyOwned: false);
+
+        // Act
+        Func<Task> act = () => AwaitHandleAsync(mutex);
+
+        // Assert
+        await act.Should().ThrowAsync<ArgumentException>().WithParameterName("handle");
+    }
+
+    [Fact]
+    public async Task GetAwaiter_WhenWaitHandleIsAMutex_ShouldLeaveTheMutexFreeForOtherThreads()
+    {
+        // Arrange
+        using Mutex mutex = new Mutex(initiallyOwned: false);
+        Func<Task> awaitMutex = () => AwaitHandleAsync(mutex);
+        await awaitMutex.Should().ThrowAsync<ArgumentException>();
+
+        // Act
+        bool acquiredElsewhere = await Task.Run(() => AcquireAndRelease(mutex));
+
+        // Assert
+        acquiredElsewhere.Should().BeTrue();
+    }
+
+    [Fact]
+    public async Task GetAwaiter_WhenAutoResetEventWasAlreadySet_ShouldNotConsumeALaterSignal()
+    {
+        // Arrange
+        using AutoResetEvent signal = new AutoResetEvent(initialState: true);
+        await AwaitHandleAsync(signal).WithTimeout(GenerousTimeout);
+
+        // Act
+        signal.Set();
+        await Task.Delay(ShortDelay);
+
+        // Assert
+        signal.WaitOne(0).Should().BeTrue();
+    }
+
+    [Fact]
+    public void GetAwaiter_WhenWaitHandleIsNull_ShouldThrowArgumentNullException()
+    {
+        // Arrange
+        WaitHandle handle = null!;
+
+        // Act
+        Action act = () => handle.GetAwaiter();
+
+        // Assert
+        act.Should().Throw<ArgumentNullException>().WithParameterName("handle");
+    }
+
+    private static async Task AwaitHandleAsync(WaitHandle handle)
+    {
+        await handle;
+    }
+
+    private static bool AcquireAndRelease(Mutex mutex)
+    {
+        bool acquired = mutex.WaitOne(GenerousTimeout);
+        mutex.ReleaseMutex();
+        return acquired;
+    }
+
     private static async Task AwaitTokenAsync(CancellationToken cancellationToken)
     {
         await cancellationToken;

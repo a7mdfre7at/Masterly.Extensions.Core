@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using FluentAssertions;
@@ -622,9 +623,193 @@ public sealed class AsyncExtensionsTests
         act.Should().Throw<ArgumentNullException>().WithParameterName("task");
     }
 
+    [Theory]
+    [InlineData(-2)]
+    [InlineData(-5_000)]
+    public void WithFallbackAndTimeout_WhenTimeoutIsNegative_ShouldThrowArgumentOutOfRangeException(int milliseconds)
+    {
+        // Arrange
+        Task<int> task = Task.FromResult(42);
+
+        // Act
+        Action act = () => task.WithFallback(-1, TimeSpan.FromMilliseconds(milliseconds));
+
+        // Assert
+        act.Should().Throw<ArgumentOutOfRangeException>().WithParameterName("timeout");
+    }
+
+    [Fact]
+    public void WithFallbackAndTimeout_WhenTimeoutIsLongerThanSupported_ShouldThrowArgumentOutOfRangeException()
+    {
+        // Arrange
+        Task<int> task = Task.FromResult(42);
+
+        // Act
+        Action act = () => task.WithFallback(-1, TimeSpan.MaxValue);
+
+        // Assert
+        act.Should().Throw<ArgumentOutOfRangeException>().WithParameterName("timeout");
+    }
+
+    [Fact]
+    public void WithFallbackAndCallback_WhenTimeoutIsNegative_ShouldThrowWithoutCallingTheCallback()
+    {
+        // Arrange
+        Exception? received = null;
+        Task<int> task = Task.FromResult(42);
+
+        // Act
+        Action act = () => task.WithFallback(-1, TimeSpan.FromSeconds(-5), exception => received = exception);
+
+        // Assert
+        act.Should().Throw<ArgumentOutOfRangeException>().WithParameterName("timeout");
+        received.Should().BeNull();
+    }
+
+    [Fact]
+    public async Task WithFallbackAndTimeout_WhenTimeoutIsZeroAndTaskHasCompleted_ShouldReturnItsResult()
+    {
+        // Arrange
+        Task<int> task = Task.FromResult(42);
+
+        // Act
+        int result = await task.WithFallback(-1, TimeSpan.Zero);
+
+        // Assert
+        result.Should().Be(42);
+    }
+
+    [Fact]
+    public async Task WhenAllSettled_WhenAnAsyncMethodObservesCancellation_ShouldReportAnOperationCanceledException()
+    {
+        // Arrange
+        CancellationToken cancelled = new CancellationToken(canceled: true);
+        Task<int>[] tasks = { ThrowIfCancelledAfterYieldAsync(cancelled) };
+
+        // Act
+        IReadOnlyList<TaskOutcome<int>> outcomes = await tasks.WhenAllSettled();
+
+        // Assert
+        tasks[0].IsCanceled.Should().BeTrue();
+        outcomes[0].IsSuccess.Should().BeFalse();
+        outcomes[0].Error.Should().BeOfType<OperationCanceledException>();
+    }
+
+    [Fact]
+    public async Task WhenAllSettled_WhenTasksSucceedFailAndCancel_ShouldReportEachOutcomeInOrder()
+    {
+        // Arrange
+        InvalidOperationException failure = new InvalidOperationException("boom");
+        List<Task<int>> tasks = new List<Task<int>>
+        {
+            DelayedValueAsync(1, TimeSpan.FromMilliseconds(30)),
+            Task.FromException<int>(failure),
+            Task.FromCanceled<int>(new CancellationToken(canceled: true)),
+            Task.FromResult(4),
+        };
+
+        // Act
+        IReadOnlyList<TaskOutcome<int>> outcomes = await tasks.WhenAllSettled();
+
+        // Assert
+        outcomes.Should().HaveCount(4);
+        outcomes[0].IsSuccess.Should().BeTrue();
+        outcomes[0].Value.Should().Be(1);
+        outcomes[0].Error.Should().BeNull();
+        outcomes[1].IsSuccess.Should().BeFalse();
+        outcomes[1].Value.Should().Be(0);
+        outcomes[1].Error.Should().BeSameAs(failure);
+        outcomes[2].IsSuccess.Should().BeFalse();
+        outcomes[2].Error.Should().BeAssignableTo<OperationCanceledException>();
+        outcomes[3].IsSuccess.Should().BeTrue();
+        outcomes[3].Value.Should().Be(4);
+    }
+
+    [Fact]
+    public async Task WhenAllSettled_WhenEveryTaskFails_ShouldNotThrow()
+    {
+        // Arrange
+        Task<string>[] tasks =
+        {
+            Task.FromException<string>(new TimeoutException()),
+            Task.FromException<string>(new ArgumentException("bad")),
+        };
+
+        // Act
+        Func<Task<IReadOnlyList<TaskOutcome<string>>>> act = () => tasks.WhenAllSettled();
+
+        // Assert
+        IReadOnlyList<TaskOutcome<string>> outcomes = (await act.Should().NotThrowAsync()).Subject;
+        outcomes[0].Error.Should().BeOfType<TimeoutException>();
+        outcomes[1].Error.Should().BeOfType<ArgumentException>();
+    }
+
+    [Fact]
+    public async Task WhenAllSettled_WhenATaskFailsLater_ShouldWaitForIt()
+    {
+        // Arrange
+        TaskCompletionSource<int> pending = new TaskCompletionSource<int>();
+        Task<IReadOnlyList<TaskOutcome<int>>> settling = new[] { Task.FromResult(1), pending.Task }.WhenAllSettled();
+        bool completedEarly = settling.IsCompleted;
+
+        // Act
+        pending.SetException(new InvalidOperationException("late"));
+        IReadOnlyList<TaskOutcome<int>> outcomes = await settling.WithTimeout(GenerousTimeout);
+
+        // Assert
+        completedEarly.Should().BeFalse();
+        outcomes[1].Error.Should().BeOfType<InvalidOperationException>().Which.Message.Should().Be("late");
+    }
+
+    [Fact]
+    public async Task WhenAllSettled_WhenSequenceIsEmpty_ShouldReturnAnEmptyList()
+    {
+        // Arrange
+        IEnumerable<Task<int>> tasks = Enumerable.Empty<Task<int>>();
+
+        // Act
+        IReadOnlyList<TaskOutcome<int>> outcomes = await tasks.WhenAllSettled();
+
+        // Assert
+        outcomes.Should().BeEmpty();
+    }
+
+    [Fact]
+    public void WhenAllSettled_WhenSequenceContainsNull_ShouldThrowArgumentException()
+    {
+        // Arrange
+        Task<int>[] tasks = { Task.FromResult(1), null! };
+
+        // Act
+        Action act = () => tasks.WhenAllSettled();
+
+        // Assert
+        act.Should().Throw<ArgumentException>().WithParameterName("tasks");
+    }
+
+    [Fact]
+    public void WhenAllSettled_WhenSequenceIsNull_ShouldThrowArgumentNullException()
+    {
+        // Arrange
+        IEnumerable<Task<int>> tasks = null!;
+
+        // Act
+        Action act = () => tasks.WhenAllSettled();
+
+        // Assert
+        act.Should().Throw<ArgumentNullException>().WithParameterName("tasks");
+    }
+
     private static async Task<int> DelayedValueAsync(int value, TimeSpan delay)
     {
         await Task.Delay(delay);
         return value;
+    }
+
+    private static async Task<int> ThrowIfCancelledAfterYieldAsync(CancellationToken cancellationToken)
+    {
+        await Task.Yield();
+        cancellationToken.ThrowIfCancellationRequested();
+        return 1;
     }
 }

@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Globalization;
+using System.Linq;
 using FluentAssertions;
 using Xunit;
 
@@ -93,6 +94,8 @@ public sealed class StringParsingTests
     [InlineData("-1 MB")]
     [InlineData("1.5.2 MB")]
     [InlineData("10 M B")]
+    [InlineData("\u0661\u0660 MB")]
+    [InlineData("10 MB\nx")]
     public void ToByteCount_WhenTextIsNotASize_ShouldThrowFormatException(string text)
     {
         // Act
@@ -215,6 +218,9 @@ public sealed class StringParsingTests
     [InlineData("/users/{id")]
     [InlineData("/users/{id}/{id}")]
     [InlineData("{id}{id}")]
+    [InlineData("{a}{b}")]
+    [InlineData("/users/{id}{name}")]
+    [InlineData("/users/{id}/{\u0661}")]
     public void ExtractWith_WhenTemplateIsInvalid_ShouldThrowFormatException(string template)
     {
         // Act
@@ -222,6 +228,120 @@ public sealed class StringParsingTests
 
         // Assert
         act.Should().Throw<FormatException>();
+    }
+
+    [Fact]
+    public void ExtractWith_WhenPlaceholdersAreAdjacent_ShouldThrowFormatExceptionNamingThem()
+    {
+        // Act
+        Action act = () => "ab".ExtractWith("{a}{b}");
+
+        // Assert
+        act.Should().Throw<FormatException>().WithMessage("*'{a}' and '{b}'*");
+    }
+
+    [Fact]
+    public void ExtractWith_WhenTextEndsWithALineFeedAfterTheLastPlaceholder_ShouldKeepItInTheValue()
+    {
+        // Act
+        IReadOnlyDictionary<string, string>? values = "/users/7\n".ExtractWith("/users/{id}");
+
+        // Assert
+        values.Should().BeEquivalentTo(new Dictionary<string, string> { ["id"] = "7\n" });
+    }
+
+    [Fact]
+    public void ExtractWith_WhenTextEndsWithALineFeedAfterTheClosingLiteral_ShouldReturnNull()
+    {
+        // Act
+        IReadOnlyDictionary<string, string>? values = "report.pdf\n".ExtractWith("{name}.pdf");
+
+        // Assert
+        values.Should().BeNull();
+    }
+
+    [Fact]
+    public void ExtractWith_WhenTheNextLiteralAppearsSeveralTimes_ShouldEndThePlaceholderAtTheFirstOne()
+    {
+        // Act
+        IReadOnlyDictionary<string, string>? values = "files/a.b.txt".ExtractWith("files/{name}.{ext}");
+
+        // Assert
+        values.Should().BeEquivalentTo(new Dictionary<string, string> { ["name"] = "a", ["ext"] = "b.txt" });
+    }
+
+    [Fact]
+    public void ExtractWith_WhenTemplateEndsWithALiteral_ShouldMatchItAtTheEndOfTheText()
+    {
+        // Act
+        IReadOnlyDictionary<string, string>? values = "a.txt.txt".ExtractWith("{name}.txt");
+
+        // Assert
+        values.Should().BeEquivalentTo(new Dictionary<string, string> { ["name"] = "a.txt" });
+    }
+
+    [Fact]
+    public void ExtractWith_WhenTemplateHasThreePlaceholdersAndAClosingLiteral_ShouldReturnEveryValue()
+    {
+        // Act
+        IReadOnlyDictionary<string, string>? values = "2024-01-05.log".ExtractWith("{y}-{m}-{d}.log");
+
+        // Assert
+        values.Should().BeEquivalentTo(
+            new Dictionary<string, string> { ["y"] = "2024", ["m"] = "01", ["d"] = "05" });
+    }
+
+    [Theory]
+    [InlineData("/users/", "/users/{id}")]
+    [InlineData("a--b", "{x}-{y}-{z}")]
+    [InlineData(".txt", "{name}.txt")]
+    [InlineData("aaa", "aa{x}aa")]
+    [InlineData("healthy", "health")]
+    [InlineData("", "{id}")]
+    [InlineData("x", "")]
+    public void ExtractWith_WhenAPlaceholderWouldBeEmptyOrTextIsLeftOver_ShouldReturnNull(string text, string template)
+    {
+        // Act
+        IReadOnlyDictionary<string, string>? values = text.ExtractWith(template);
+
+        // Assert
+        values.Should().BeNull();
+    }
+
+    [Fact]
+    public void ExtractWith_WhenTextAndTemplateAreEmpty_ShouldReturnAnEmptyDictionary()
+    {
+        // Act
+        IReadOnlyDictionary<string, string>? values = string.Empty.ExtractWith(string.Empty);
+
+        // Assert
+        values.Should().NotBeNull().And.BeEmpty();
+    }
+
+    [Fact]
+    public void ExtractWith_WhenHostileTextHasManySeparatorsButNoMatch_ShouldReturnNullWithoutTimingOut()
+    {
+        // Arrange
+        string text = $"/files/{new string('/', 200_000)}!";
+
+        // Act
+        IReadOnlyDictionary<string, string>? values = text.ExtractWith("/files/{a}/{b}/{c}.txt");
+
+        // Assert
+        values.Should().BeNull();
+    }
+
+    [Fact]
+    public void ExtractWith_WhenHostileTextRepeatsTheSeparator_ShouldReturnNullWithoutTimingOut()
+    {
+        // Arrange
+        string text = string.Concat(Enumerable.Repeat("1-", 100_000));
+
+        // Act
+        IReadOnlyDictionary<string, string>? values = text.ExtractWith("{y}-{m}-{d}.log");
+
+        // Assert
+        values.Should().BeNull();
     }
 
     [Fact]
