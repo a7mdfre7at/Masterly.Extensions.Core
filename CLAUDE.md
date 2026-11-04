@@ -1,0 +1,42 @@
+# CLAUDE.md
+
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+
+## Overview
+
+`Masterly.Extensions.Core` is a single, dependency-free NuGet library of C# extension methods (strings, collections, dictionaries, enumerables, lists, objects, reflection, types, enums, dates, numbers, ranges, tasks, exceptions). One library project plus one xUnit test project, tied together by `Masterly.Extensions.Core.sln`.
+
+## Commands
+
+```bash
+dotnet restore
+dotnet build --configuration Release --no-restore   # same as CI
+dotnet test --no-restore                            # runs on net8.0 and net10.0
+
+# Run one test class or one test
+dotnet test --no-restore --filter "FullyQualifiedName~TypeExtensionsTests"
+dotnet test --no-restore --filter "FullyQualifiedName~StringCasingTests.ToKebabCase"
+
+dotnet pack src/Masterly.Extensions.Core -c Release -o artifacts
+```
+
+- The library targets `netstandard2.1;net10.0`. The test project targets `net8.0` (which exercises the netstandard2.1 build) and `net10.0`, so running tests needs both runtimes.
+- `nuget.config` pins restore to nuget.org. Without it, a machine-level private feed can make restore hang for minutes.
+- The build is strict (`Directory.Build.props`): `TreatWarningsAsErrors`, nullable enabled, and `.editorconfig` code style enforced at build time — no `var`, file-scoped namespaces, braces on every `if`, explicit access modifiers, no unused usings, XML docs on every public member (CS1591 is an error in the library).
+- Package versions are central in `Directory.Packages.props`.
+
+## Architecture and conventions
+
+- **Extensions live in BCL namespaces, not the project namespace.** Each file under `src/Masterly.Extensions.Core/Extensions/<Area>/` declares the namespace of the type it extends (`System`, `System.Collections.Generic`, `System.Collections.Specialized`, `System.Linq`, `System.Reflection`, `System.Threading.Tasks`), so consumers get the methods without a `using`. New extension classes follow the same rule. Avoid class names that already exist in those BCL namespaces (that is why the task class is `AsyncExtensions`, not `TaskExtensions`), and avoid method names that clash with LINQ on .NET 8/10 (`Chunk`, `DistinctBy`, `Shuffle`, `Index`, `CountBy`, `LeftJoin`, ...).
+- **Folders by topic:** `Strings`, `Collections`, `Objects`, `Types`, `Numbers`, `Time`, `Tasks`, `Exceptions`. Large classes are `partial` and split by concern (e.g. `StringExtensions.Casing.cs`, `EnumerableExtensions.Shaping.cs`).
+- **Internal helpers** (namespace `Masterly.Extensions.Core.Internal`): `Check` (argument validation using `[CallerArgumentExpression]`, polyfilled for netstandard2.1), `ValueConverter` (invariant conversion incl. enums and TypeConverters), `QueryStringFormatter` (one encoding rule for every `ToQueryString`), `NullSafeKey` (lets `null` be a dictionary key), `TopologicalSorter`.
+- **Two classes are both named `ObjectExtensions`:** `Objects/ObjectExtensions.System.cs` (namespace `System`) and `Objects/ObjectExtensions.Reflection.cs` (namespace `System.Reflection`: `GetPropertyValue`, `SetPropertyValue`). Put a new object extension in the file whose namespace fits it.
+- **Some public class names are misspelled** (`StringExtentions`, `EnumerableExtenstions`). Renaming them breaks callers who invoke the methods as static calls, so leave them unless the task is a deliberate breaking change.
+- **Behavior rules:** invalid arguments throw `ArgumentNullException` / `ArgumentOutOfRangeException` with the parameter name; string predicates return `false` for a `null` receiver; comparisons are ordinal and formatting invariant; nothing reads the system clock (callers pass "now"). Use `#if NET5_0_OR_GREATER` etc. for faster modern APIs, keeping the netstandard2.1 path.
+- Tests use xUnit and FluentAssertions, live in `tests/Masterly.Extensions.Core.UnitTests/<Area>/`, are named `Method_WhenScenario_ShouldExpectation`, and use `// Arrange / Act / Assert` blocks.
+- `README.md` lists every public method with an example, grouped by area. Update it when you add or remove a public method. `README.nuget.md` is the short readme that ships inside the package. Record user-visible changes in `CHANGELOG.md`.
+
+## Release / CI
+
+- `.github/workflows/build.yml` runs on push or PR to `master` on Ubuntu and Windows: restore, build (Release), test with coverage, pack.
+- `.github/workflows/publish.yml` runs after a successful Build on `master`. It reads `<Version>` from the library `.csproj`; if the tag `Masterly.Extensions.Core-v<version>` does not exist yet it packs, pushes to NuGet (`NUGET_API_KEY` secret), and creates the tag and a GitHub release whose notes come from that version's `CHANGELOG.md` section. **Bump `<Version>` in the csproj (and add a CHANGELOG section) to ship a release.**
