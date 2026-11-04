@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
 using System.Linq;
 using System.Reflection;
@@ -16,7 +17,7 @@ internal static class TableRenderer
 {
     private const string SingleValueColumn = "Value";
 
-    public static string RenderBox<T>(IEnumerable<T> source)
+    public static string RenderBox<[DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicProperties)] T>(IEnumerable<T> source)
     {
         TableData table = TableData.From(source);
         int[] widths = table.ColumnWidths();
@@ -34,7 +35,7 @@ internal static class TableRenderer
         return text.ToString().TrimEnd();
     }
 
-    public static string RenderMarkdown<T>(IEnumerable<T> source)
+    public static string RenderMarkdown<[DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicProperties)] T>(IEnumerable<T> source)
     {
         TableData table = TableData.From(source);
         StringBuilder text = new StringBuilder();
@@ -102,7 +103,7 @@ internal static class TableRenderer
 
         public bool[] RightAligned { get; }
 
-        public static TableData From<T>(IEnumerable<T> source)
+        public static TableData From<[DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicProperties)] T>(IEnumerable<T> source)
         {
             if (!typeof(T).IsComplex())
             {

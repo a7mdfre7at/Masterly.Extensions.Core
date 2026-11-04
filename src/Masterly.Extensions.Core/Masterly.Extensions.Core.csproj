@@ -32,6 +32,12 @@
     <None Include="..\..\LICENSE.txt" Pack="true" PackagePath="\" Visible="false" />
   </ItemGroup>
 
+  <!-- The modern build is safe to trim and to compile ahead of time; reflection-based members are
+       annotated with [RequiresUnreferencedCode] / [RequiresDynamicCode] so callers get a warning. -->
+  <PropertyGroup Condition="'$(TargetFramework)' == 'net10.0'">
+    <IsAotCompatible>true</IsAotCompatible>
+  </PropertyGroup>
+
   <ItemGroup Condition="'$(TargetFramework)' == 'netstandard2.1'">
     <PackageReference Include="System.Text.Json" />
   </ItemGroup>

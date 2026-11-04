@@ -1,3 +1,4 @@
+using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
 using System.Security.Cryptography;
 using System.Text;
@@ -113,6 +114,8 @@ public static partial class StringExtensions
     /// <returns>The deserialized value (<c>null</c> for the JSON literal <c>null</c>).</returns>
     /// <exception cref="ArgumentNullException"><paramref name="json"/> is <c>null</c>.</exception>
     /// <exception cref="JsonException">The text is not valid JSON for <typeparamref name="T"/>.</exception>
+    [RequiresUnreferencedCode(TrimWarnings.Json)]
+    [RequiresDynamicCode(TrimWarnings.Json)]
     public static T? FromJson<T>(this string json, JsonSerializerOptions? options = null)
     {
         Check.NotNull(json);

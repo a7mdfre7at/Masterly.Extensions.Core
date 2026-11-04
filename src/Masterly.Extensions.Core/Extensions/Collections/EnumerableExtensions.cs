@@ -1,3 +1,4 @@
+using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
 using System.Linq;
 using System.Net;
@@ -218,7 +219,7 @@ public static partial class EnumerableExtensions
     /// <param name="source">The items.</param>
     /// <returns>A <c>&lt;table&gt;</c> element as a string.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="source"/> is <c>null</c>.</exception>
-    public static string ToHtmlTable<TSource>(this IEnumerable<TSource> source)
+    public static string ToHtmlTable<[DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicProperties)] TSource>(this IEnumerable<TSource> source)
     {
         Check.NotNull(source);
 

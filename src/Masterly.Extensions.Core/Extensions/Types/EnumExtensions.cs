@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.ComponentModel;
+using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
 using System.Linq;
 using System.Reflection;
@@ -60,9 +61,23 @@ public static class EnumExtensions
     {
         ulong bits = ToBits(value);
 
-        return Enum.GetValues(value.GetType())
-            .Cast<Enum>()
-            .Where(member => IsSingleBitSetIn(member, bits));
+        return GetMembers(value.GetType()).Where(member => IsSingleBitSetIn(member, bits));
+    }
+
+    private static IEnumerable<Enum> GetMembers(Type enumType)
+    {
+#if NET7_0_OR_GREATER
+        // Enum.GetValues(Type) needs runtime code generation; the underlying values are safe to read anywhere.
+        foreach (object underlyingValue in Enum.GetValuesAsUnderlyingType(enumType))
+        {
+            yield return (Enum)Enum.ToObject(enumType, underlyingValue);
+        }
+#else
+        foreach (object member in Enum.GetValues(enumType))
+        {
+            yield return (Enum)member;
+        }
+#endif
     }
 
     private static bool IsSingleBitSetIn(Enum member, ulong bits)
@@ -93,6 +108,10 @@ public static class EnumExtensions
             : unchecked((ulong)Convert.ToInt64(value, CultureInfo.InvariantCulture));
     }
 
+    [UnconditionalSuppressMessage(
+        "Trimming",
+        "IL2070:Type.GetField requires PublicFields",
+        Justification = "The trimmer keeps every field of an enum type it keeps, so the member is always found.")]
     private static string DescribeMember(Type enumType, string memberName)
     {
         FieldInfo? field = enumType.GetField(memberName, BindingFlags.Public | BindingFlags.Static);

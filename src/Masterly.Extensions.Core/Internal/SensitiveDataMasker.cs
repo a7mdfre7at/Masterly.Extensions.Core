@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Diagnostics.CodeAnalysis;
 using System.Linq;
 using System.Text.Json;
 using System.Text.Json.Nodes;
@@ -27,6 +28,8 @@ internal static class SensitiveDataMasker
         "pin", "cvv", "cvc", "ssn", "pwd", "otp",
     };
 
+    [RequiresUnreferencedCode(TrimWarnings.Json)]
+    [RequiresDynamicCode(TrimWarnings.Json)]
     public static string Serialize(object? value, IEnumerable<string> additionalNames)
     {
         if (value is null)

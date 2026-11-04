@@ -1,5 +1,6 @@
 using System.Collections;
 using System.Collections.Generic;
+using System.Diagnostics.CodeAnalysis;
 using System.Linq;
 using System.Reflection;
 using System.Text.Json;
@@ -12,7 +13,7 @@ namespace System;
 public static partial class ObjectExtensions
 {
     private const int MaxComparisonDepth = 16;
-    private static readonly JsonSerializerOptions CloneOptions = CreateCloneOptions();
+    private static JsonSerializerOptions? _cloneOptions;
 
     /// <summary>
     /// Lists the public properties whose values differ between two objects. One line gives you an audit log entry.
@@ -28,6 +29,7 @@ public static partial class ObjectExtensions
     /// <returns>The changed properties, in declaration order. Empty when nothing changed.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="before"/> or <paramref name="after"/> is <c>null</c>.</exception>
     /// <exception cref="InvalidOperationException">The objects nest deeper than 16 levels (usually a cycle).</exception>
+    [RequiresUnreferencedCode(TrimWarnings.Reflection)]
     public static IReadOnlyList<PropertyChange> CompareProperties<T>(this T before, T after)
     {
         Check.NotNull(before);
@@ -52,17 +54,21 @@ public static partial class ObjectExtensions
     /// <exception cref="ArgumentNullException"><paramref name="source"/> is <c>null</c>.</exception>
     /// <exception cref="JsonException">The object graph contains a cycle.</exception>
     /// <exception cref="NotSupportedException">The type cannot be serialized or created by System.Text.Json.</exception>
+    [RequiresUnreferencedCode(TrimWarnings.Json)]
+    [RequiresDynamicCode(TrimWarnings.Json)]
     public static T DeepClone<T>(this T source)
     {
         Check.NotNull(source);
 
         Type runtimeType = source.GetType();
-        byte[] json = JsonSerializer.SerializeToUtf8Bytes(source, runtimeType, CloneOptions);
+        JsonSerializerOptions options = GetCloneOptions();
+        byte[] json = JsonSerializer.SerializeToUtf8Bytes(source, runtimeType, options);
 
         // '!' is safe: the JSON of a non-null object is never the literal null.
-        return (T)JsonSerializer.Deserialize(json, runtimeType, CloneOptions)!;
+        return (T)JsonSerializer.Deserialize(json, runtimeType, options)!;
     }
 
+    [RequiresUnreferencedCode(TrimWarnings.Reflection)]
     private static void CollectChanges(
         List<PropertyChange> changes,
         object before,
@@ -94,6 +100,7 @@ public static partial class ObjectExtensions
         }
     }
 
+    [RequiresUnreferencedCode(TrimWarnings.Json)]
     private static void IncludeHiddenWritableMembers(JsonTypeInfo typeInfo)
     {
         if (typeInfo.Kind != JsonTypeInfoKind.Object)
@@ -126,12 +133,21 @@ public static partial class ObjectExtensions
         return !type.IsValueType && type != typeof(string) && !type.IsArray;
     }
 
-    private static JsonSerializerOptions CreateCloneOptions()
+    // A benign race: two callers may build the options at once; both results are equivalent.
+    [RequiresUnreferencedCode(TrimWarnings.Json)]
+    [RequiresDynamicCode(TrimWarnings.Json)]
+    private static JsonSerializerOptions GetCloneOptions()
     {
+        if (_cloneOptions is { } existing)
+        {
+            return existing;
+        }
+
         DefaultJsonTypeInfoResolver resolver = new DefaultJsonTypeInfoResolver();
         resolver.Modifiers.Add(IncludeHiddenWritableMembers);
 
-        return new JsonSerializerOptions { IncludeFields = true, TypeInfoResolver = resolver };
+        _cloneOptions = new JsonSerializerOptions { IncludeFields = true, TypeInfoResolver = resolver };
+        return _cloneOptions;
     }
 
     private static bool IsNestedObject(object oldValue, object newValue)
@@ -144,6 +160,7 @@ public static partial class ObjectExtensions
             && oldValue is not IEnumerable;
     }
 
+    [RequiresUnreferencedCode(TrimWarnings.Reflection)]
     private static bool ValuesEqual(object? oldValue, object? newValue, int depth)
     {
         if (Equals(oldValue, newValue))
@@ -159,6 +176,7 @@ public static partial class ObjectExtensions
         return false;
     }
 
+    [RequiresUnreferencedCode(TrimWarnings.Reflection)]
     private static bool SequencesEqual(IEnumerable oldItems, IEnumerable newItems, int depth)
     {
         List<object?> oldList = oldItems.Cast<object?>().ToList();
@@ -169,6 +187,7 @@ public static partial class ObjectExtensions
     }
 
     // Items that are objects are compared by their properties, so an equal copy is not reported as a change.
+    [RequiresUnreferencedCode(TrimWarnings.Reflection)]
     private static bool ItemsEqual(object? oldItem, object? newItem, int depth)
     {
         if (oldItem is { } oldObject && newItem is { } newObject && IsNestedObject(oldObject, newObject))

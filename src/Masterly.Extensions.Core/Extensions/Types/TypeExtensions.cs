@@ -1,4 +1,5 @@
 ﻿using System.Collections.Generic;
+using System.Diagnostics.CodeAnalysis;
 using System.Linq;
 using Masterly.Extensions.Core.Internal;
 
@@ -26,7 +27,8 @@ public static class TypeExtensions
     /// <param name="type">The type.</param>
     /// <returns>The interfaces and abstract base classes. Empty for interfaces and <see cref="object"/>.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="type"/> is <c>null</c>.</exception>
-    public static Type[] GetInterfacesAndAbstractClasses(this Type type)
+    public static Type[] GetInterfacesAndAbstractClasses(
+        [DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.Interfaces)] this Type type)
     {
         Check.NotNull(type);
 
@@ -54,17 +56,30 @@ public static class TypeExtensions
     /// <param name="givenType">The type to check. <c>null</c> returns <c>false</c>.</param>
     /// <param name="genericType">The open generic type. <c>null</c> returns <c>false</c>.</param>
     /// <returns><c>true</c> if the type matches the generic definition anywhere in its hierarchy.</returns>
-    public static bool IsAssignableToGenericType(this Type? givenType, Type? genericType)
+    public static bool IsAssignableToGenericType(
+        [DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.Interfaces)] this Type? givenType,
+        Type? genericType)
     {
         if (givenType is null || genericType is null)
         {
             return false;
         }
 
-        return givenType == genericType
-            || MapsToGenericTypeDefinition(givenType, genericType)
-            || HasInterfaceThatMapsToGenericTypeDefinition(givenType, genericType)
-            || givenType.BaseType.IsAssignableToGenericType(genericType);
+        if (givenType == genericType || HasInterfaceThatMapsToGenericTypeDefinition(givenType, genericType))
+        {
+            return true;
+        }
+
+        // GetInterfaces() already includes inherited interfaces, so base types only need the definition check.
+        for (Type? current = givenType; current is not null; current = current.BaseType)
+        {
+            if (MapsToGenericTypeDefinition(current, genericType))
+            {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /// <summary>
@@ -127,7 +142,9 @@ public static class TypeExtensions
             || NewerBclTypes.IsSimpleValue(underlyingType));
     }
 
-    private static bool HasInterfaceThatMapsToGenericTypeDefinition(Type givenType, Type genericType)
+    private static bool HasInterfaceThatMapsToGenericTypeDefinition(
+        [DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.Interfaces)] Type givenType,
+        Type genericType)
     {
         return givenType.GetInterfaces()
             .Any(type => type.IsGenericType && type.GetGenericTypeDefinition() == genericType);

@@ -1,5 +1,6 @@
 using System;
 using System.Collections;
+using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
 using System.Reflection;
 using System.Text;
@@ -17,6 +18,7 @@ internal static class TemplateFormatter
     private const char FormatSeparator = ':';
     private const char PathSeparator = '.';
 
+    [RequiresUnreferencedCode(TrimWarnings.Reflection)]
     public static string Format(string template, object source, IFormatProvider provider)
     {
         StringBuilder result = new StringBuilder(template.Length);
@@ -30,6 +32,7 @@ internal static class TemplateFormatter
         return result.ToString();
     }
 
+    [RequiresUnreferencedCode(TrimWarnings.Reflection)]
     private static int AppendNext(StringBuilder result, string template, int index, object source, IFormatProvider provider)
     {
         char current = template[index];
@@ -64,6 +67,7 @@ internal static class TemplateFormatter
         return closeIndex + 1;
     }
 
+    [RequiresUnreferencedCode(TrimWarnings.Reflection)]
     private static string FormatPlaceholder(string placeholder, object source, IFormatProvider provider)
     {
         int separatorIndex = placeholder.IndexOf(FormatSeparator);
@@ -84,6 +88,7 @@ internal static class TemplateFormatter
         return Convert.ToString(value, provider) ?? string.Empty;
     }
 
+    [RequiresUnreferencedCode(TrimWarnings.Reflection)]
     private static object? Resolve(object source, string path)
     {
         object? current = source;
@@ -100,6 +105,7 @@ internal static class TemplateFormatter
         return current;
     }
 
+    [RequiresUnreferencedCode(TrimWarnings.Reflection)]
     private static object? ReadMember(object target, string name, string path)
     {
         if (target is IDictionary dictionary)

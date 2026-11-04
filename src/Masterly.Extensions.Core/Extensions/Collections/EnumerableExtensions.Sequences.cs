@@ -1,3 +1,4 @@
+using System.Diagnostics.CodeAnalysis;
 using System.Linq;
 using System.Reflection;
 using System.Text;
@@ -159,7 +160,7 @@ public static partial class EnumerableExtensions
     /// </param>
     /// <returns>The CSV text, with CRLF line breaks.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="source"/> is <c>null</c>.</exception>
-    public static string ToCsv<T>(this IEnumerable<T> source, char separator = ',', bool protectFormulas = true)
+    public static string ToCsv<[DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicProperties)] T>(this IEnumerable<T> source, char separator = ',', bool protectFormulas = true)
     {
         Check.NotNull(source);
 

@@ -1,3 +1,4 @@
+using System.Diagnostics.CodeAnalysis;
 using System.Linq;
 using Masterly.Extensions.Core.Internal;
 
@@ -24,7 +25,7 @@ public static partial class EnumerableExtensions
     /// <param name="source">The items.</param>
     /// <returns>The table text, using <see cref="Environment.NewLine"/> between lines.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="source"/> is <c>null</c>.</exception>
-    public static string ToTable<T>(this IEnumerable<T> source)
+    public static string ToTable<[DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicProperties)] T>(this IEnumerable<T> source)
     {
         Check.NotNull(source);
 
@@ -39,7 +40,7 @@ public static partial class EnumerableExtensions
     /// <param name="source">The items.</param>
     /// <returns>The Markdown table. Pipe characters inside cells are escaped.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="source"/> is <c>null</c>.</exception>
-    public static string ToMarkdownTable<T>(this IEnumerable<T> source)
+    public static string ToMarkdownTable<[DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicProperties)] T>(this IEnumerable<T> source)
     {
         Check.NotNull(source);
 

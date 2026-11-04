@@ -22,7 +22,7 @@ public static class DictionaryExtensions
     /// <exception cref="ArgumentNullException"><paramref name="source"/> is <c>null</c>.</exception>
     /// <exception cref="InvalidCastException">A value cannot be converted to its property's type.</exception>
     /// <exception cref="FormatException">A text value is not in a valid format for its property's type ("abc" for an int).</exception>
-    public static T ToObject<T>(this IDictionary<string, object?> source)
+    public static T ToObject<[DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicProperties)] T>(this IDictionary<string, object?> source)
         where T : class, new()
     {
         Check.NotNull(source);

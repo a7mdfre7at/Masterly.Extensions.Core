@@ -171,6 +171,7 @@ public static partial class ObjectExtensions
     /// <param name="bindingAttr">Which properties to read.</param>
     /// <returns>The property values.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="source"/> is <c>null</c>.</exception>
+    [RequiresUnreferencedCode(TrimWarnings.Reflection)]
     public static IDictionary<string, object?> AsDictionary(this object source, BindingFlags bindingAttr = PublicInstance)
     {
         Check.NotNull(source);
@@ -192,6 +193,7 @@ public static partial class ObjectExtensions
     /// <returns>The query string without a leading '?'.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="source"/> is <c>null</c>.</exception>
     /// <exception cref="InvalidOperationException">The object graph is deeper than 16 levels (usually a cycle).</exception>
+    [RequiresUnreferencedCode(TrimWarnings.Reflection)]
     public static string ToQueryString(this object source, string? collectionSeparator = null)
     {
         Check.NotNull(source);
@@ -206,6 +208,7 @@ public static partial class ObjectExtensions
     /// </summary>
     /// <param name="source">The object.</param>
     /// <exception cref="ArgumentNullException"><paramref name="source"/> is <c>null</c>.</exception>
+    [RequiresUnreferencedCode(TrimWarnings.Reflection)]
     public static void TrimStringProperties(this object source)
     {
         Check.NotNull(source);
@@ -241,17 +244,21 @@ public static partial class ObjectExtensions
     /// <param name="obj">The object.</param>
     /// <param name="options">Serializer options, or <c>null</c> for the defaults.</param>
     /// <returns>The JSON text.</returns>
+    [RequiresUnreferencedCode(TrimWarnings.Json)]
+    [RequiresDynamicCode(TrimWarnings.Json)]
     public static string ToJsonString(this object? obj, JsonSerializerOptions? options = null)
     {
         return obj is null ? "null" : JsonSerializer.Serialize(obj, obj.GetType(), options);
     }
 
+    [RequiresUnreferencedCode(TrimWarnings.Reflection)]
     private static IEnumerable<PropertyInfo> GetReadableProperties(Type type, BindingFlags bindingAttr)
     {
         return type.GetProperties(bindingAttr)
             .Where(property => property.CanRead && property.GetIndexParameters().Length == 0);
     }
 
+    [RequiresUnreferencedCode(TrimWarnings.Reflection)]
     private static void AppendQueryPairs(
         List<string> pairs,
         object source,
@@ -275,6 +282,7 @@ public static partial class ObjectExtensions
         }
     }
 
+    [RequiresUnreferencedCode(TrimWarnings.Reflection)]
     private static void AppendQueryValue(
         List<string> pairs,
         string key,
@@ -296,6 +304,7 @@ public static partial class ObjectExtensions
         }
     }
 
+    [RequiresUnreferencedCode(TrimWarnings.Reflection)]
     private static void AppendQuerySequence(
         List<string> pairs,
         string key,

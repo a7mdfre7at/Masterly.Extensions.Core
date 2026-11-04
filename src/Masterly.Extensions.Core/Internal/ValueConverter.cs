@@ -1,5 +1,6 @@
 using System;
 using System.ComponentModel;
+using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
 
 namespace Masterly.Extensions.Core.Internal;
@@ -62,6 +63,19 @@ internal static class ValueConverter
         return Enum.ToObject(enumType, number);
     }
 
+    [UnconditionalSuppressMessage(
+        "Trimming",
+        "IL2026:TypeDescriptor.GetConverter requires unreferenced code",
+        Justification = "Only reached for types without a built-in conversion. If the converter was trimmed away, "
+            + "GetConverter returns the base TypeConverter and this method throws InvalidCastException.")]
+    [UnconditionalSuppressMessage(
+        "Trimming",
+        "IL2067:Type argument requires annotated members",
+        Justification = "Same as IL2026: a trimmed converter degrades to InvalidCastException.")]
+    [UnconditionalSuppressMessage(
+        "Trimming",
+        "IL2072:Type argument requires annotated members",
+        Justification = "Same as IL2026: a trimmed converter degrades to InvalidCastException.")]
     private static object ConvertWithTypeConverter(object value, Type targetType)
     {
         TypeConverter targetConverter = TypeDescriptor.GetConverter(targetType);

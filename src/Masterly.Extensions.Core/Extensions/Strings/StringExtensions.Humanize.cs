@@ -1,3 +1,4 @@
+using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
 using Masterly.Extensions.Core.Internal;
 
@@ -22,6 +23,7 @@ public static partial class StringExtensions
     /// <returns>The filled-in text. A <c>null</c> value becomes an empty string.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="template"/> or <paramref name="source"/> is <c>null</c>.</exception>
     /// <exception cref="FormatException">A placeholder names a missing property or key, or a brace is unbalanced.</exception>
+    [RequiresUnreferencedCode(TrimWarnings.Reflection)]
     public static string FormatWith(this string template, object source, IFormatProvider? provider = null)
     {
         Check.NotNull(template);

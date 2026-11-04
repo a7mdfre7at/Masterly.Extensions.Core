@@ -1,4 +1,5 @@
-﻿using Masterly.Extensions.Core.Internal;
+﻿using System.Diagnostics.CodeAnalysis;
+using Masterly.Extensions.Core.Internal;
 
 namespace System.Reflection;
 
@@ -15,6 +16,7 @@ public static class ObjectExtensions
     /// <returns>The property value.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="target"/> or <paramref name="propertyName"/> is <c>null</c>.</exception>
     /// <exception cref="ArgumentException">The type has no such property.</exception>
+    [RequiresUnreferencedCode(TrimWarnings.Reflection)]
     public static object? GetPropertyValue(this object target, string propertyName)
     {
         Check.NotNull(target);
@@ -32,6 +34,7 @@ public static class ObjectExtensions
     /// <exception cref="ArgumentNullException"><paramref name="target"/> or <paramref name="propertyName"/> is <c>null</c>.</exception>
     /// <exception cref="ArgumentException">The type has no such property.</exception>
     /// <exception cref="InvalidCastException">The value is not a <typeparamref name="T"/>.</exception>
+    [RequiresUnreferencedCode(TrimWarnings.Reflection)]
     public static T? GetPropertyValue<T>(this object target, string propertyName)
     {
         return (T?)target.GetPropertyValue(propertyName);
@@ -45,6 +48,7 @@ public static class ObjectExtensions
     /// <param name="propertyName">The property name (case-sensitive).</param>
     /// <exception cref="ArgumentNullException"><paramref name="target"/> or <paramref name="propertyName"/> is <c>null</c>.</exception>
     /// <exception cref="ArgumentException">The type has no such property, or it is read-only.</exception>
+    [RequiresUnreferencedCode(TrimWarnings.Reflection)]
     public static void SetPropertyValue(this object target, object? value, string propertyName)
     {
         Check.NotNull(target);
@@ -60,6 +64,7 @@ public static class ObjectExtensions
         property.SetValue(target, value);
     }
 
+    [RequiresUnreferencedCode(TrimWarnings.Reflection)]
     private static PropertyInfo FindProperty(object target, string propertyName)
     {
         Check.NotNull(propertyName);

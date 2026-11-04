@@ -1,3 +1,4 @@
+using System.Diagnostics.CodeAnalysis;
 using System.Text.Json;
 using Masterly.Extensions.Core.Internal;
 
@@ -22,6 +23,8 @@ public static partial class ObjectExtensions
     /// <returns>The masked JSON.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="additionalSensitiveNames"/> is <c>null</c>.</exception>
     /// <exception cref="JsonException">The object graph contains a cycle.</exception>
+    [RequiresUnreferencedCode(TrimWarnings.Json)]
+    [RequiresDynamicCode(TrimWarnings.Json)]
     public static string ToSafeJson(this object? obj, params string[] additionalSensitiveNames)
     {
         Check.NotNull(additionalSensitiveNames);

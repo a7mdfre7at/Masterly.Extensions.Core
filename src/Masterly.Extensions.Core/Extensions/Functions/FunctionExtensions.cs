@@ -31,7 +31,7 @@ public static class FunctionExtensions
     {
         Check.NotNull(function);
 
-        ConcurrentDictionary<NullSafeKey<T>, Lazy<TResult>> cache = new ConcurrentDictionary<NullSafeKey<T>, Lazy<TResult>>(
+        ConcurrentDictionary<NullSafeKey<T>, MemoCell<TResult>> cache = new ConcurrentDictionary<NullSafeKey<T>, MemoCell<TResult>>(
             new NullSafeKeyComparer<T>((IEqualityComparer<T>?)null));
 
         return argument => GetOrCompute(cache, new NullSafeKey<T>(argument), key => function(key.Value));
@@ -51,22 +51,22 @@ public static class FunctionExtensions
     {
         Check.NotNull(function);
 
-        ConcurrentDictionary<(T1, T2), Lazy<TResult>> cache = new ConcurrentDictionary<(T1, T2), Lazy<TResult>>();
+        ConcurrentDictionary<(T1, T2), MemoCell<TResult>> cache = new ConcurrentDictionary<(T1, T2), MemoCell<TResult>>();
 
         return (first, second) => GetOrCompute(cache, (first, second), key => function(key.Item1, key.Item2));
     }
 
-    // Lazy makes concurrent first calls for the same key share one computation.
+    // MemoCell makes concurrent first calls for the same key share one computation.
     // A failed computation is removed again, so the next call retries instead of replaying the exception.
     private static TResult GetOrCompute<TKey, TResult>(
-        ConcurrentDictionary<TKey, Lazy<TResult>> cache,
+        ConcurrentDictionary<TKey, MemoCell<TResult>> cache,
         TKey key,
         Func<TKey, TResult> compute)
         where TKey : notnull
     {
-        Lazy<TResult> entry = cache.GetOrAdd(
+        MemoCell<TResult> entry = cache.GetOrAdd(
             key,
-            newKey => new Lazy<TResult>(() => compute(newKey), LazyThreadSafetyMode.ExecutionAndPublication));
+            newKey => new MemoCell<TResult>(() => compute(newKey)));
 
         try
         {
@@ -74,8 +74,8 @@ public static class FunctionExtensions
         }
         catch
         {
-            ((ICollection<KeyValuePair<TKey, Lazy<TResult>>>)cache).Remove(
-                new KeyValuePair<TKey, Lazy<TResult>>(key, entry));
+            ((ICollection<KeyValuePair<TKey, MemoCell<TResult>>>)cache).Remove(
+                new KeyValuePair<TKey, MemoCell<TResult>>(key, entry));
             throw;
         }
     }
