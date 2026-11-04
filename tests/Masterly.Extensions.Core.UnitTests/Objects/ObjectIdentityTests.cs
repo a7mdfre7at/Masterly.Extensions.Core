@@ -273,6 +273,36 @@ public sealed class ObjectIdentityTests
         act.Should().Throw<ArgumentNullException>().WithParameterName("target");
     }
 
+    [Theory]
+    [InlineData("")]
+    [InlineData("Address..City")]
+    [InlineData("Address.")]
+    public void ApplyTo_WhenPathHasAnEmptySegment_ShouldThrowArgumentExceptionNamingThePath(string path)
+    {
+        // Arrange
+        Customer target = CreateCustomer();
+        PropertyChange[] changes = { new PropertyChange(path, null, "Irbid") };
+
+        // Act
+        Action act = () => changes.ApplyTo(target);
+
+        // Assert
+        act.Should().Throw<ArgumentException>().WithMessage($"*'{path}'*not valid*");
+    }
+
+    [Fact]
+    public void PropertyChangeToString_WhenAValueIsNeitherTextNorFormattableNorASequence_ShouldUseItsToString()
+    {
+        // Arrange
+        PropertyChange change = new PropertyChange("Owner", new Tag("old"), new Tag("new"));
+
+        // Act
+        string result = change.ToString();
+
+        // Assert
+        result.Should().Be("Owner: <old> -> <new>");
+    }
+
     private static Customer CreateCustomer()
     {
         return new Customer
@@ -316,5 +346,20 @@ public sealed class ObjectIdentityTests
         public string? City { get; set; }
 
         public string? Street { get; set; }
+    }
+
+    private sealed class Tag
+    {
+        private readonly string _name;
+
+        public Tag(string name)
+        {
+            _name = name;
+        }
+
+        public override string ToString()
+        {
+            return $"<{_name}>";
+        }
     }
 }

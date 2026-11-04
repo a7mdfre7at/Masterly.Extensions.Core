@@ -1,5 +1,7 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
+using System.Linq;
 using FluentAssertions;
 using Xunit;
 
@@ -657,6 +659,44 @@ public sealed class EnumerableChartsTests
         act.Should().Throw<ArgumentNullException>().WithParameterName("source");
     }
 
+    [Fact]
+    public void ToHistogram_WhenLongValuesAndWidthIsOmitted_ShouldUseFortyCharacters()
+    {
+        // Act
+        string histogram = new[] { 1L, 9L }.ToHistogram(2);
+
+        // Assert
+        histogram.Should().Be(Lines(
+            $"1 – 5  {new string('█', 40)}  1",
+            $"5 – 9  {new string('█', 40)}  1"));
+    }
+
+    [Fact]
+    public void ToHistogram_WhenDivisionPutsAValueBelowItsBound_ShouldMoveItUpToTheBucketThatStartsThere()
+    {
+        // Arrange: 7 * (1.0 / 9) divided by the bucket width (1.0 / 9) is 6.999..., yet it equals the 8th lower bound.
+        double[] values = { 0.0, 7 * (1.0 / 9), 1.0 };
+
+        // Act
+        string histogram = values.ToHistogram(9, 1);
+
+        // Assert
+        BucketCounts(histogram).Should().Equal(1, 0, 0, 0, 0, 0, 0, 1, 1);
+    }
+
+    [Fact]
+    public void ToHistogram_WhenDivisionPutsAValueAboveItsBound_ShouldMoveItDownBelowThatBound()
+    {
+        // Arrange: 0.9625 divided by the bucket width (1.1 / 8) is 7, yet it is below the computed 8th lower bound.
+        double[] values = { 0.0, 0.9625, 1.1 };
+
+        // Act
+        string histogram = values.ToHistogram(8, 1);
+
+        // Assert
+        BucketCounts(histogram).Should().Equal(1, 0, 0, 0, 0, 0, 1, 1);
+    }
+
     private static string Lines(params string[] lines)
     {
         return string.Join(Environment.NewLine, lines);
@@ -667,4 +707,12 @@ public sealed class EnumerableChartsTests
     private sealed record Step(string Name, TimeSpan Start, TimeSpan End);
 
     private sealed record Run(string Name, DateTime Start, DateTime End);
+
+    private static int[] BucketCounts(string histogram)
+    {
+        return histogram
+            .Split(Environment.NewLine)
+            .Select(row => int.Parse(row.Substring(row.LastIndexOf(' ') + 1), CultureInfo.InvariantCulture))
+            .ToArray();
+    }
 }

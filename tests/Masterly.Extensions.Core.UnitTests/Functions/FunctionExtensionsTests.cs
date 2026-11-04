@@ -989,6 +989,50 @@ public sealed class FunctionExtensionsTests
         act.Should().Throw<ArgumentNullException>().WithParameterName("function");
     }
 
+    [Fact]
+    public void Memoize_WhenFunctionThrows_ShouldNotCacheTheFailureAndRetryOnTheNextCall()
+    {
+        // Arrange
+        int calls = 0;
+        Func<int, int> function = value =>
+        {
+            calls++;
+            return calls == 1 ? throw new InvalidOperationException("first call fails") : value * 2;
+        };
+        Func<int, int> memoized = function.Memoize();
+
+        // Act
+        Action firstCall = () => memoized(3);
+
+        // Assert
+        firstCall.Should().Throw<InvalidOperationException>().WithMessage("first call fails");
+        memoized(3).Should().Be(6);
+        memoized(3).Should().Be(6);
+        calls.Should().Be(2);
+    }
+
+    [Fact]
+    public void MemoizeTwoArguments_WhenFunctionThrows_ShouldNotCacheTheFailureAndRetryOnTheNextCall()
+    {
+        // Arrange
+        int calls = 0;
+        Func<int, int, int> function = (left, right) =>
+        {
+            calls++;
+            return calls == 1 ? throw new InvalidOperationException("first call fails") : left + right;
+        };
+        Func<int, int, int> memoized = function.Memoize();
+
+        // Act
+        Action firstCall = () => memoized(1, 2);
+
+        // Assert
+        firstCall.Should().Throw<InvalidOperationException>().WithMessage("first call fails");
+        memoized(1, 2).Should().Be(3);
+        memoized(1, 2).Should().Be(3);
+        calls.Should().Be(2);
+    }
+
     private static void CallRepeatedly(Action action, int times)
     {
         for (int call = 0; call < times; call++)

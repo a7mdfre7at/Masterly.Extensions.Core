@@ -289,6 +289,16 @@ public sealed class StringManipulationTests
     }
 
     [Fact]
+    public void RemovePreFix_WhenAPrefixIsNullOrEmpty_ShouldSkipItAndTryTheNext()
+    {
+        // Act
+        string result = "abc".RemovePreFix(StringComparison.Ordinal, string.Empty, null!, "ab");
+
+        // Assert
+        result.Should().Be("c");
+    }
+
+    [Fact]
     public void RemovePreFix_WhenComparisonIgnoresCase_ShouldMatchDifferentCase()
     {
         // Act

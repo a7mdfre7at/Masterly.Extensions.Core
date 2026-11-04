@@ -138,4 +138,71 @@ public sealed class EnumerableProgressTests
         (left != right).Should().BeFalse();
         left.GetHashCode().Should().Be(right.GetHashCode());
     }
+
+    [Fact]
+    public void Constructor_WhenTotalIsNegative_ShouldThrowArgumentOutOfRangeException()
+    {
+        // Act
+        Action act = () => new EnumerationProgress(0, -1, TimeSpan.Zero);
+
+        // Assert
+        act.Should().Throw<ArgumentOutOfRangeException>().WithParameterName("total");
+    }
+
+    [Fact]
+    public void Constructor_WhenIndexIsNegative_ShouldThrowArgumentOutOfRangeException()
+    {
+        // Act
+        Action act = () => new EnumerationProgress(-1, 3, TimeSpan.Zero);
+
+        // Assert
+        act.Should().Throw<ArgumentOutOfRangeException>().WithParameterName("index");
+    }
+
+    [Theory]
+    [InlineData(0, 2, 1)]
+    [InlineData(1, 3, 1)]
+    [InlineData(1, 2, 5)]
+    public void Equals_WhenAnyValueDiffers_ShouldNotBeEqual(int index, int total, int elapsedSeconds)
+    {
+        // Arrange
+        EnumerationProgress left = new EnumerationProgress(1, 2, TimeSpan.FromSeconds(1));
+        EnumerationProgress right = new EnumerationProgress(index, total, TimeSpan.FromSeconds(elapsedSeconds));
+
+        // Act
+        bool equal = left.Equals(right);
+
+        // Assert
+        equal.Should().BeFalse();
+        (left != right).Should().BeTrue();
+    }
+
+    [Fact]
+    public void EqualsObject_WhenOtherIsABoxedProgressWithTheSameValues_ShouldReturnTrue()
+    {
+        // Arrange
+        EnumerationProgress progress = new EnumerationProgress(1, 2, TimeSpan.FromSeconds(1));
+        object boxed = new EnumerationProgress(1, 2, TimeSpan.FromSeconds(1));
+
+        // Act
+        bool result = progress.Equals(boxed);
+
+        // Assert
+        result.Should().BeTrue();
+    }
+
+    [Fact]
+    public void EqualsObject_WhenOtherIsNotAProgress_ShouldReturnFalse()
+    {
+        // Arrange
+        EnumerationProgress progress = new EnumerationProgress(1, 2, TimeSpan.FromSeconds(1));
+
+        // Act
+        bool equalsText = progress.Equals("1/2");
+        bool equalsNull = progress.Equals(null);
+
+        // Assert
+        equalsText.Should().BeFalse();
+        equalsNull.Should().BeFalse();
+    }
 }

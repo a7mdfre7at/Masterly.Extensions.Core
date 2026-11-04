@@ -923,6 +923,19 @@ public sealed class SortByTests
         result.Select(entity => entity.Id).Should().Equal(2, 1);
     }
 
+    [Fact]
+    public void SortBy_WhenPropertyReturnsAReference_ShouldThrowArgumentException()
+    {
+        // Arrange: a ref-returning property has the by-ref type int&, which cannot be a sort key.
+        Counter[] counters = { new Counter(2), new Counter(1) };
+
+        // Act
+        Action act = () => counters.SortBy("value");
+
+        // Assert
+        act.Should().Throw<ArgumentException>().WithParameterName("sort").WithMessage("*not a sortable value*");
+    }
+
     private static List<Person> CreatePeople()
     {
         return new List<Person>
@@ -1172,5 +1185,17 @@ public sealed class SortByTests
         public int Id { get; }
 
         public string Name { get; }
+    }
+
+    private sealed class Counter
+    {
+        private int _value;
+
+        public Counter(int value)
+        {
+            _value = value;
+        }
+
+        public ref int Value => ref _value;
     }
 }

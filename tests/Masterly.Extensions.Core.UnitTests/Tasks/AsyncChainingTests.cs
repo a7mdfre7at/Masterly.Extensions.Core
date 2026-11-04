@@ -47,8 +47,15 @@ public sealed class AsyncChainingTests
         Task<int> task = Task.FromResult(7);
         int seen = 0;
 
+        // A typed delegate, so the call binds to Then(Func<T, Task>) and not to Then(Func<T, Task<TResult>>).
+        Func<int, Task> next = async value =>
+        {
+            await Task.Delay(ShortDelay);
+            seen = value;
+        };
+
         // Act
-        Task chained = task.Then(value => Task.Delay(ShortDelay).ContinueWith(_ => seen = value));
+        Task chained = task.Then(next);
         await chained.WithTimeout(GenerousTimeout);
 
         // Assert
@@ -103,8 +110,15 @@ public sealed class AsyncChainingTests
         Task task = Task.CompletedTask;
         bool ran = false;
 
+        // A typed delegate, so the call binds to Then(Func<Task>) and not to Then(Func<Task<TResult>>).
+        Func<Task> next = async () =>
+        {
+            await Task.Delay(ShortDelay);
+            ran = true;
+        };
+
         // Act
-        Task chained = task.Then(() => Task.Delay(ShortDelay).ContinueWith(_ => ran = true));
+        Task chained = task.Then(next);
         await chained.WithTimeout(GenerousTimeout);
 
         // Assert
@@ -317,6 +331,100 @@ public sealed class AsyncChainingTests
 
         // Assert
         await act.Should().ThrowAsync<InvalidOperationException>().WithMessage("boom");
+    }
+
+    [Fact]
+    public async Task Catch_WhenPlainTaskSucceeds_ShouldCompleteWithoutCallingTheHandler()
+    {
+        // Arrange
+        Task task = Task.Delay(ShortDelay);
+        bool handlerRan = false;
+
+        // Act
+        await task.Catch<Exception>(_ => handlerRan = true).WithTimeout(GenerousTimeout);
+
+        // Assert
+        handlerRan.Should().BeFalse();
+    }
+
+    [Fact]
+    public async Task Then_WhenTypedTaskFaultsBeforeAPlainTaskStep_ShouldPropagateAndSkipNext()
+    {
+        // Arrange
+        Task<int> failing = Task.FromException<int>(new InvalidOperationException("boom"));
+        bool nextRan = false;
+        Func<int, Task> next = _ =>
+        {
+            nextRan = true;
+            return Task.CompletedTask;
+        };
+
+        // Act
+        Func<Task> act = () => failing.Then(next);
+
+        // Assert
+        await act.Should().ThrowAsync<InvalidOperationException>().WithMessage("boom");
+        nextRan.Should().BeFalse();
+    }
+
+    [Fact]
+    public async Task Then_WhenPlainTaskStepFaults_ShouldFaultWithThatException()
+    {
+        // Arrange
+        Task task = Task.CompletedTask;
+        Func<Task> next = () => Task.FromException(new FormatException("bad"));
+
+        // Act
+        Func<Task> act = () => task.Then(next);
+
+        // Assert
+        await act.Should().ThrowAsync<FormatException>().WithMessage("bad");
+    }
+
+    [Fact]
+    public void Then_WhenTypedTaskIsNullAndNextReturnsAPlainTask_ShouldThrowArgumentNullException()
+    {
+        // Arrange
+        Task<int> task = null!;
+        Func<int, Task> next = _ => Task.CompletedTask;
+
+        // Act
+        Action act = () => task.Then(next);
+
+        // Assert
+        act.Should().Throw<ArgumentNullException>().WithParameterName("task");
+    }
+
+    [Fact]
+    public void Then_WhenPlainTaskStepIsNull_ShouldThrowArgumentNullException()
+    {
+        // Arrange
+        Task<int> typedTask = Task.FromResult(1);
+        Task plainTask = Task.CompletedTask;
+        Func<int, Task> typedNext = null!;
+        Func<Task> plainNext = null!;
+
+        // Act
+        Action typedAct = () => typedTask.Then(typedNext);
+        Action plainAct = () => plainTask.Then(plainNext);
+
+        // Assert
+        typedAct.Should().Throw<ArgumentNullException>().WithParameterName("next");
+        plainAct.Should().Throw<ArgumentNullException>().WithParameterName("next");
+    }
+
+    [Fact]
+    public void Then_WhenPlainTaskIsNullAndNextReturnsAPlainTask_ShouldThrowArgumentNullException()
+    {
+        // Arrange
+        Task task = null!;
+        Func<Task> next = () => Task.CompletedTask;
+
+        // Act
+        Action act = () => task.Then(next);
+
+        // Assert
+        act.Should().Throw<ArgumentNullException>().WithParameterName("task");
     }
 
     [Fact]

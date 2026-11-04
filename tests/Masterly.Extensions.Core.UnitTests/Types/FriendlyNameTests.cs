@@ -115,6 +115,19 @@ public sealed class FriendlyNameTests
         // Assert
         act.Should().Throw<ArgumentNullException>().WithParameterName("type");
     }
+
+    [Fact]
+    public void GetFriendlyName_WhenTypeIsAGenericParameter_ShouldReturnItsName()
+    {
+        // Arrange
+        Type parameter = typeof(Dictionary<,>).GetGenericArguments()[1];
+
+        // Act
+        string result = parameter.GetFriendlyName();
+
+        // Assert
+        result.Should().Be("TValue");
+    }
 }
 
 public sealed class FriendlyWidget
