@@ -1,0 +1,244 @@
+---
+id: overview
+title: "Overview"
+description: "What Masterly.Extensions.Core is, the rules every method follows, and a map of every area of the library."
+sidebar_label: "Overview"
+---
+
+import LinkCards from '@site/src/components/docs/LinkCards';
+
+Masterly.Extensions.Core is one NuGet package of C# extension methods for the types you use every day: strings, sequences, dictionaries, objects, dates, numbers, tasks, types, enums and exceptions. Reach for it when you keep writing the same small helper in every project, such as a slug, a page of results, a retry loop or a "3 hours ago" label.
+
+It targets `netstandard2.1`, so it runs on every .NET Core 3.0+ and .NET 5+ app. It also ships a separate build for .NET 10 that is safe to trim and to compile with Native AOT.
+
+## At a glance
+
+| Topic | What it covers |
+|-------|----------------|
+| [A taste](#a-taste) | Ten one-liners that show the style of the library. |
+| [No using directive needed](#no-using-directive-needed) | Methods appear in IntelliSense as soon as the package is installed. |
+| [No dependencies](#no-dependencies) | Nothing else comes with the package. |
+| [Predictable null handling](#predictable-null-handling) | What happens with `null` receivers and `null` arguments. |
+| [Ordinal comparisons, invariant formatting](#ordinal-comparisons-invariant-formatting) | Results do not change with the server's culture. |
+| [No hidden clock](#no-hidden-clock) | Time-based methods take "now" as a parameter. |
+| [Safe for trimming and Native AOT](#safe-for-trimming-and-native-aot) | Which members warn in a trimmed or AOT app, and why. |
+| [Extension properties and operators](#extension-properties-and-operators) | C# 14 members such as `text.IsBlank` and `defaults + overrides`. |
+| [Map of the library](#map-of-the-library) | One card per guide page. |
+
+## A taste
+
+C# binds `await`, `foreach`, deconstruction and LINQ query syntax to methods by name, and an extension method with the right name counts. The library uses this so that tuples of tasks, ranges, arrays and durations work with those keywords. The rest are plain methods with clear names.
+
+```csharp title="TasteOfTheLibrary.cs"
+var (user, orders) = await (GetUserAsync(id), GetOrdersAsync(id)); // concurrent
+await 2.Seconds();                                                 // a 2-second delay
+var (name, domain) = "ahmad@example.com".Split('@');               // → "ahmad", "example.com"
+int[] squares = (from i in 0..10 where i % 2 == 0 select i * i).ToArray();
+                                                                   // → [0, 4, 16, 36, 64]
+string route = "getHTTPResponse".ToKebabCase();                    // → "get-http-response"
+TimeSpan timeout = "1d 2h 30m".ToTimeSpan();                       // → 1.02:30:00
+long quota = "10 MB".ToByteCount();                                // → 10485760
+int? pageSize = "abc".TryParse<int>();                             // → null
+OrderStatus? status = "pendng".ToClosestEnum<OrderStatus>();       // → OrderStatus.Pending
+string due = invoice.DueDate.ToRelativeTime(now);                  // → "in 3 days"
+```
+
+Each line has its own guide: [Await anything](./await-anything.md), [foreach and deconstruction](./foreach-and-deconstruction.md), [String casing](./string-casing.md), [String parsing](./string-parsing.md), [Fuzzy and natural matching](./fuzzy-and-natural.md) and [Dates](./dates.md).
+
+## Design principles
+
+Every method in the library follows the same rules. Once you know them, you can predict how a method you have not used yet behaves. The [Conventions](./conventions.md) page lists them in full.
+
+### No using directive needed
+
+Each extension class is declared in the namespace of the type it extends: `System`, `System.Collections.Generic`, `System.Linq`, `System.Threading.Tasks` and so on. Those namespaces are already imported in a normal project, so the methods appear as soon as you install the package. There is no `using Masterly...` line to add.
+
+```csharp title="OrderSlug.cs"
+// No extra using directive: ToSlug is declared in the System namespace.
+string slug = "Héllo, Wörld! 2024".ToSlug(); // → "hello-world-2024"
+```
+
+:::note
+A few reflection helpers live in `System.Reflection`: `GetPropertyValue`, `SetPropertyValue`, and the `GetAttribute<T>` / `GetAttributes<T>` / `HasAttribute<T>` family. Add `using System.Reflection;` if your file does not have it. See [Types and reflection](./types-and-reflection.md).
+:::
+
+The library also avoids method names that .NET itself ships, such as `Chunk`, `DistinctBy`, `Index`, `CountBy` and `Shuffle`. A few names exist in other libraries: FluentAssertions has `As<T>()`, and System.Interactive has `Scan`, `DistinctUntilChanged` and `IsEmpty`. If a call becomes ambiguous, call the method statically, for example `EnumerableExtensions.Scan(prices, (sum, p) => sum + p)`, or use a `using` alias.
+
+### No dependencies
+
+The package has no third-party dependencies. The .NET 10 build uses only the base class library. The `netstandard2.1` build references `System.Text.Json`, the Microsoft package that newer runtimes include. JSON-based members such as `ToJsonString`, `DeepClone` and `ToSafeJson` use it.
+
+### Predictable null handling
+
+The rules for `null` are the same everywhere:
+
+- An invalid argument throws `ArgumentNullException` or `ArgumentOutOfRangeException`, and the exception's `ParamName` is the name of the parameter.
+- String predicates (`ContainsIgnoreCase`, `StartsWithIgnoreCase`, `EqualsIgnoreCase`, ...) return `false` for a `null` string instead of throwing.
+- Every signature carries nullable annotations, so the compiler tells you when a method can return `null`.
+
+```csharp title="NullHandling.cs"
+string? middleName = null;
+bool hasPrefix = middleName.StartsWithIgnoreCase("van"); // → false: a null receiver is not an error
+
+"Invoice".Left(20);  // throws ArgumentOutOfRangeException, ParamName → "len"
+(0..10).Step(0);     // throws ArgumentOutOfRangeException, ParamName → "step"
+```
+
+:::note
+A `null` value to look for is a bug in the calling code, not in the data, so it still throws. `"Hello".StartsWithIgnoreCase((string)null!)` throws `ArgumentNullException` with `ParamName` `"toCheck"`.
+:::
+
+### Ordinal comparisons, invariant formatting
+
+String comparisons are ordinal and formatting uses the invariant culture, unless the method takes a `CultureInfo`, a `StringComparison` or a `useCurrentCulture` flag. The same code produces the same text on a German server and on an American laptop. Dates in query strings and CSV are written in ISO 8601.
+
+```csharp title="InvariantOutput.cs"
+CultureInfo.CurrentCulture = CultureInfo.GetCultureInfo("de-DE"); // here 1234.5 prints as "1234,5"
+
+Dictionary<string, object?> filter = new Dictionary<string, object?>
+{
+    ["total"] = 1234.5m,
+    ["since"] = new DateTime(2026, 5, 17),
+};
+string query = filter.ToQueryString();          // → "total=1234.5&since=2026-05-17T00%3A00%3A00.0000000"
+string followers = 1_300_000.ToCompactString(); // → "1.3M"
+```
+
+When you want the current culture, say so. `ToKebabCase(useCurrentCulture: true)` is one example, and `CultureInfo.GetCultureInfo("ar-JO").Use()` switches the culture for a `using` block (see [I/O and system](./io-and-system.md)).
+
+### No hidden clock
+
+No method reads `DateTime.Now` or `DateTime.UtcNow`. A method that needs "now" or "today" takes it as a parameter. In production you pass the real time. In a test you pass a fixed one, so the result never depends on when the test runs.
+
+```csharp title="CustomerAge.cs"
+DateTime today = new DateTime(2026, 5, 17);
+
+int age = new DateTime(1990, 8, 1).Age(today);                  // → 35
+DateTime due = new DateTime(2026, 5, 15).AddBusinessDays(3);    // Friday + 3 business days → Wednesday 2026-05-20
+string label = new DateTime(2026, 5, 20).ToRelativeTime(today); // → "in 3 days"
+```
+
+:::tip
+In application code, pass the value from an injected `TimeProvider` (`timeProvider.GetUtcNow().UtcDateTime`) rather than `DateTime.UtcNow`. Your own code then stays as testable as the library.
+:::
+
+### Safe for trimming and Native AOT
+
+The .NET 10 build is marked `IsAotCompatible`, and the trim analyzers run on every build of the library. Most members use no reflection at all. The members that do, such as `DeepClone`, `ToJsonString`, `FromJson`, `ToSafeJson`, `ContentHash`, `CompareProperties`, `MapTo`, `UpdateFrom`, `SortBy`, `WithQuery`, `FormatWith` and `GetPropertyValue`, carry `[RequiresUnreferencedCode]` / `[RequiresDynamicCode]`. A trimmed or AOT-published app gets a warning at exactly the call sites that need attention, and nowhere else.
+
+Members that reflect over a type argument, such as `ToTable`, `ToCsv` and `ToObject<T>`, annotate `T` with `[DynamicallyAccessedMembers]`, so they keep working after trimming. The full list is in [Trimming and AOT](./trimming-and-aot.md).
+
+### Extension properties and operators
+
+A few members are C# 14 extension members: the properties `text.IsBlank` and `guid.IsEmpty`, static members such as `Guid.NewShortId()` and `TimeSpan.FromWeeks(2)`, and the operators `"-" * 40` and `defaults + overrides`. They compile to ordinary static methods, so the package runs on every supported runtime. The new syntax needs a C# 14 compiler (the .NET 10 SDK). Older compilers still see every classic `x.Method()` extension. See [Extension members](./extension-members.md).
+
+## Map of the library
+
+Select an area to open its guide.
+
+### Language features
+
+<LinkCards
+  columns={3}
+  items={[
+    {icon: 'zap', title: 'Await anything', text: 'Await a tuple of tasks, a list of tasks, a TimeSpan, a CancellationToken, a SemaphoreSlim or a Process.', to: '/docs/await-anything'},
+    {icon: 'layers', title: 'foreach and deconstruction', text: 'foreach over 0..10 and date ranges, LINQ query syntax on ranges, and deconstruction of lists, dates and groupings.', to: '/docs/foreach-and-deconstruction'},
+    {icon: 'box', title: 'Collection initializers', text: 'Initializer syntax for Stack, Queue and LinkedList, tuple entries for dictionaries, and spreading a list.', to: '/docs/collection-initializers'},
+    {icon: 'sparkles', title: 'Extension members', text: 'C# 14 properties, static members and operators on BCL types, such as text.IsBlank and Guid.NewShortId().', to: '/docs/extension-members'},
+  ]}
+/>
+
+### Strings and text
+
+<LinkCards
+  columns={3}
+  items={[
+    {icon: 'text', title: 'String predicates', text: 'Case-insensitive Contains, StartsWith and EndsWith with several candidates, and other true/false checks.', to: '/docs/string-predicates'},
+    {icon: 'text', title: 'String casing', text: 'kebab-case, snake_case, camelCase, PascalCase, CONSTANT_CASE, Title Case and slugs, with acronyms handled.', to: '/docs/string-casing'},
+    {icon: 'text', title: 'String manipulation', text: 'Truncate, mask, wrap, indent, dedent, center, take text between markers and remove diacritics.', to: '/docs/string-manipulation'},
+    {icon: 'braces', title: 'String parsing', text: 'TryParse to a nullable value, durations and byte sizes as people type them, and templates in reverse.', to: '/docs/string-parsing'},
+    {icon: 'sparkles', title: 'Text and humanize', text: 'Plurals, quantities, numbers as words, relative times, reading time, templates and line diffs.', to: '/docs/text-and-humanize'},
+    {icon: 'shield', title: 'Encoding and validation', text: 'Base64, Base64Url, hex, SHA-256 and HMAC, and checks for email, URL, IBAN, card numbers and JSON.', to: '/docs/encoding-and-validation'},
+    {icon: 'shuffle', title: 'Fuzzy and natural', text: '"Did you mean" lookups for strings, enums and dictionary keys, and natural sort order: file2 before file10.', to: '/docs/fuzzy-and-natural'},
+  ]}
+/>
+
+### Sequences and collections
+
+<LinkCards
+  columns={3}
+  items={[
+    {icon: 'list', title: 'Querying sequences', text: 'WhereIf, None, TakeUntil, IsSorted, Frequencies, MinMax and other questions about a sequence.', to: '/docs/querying-sequences'},
+    {icon: 'layers', title: 'Transforming sequences', text: 'Scan, Window, Pairwise, Partition, Interleave, Flatten, combinations, permutations and full outer joins.', to: '/docs/transforming-sequences'},
+    {icon: 'chart', title: 'Statistics', text: 'Median, percentiles, standard deviation, mode, outlier removal and a linear trend.', to: '/docs/statistics'},
+    {icon: 'tree', title: 'Diff and dependencies', text: 'Compare two lists by key into added, removed and changed items, and sort items by their dependencies.', to: '/docs/diff-and-dependencies'},
+    {icon: 'database', title: 'Paging and sorting', text: 'ToPage for lists and IQueryable, and SortBy("name desc") with an allow-list of sortable properties.', to: '/docs/paging-and-sorting'},
+    {icon: 'braces', title: 'Dictionaries', text: 'GetOrDefault, GetOrAdd, AddOrUpdate, Increment, Merge, Invert, RemoveWhere and query strings.', to: '/docs/dictionaries'},
+    {icon: 'list', title: 'Lists and collections', text: 'Insert, move and replace items in a list, AddIfNotContains and RemoveAll on any collection.', to: '/docs/lists-and-collections'},
+    {icon: 'terminal', title: 'Console output', text: 'Tables, Markdown tables, trees, sparklines, bar charts, histograms, timelines and boxes as text.', to: '/docs/console-output'},
+  ]}
+/>
+
+### Objects
+
+<LinkCards
+  columns={3}
+  items={[
+    {icon: 'box', title: 'Objects', text: 'Type checks with Is and As, conversion with To, IsIn, If, AsDictionary and query strings from objects.', to: '/docs/objects'},
+    {icon: 'layers', title: 'Compare, clone and map', text: 'List changed properties, deep clone, map an entity to a DTO and apply a PATCH request.', to: '/docs/compare-clone-map'},
+    {icon: 'shield', title: 'JSON and safe logging', text: 'JSON with System.Text.Json, canonical JSON, content hashes, and JSON with passwords and tokens masked.', to: '/docs/json-and-safe-logging'},
+  ]}
+/>
+
+### Async and functions
+
+<LinkCards
+  columns={3}
+  items={[
+    {icon: 'activity', title: 'Tasks', text: 'Bounded parallelism, retry with backoff, timeouts, fallbacks, Then/Catch chaining and fire-and-forget.', to: '/docs/tasks'},
+    {icon: 'zap', title: 'Functions', text: 'Memoize, Once, Debounce, Throttle, SingleFlight, Latest, Pipe, Compose and Negate.', to: '/docs/functions'},
+  ]}
+/>
+
+### Time and numbers
+
+<LinkCards
+  columns={3}
+  items={[
+    {icon: 'clock', title: 'Dates', text: 'Start and end of day, week, month and year, business days, ages, rounding and Unix time.', to: '/docs/dates'},
+    {icon: 'clock', title: 'Durations', text: '5.Minutes(), 3.Days().Before(now), rounding a TimeSpan, and durations as text people read.', to: '/docs/durations'},
+    {icon: 'hash', title: 'Numbers', text: 'Ordinals, file sizes, compact numbers, words, Roman numerals, fractions, clamping and rescaling.', to: '/docs/numbers'},
+    {icon: 'shuffle', title: 'Random', text: 'Random items, strings, enums, dates and Gaussian values, all repeatable with a seeded Random.', to: '/docs/random'},
+  ]}
+/>
+
+### Types and system
+
+<LinkCards
+  columns={3}
+  items={[
+    {icon: 'plug', title: 'Types and reflection', text: 'Friendly type names, generic type checks, record and nullable checks, attributes and Guid short ids.', to: '/docs/types-and-reflection'},
+    {icon: 'list', title: 'Enums', text: 'Descriptions, flags, IsDefined, WithFlag, WithoutFlag and HasAnyFlag.', to: '/docs/enums'},
+    {icon: 'shield', title: 'Exceptions and disposables', text: 'All messages, root cause, inner exceptions by type, Rethrow, AsDisposable and DisposeAll.', to: '/docs/exceptions-and-disposables'},
+    {icon: 'terminal', title: 'I/O and system', text: 'Read a TextReader with foreach, read streams, await a process, build URLs and switch culture.', to: '/docs/io-and-system'},
+  ]}
+/>
+
+## Where to go next
+
+<LinkCards
+  columns={2}
+  items={[
+    {icon: 'box', title: 'Installation', text: 'Add the package and check which build your app uses.', to: '/docs/installation'},
+    {icon: 'zap', title: 'Quick start', text: 'A short tour of the most useful methods.', to: '/docs/quick-start'},
+    {icon: 'flask', title: 'Real-world examples', text: 'Longer examples that combine several areas of the library.', to: '/docs/examples'},
+    {icon: 'database', title: 'API reference', text: 'Every public type and member, grouped by area.', to: '/docs/api-reference'},
+  ]}
+/>
+
+## See also
+
+- [Installation](./installation.md)
+- [Conventions](./conventions.md): the rules above, with every exception to them.
+- [Upgrading from 1.x](./upgrading-from-1x.md): what changed in 2.0.
+- [Trimming and AOT](./trimming-and-aot.md)
