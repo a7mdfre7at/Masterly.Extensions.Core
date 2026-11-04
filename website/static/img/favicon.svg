@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="32" height="32">
+  <defs>
+    <linearGradient id="mec-fav" x1="0" y1="0" x2="32" y2="32" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#14A396"/>
+      <stop offset="1" stop-color="#115E59"/>
+    </linearGradient>
+  </defs>
+  <rect width="32" height="32" rx="7" fill="url(#mec-fav)"/>
+  <rect x="3.2" y="10" width="6.8" height="12" rx="2.4" fill="#FFFFFF"/>
+  <circle cx="14.1" cy="19" r="3" fill="#FBBF24"/>
+  <path d="M21.5 9.8q-2.8 6.2 0 12.4M26 9.8q2.8 6.2 0 12.4" fill="none" stroke="#99F6E4" stroke-width="3.2" stroke-linecap="round"/>
+</svg>

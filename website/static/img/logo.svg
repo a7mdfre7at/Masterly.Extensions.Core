@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" role="img" aria-label="Masterly.Extensions.Core">
+  <defs>
+    <linearGradient id="mec-bg" x1="0" y1="0" x2="256" y2="256" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#14A396"/>
+      <stop offset="1" stop-color="#115E59"/>
+    </linearGradient>
+  </defs>
+  <rect width="256" height="256" rx="56" fill="url(#mec-bg)"/>
+  <rect x="32" y="84" width="62" height="88" rx="18" fill="#FFFFFF"/>
+  <path d="M49 108h28M63 108v40" fill="none" stroke="#0D9488" stroke-width="11" stroke-linecap="round"/>
+  <circle cx="124" cy="155" r="17" fill="#FBBF24"/>
+  <path d="M174 82q-20 46 0 92M204 82q20 46 0 92" fill="none" stroke="#99F6E4" stroke-width="20" stroke-linecap="round"/>
+</svg>
