@@ -151,6 +151,8 @@ Most code keeps compiling. These are the changes that can affect you:
 - Nullable reference types, XML docs on every public member, SourceLink, deterministic builds and symbol packages (`.snupkg`).
 - The .NET 10 build is trim- and Native AOT-compatible (`IsAotCompatible`). Reflection- and JSON-based members are annotated with `[RequiresUnreferencedCode]` / `[RequiresDynamicCode]`, members that reflect over `typeof(T)` annotate `T` with `[DynamicallyAccessedMembers]`, and the trim analyzers run as part of the build. `Memoize` no longer uses `Lazy<T>` and `GetFlags` no longer needs runtime code generation.
 - A BenchmarkDotNet project (`benchmarks/`) for the hot-path string, sequence and object helpers.
+- A documentation site at https://a7mdfre7at.github.io/Masterly.Extensions.Core/ (Docusaurus, in `website/`): about 40 guide pages whose C# examples are compiled and run against the library, real-world recipes, a generated API reference, local search, and light and dark themes. Deployed to GitHub Pages by `.github/workflows/docs.yml`.
+- A new logo, NuGet package icon (`repo_image.png`), README banner and social card, in the Masterly family style (sources and palette in `website/branding/`).
 - Strict build: warnings are errors and code style is enforced (`.editorconfig`).
 - Central package management (`Directory.Packages.props`) and a repository `nuget.config` pinned to nuget.org.
 - Test suite covering every public method, run on .NET 8 (netstandard2.1 build) and .NET 10.

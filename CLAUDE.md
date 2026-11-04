@@ -43,6 +43,15 @@ dotnet pack src/Masterly.Extensions.Core -c Release -o artifacts
 - `benchmarks/Masterly.Extensions.Core.Benchmarks` is a BenchmarkDotNet console app (net10.0 only, not packed, not run by `dotnet test`): `dotnet run -c Release --project benchmarks/Masterly.Extensions.Core.Benchmarks -- --filter *StringBenchmarks*`.
 - `README.md` lists every public method with an example, grouped by area. Update it when you add or remove a public method. `README.nuget.md` is the short readme that ships inside the package. Record user-visible changes in `CHANGELOG.md`. `ROADMAP.md` lists planned features, declined ideas with their reasons, and language limits; check it before proposing a feature, and move an item there when a proposal is accepted or rejected.
 
+## Documentation site
+
+- `website/` is a Docusaurus 3 site, deployed to https://a7mdfre7at.github.io/Masterly.Extensions.Core/ by `.github/workflows/docs.yml` (builds on pull requests, deploys from `master`). It reads the package version from `<Version>` in the library csproj.
+- Commands (from `website/`): `npm ci`, `npm start` (live preview), `npm run build` (fails on any broken link or anchor). `website/.npmrc` pins the public npm registry.
+- Guide pages are `website/docs/*.md` (plain CommonMark, so generics need no escaping) plus `overview.mdx`. Admonition titles use the bracket form `:::tip[Title]`; the space form `:::tip Title` is not parsed in `.md` files and renders as literal text. Sidebar order and categories are in `website/sidebars.js`.
+- Every C# example on the site was compiled and run against the library, and the `// →` comments are its actual output. When behavior changes, update the page that documents it (the "At a glance" table at the top of each page lists its methods).
+- `website/docs/api-reference.md` is generated: build the library (`dotnet build src/Masterly.Extensions.Core -c Release -f net10.0`), then run `node website/scripts/generate-api-reference.mjs` from the repository root. Regenerate it whenever the public API changes.
+- Brand assets live in `website/static/img/` (logo, favicon, lockups, README banner, social card) with sources and the palette in `website/branding/`. `repo_image.png` (the NuGet icon) is generated from `website/branding/icon.html`.
+
 ## Release / CI
 
 - `.github/workflows/build.yml` runs on push or PR to `master` on Ubuntu and Windows: restore, build (Release), test with coverage, pack.

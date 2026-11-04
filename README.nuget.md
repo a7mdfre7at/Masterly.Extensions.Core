@@ -27,5 +27,5 @@ CollectionDiff<Product> diff = saved.DiffWith(incoming, p => p.Id);   // added /
 123.ToWords();                         // "one hundred twenty-three"
 ```
 
-Full API with examples: [documentation on GitHub](https://github.com/a7mdfre7at/Masterly.Extensions.Core#readme).
+Full documentation with verified examples: [a7mdfre7at.github.io/Masterly.Extensions.Core](https://a7mdfre7at.github.io/Masterly.Extensions.Core/).
 Upgrading from 1.x: [changelog](https://github.com/a7mdfre7at/Masterly.Extensions.Core/blob/master/CHANGELOG.md).

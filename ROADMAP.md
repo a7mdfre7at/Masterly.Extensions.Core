@@ -131,3 +131,57 @@ code. Kept here so the discussion does not restart from zero.
   guarantee verified by hand on 2026-11-04 cannot regress silently.
 - `AnalysisLevel=latest-recommended` with the resulting CA warnings fixed.
 - Move the `PublicAPI.Unshipped.txt` entries to `PublicAPI.Shipped.txt` when 2.0.0 is tagged.
+
+## 6. Known issues found by documentation verification
+
+Found on 2026-11-04 while compiling and running every example of the documentation site against the library. Each
+documentation page describes the current behavior truthfully (with a warning where it matters), so fixing an item
+below also means updating the page named in brackets.
+
+### Behavior bugs
+
+- **`object.ToQueryString()` crashes on an EF Core `IQueryable`** [paging-and-sorting]. Without
+  `using Microsoft.EntityFrameworkCore`, `query.ToQueryString()` binds to this library's extension, which walks the
+  query's properties into `System.Type` members and throws `TargetInvocationException`. Stop recursing into
+  `System.Type` / reflection objects, and consider the name clash with EF Core's `ToQueryString()`.
+- **`GetFlags()` and `GetDescription()` repeat enum aliases** [enums]. With `One = 1, Uno = 1`, `(One | Two).GetFlags()`
+  returns `[Uno, Uno, Two]`. De-duplicate by value.
+- **`HasAttribute<T>()` disagrees with `GetAttribute<T>()` on overridden properties and events** [types-and-reflection].
+  `MemberInfo.IsDefined(inherit: true)` ignores inheritance for properties and events; use
+  `Attribute.IsDefined(member, typeof(T), inherit: true)`.
+- **`GetDefaultValue()` runs a struct's explicit parameterless constructor** [types-and-reflection], so the result is
+  not `default(T)` as documented. Use `RuntimeHelpers.GetUninitializedObject`.
+- **`ToTable`, `ToMarkdownTable`, `ToHtmlTable`, `ToCsv` throw `TargetException` on a `null` item** [console-output].
+  Skip the item or throw `ArgumentNullException` naming the sequence.
+- **`Retry.ExecuteAsync` accepts an `initialDelay` above `Task.Delay`'s limit** [tasks] (about 49.7 days); the first
+  wait then throws `ArgumentOutOfRangeException` for `delay` after the first failure. Cap it like the later waits, or
+  reject it at the call with the parameter name `initialDelay`.
+- **`await cancellationToken` leaks a registration per await** [await-anything]. `WhenCancelled` discards the
+  `CancellationTokenRegistration`, so awaiting a long-lived token in a loop accumulates callbacks until it cancels.
+
+### Inconsistencies to decide
+
+- **`ToTable` / `ToMarkdownTable` / `ToHtmlTable` format with the current culture** [console-output], while the charts
+  and `ToCsv` are invariant, and the library rule is "formatting is invariant". A test pins the current behavior
+  (`ToTable_WhenCultureIsGerman`), so changing it is a deliberate breaking change.
+- **`ToEnum<T>` accepts undefined numbers and ORs names on non-[Flags] enums** [string-parsing] (`"99"`,
+  `"Monday, Tuesday"`), while `TryParse<T>` rejects both.
+- **Midpoint rounding differs**: `ToByteCount` rounds halves to even, `FromCompactString` away from zero
+  [string-parsing].
+- **`ApplyTo` throws `FormatException`** where its XML docs say `InvalidCastException` and where `MapTo` /
+  `UpdateFrom` wrap the same failure as `InvalidCastException` naming the property [compare-clone-map].
+- **`System.Collections.Generic.CollectionExtensions` has the same full name as a BCL type** [conventions]. Extension
+  calls work, but a static call such as `CollectionExtensions.GetValueOrDefault(dict, 1)` fails with CS0433.
+  Renaming the class is a breaking change.
+- **`ParseKeyValuePairs` has no quoting** [string-parsing]: `"Password=p=ss;word"` gives `Password = "p=ss"` and a key
+  `word`. Probably a documented limitation rather than a bug.
+
+### Documentation defects in the source
+
+- XML doc of `Every(TimeSpan, CancellationToken)` says ticks do not drift "on .NET 6+"; only the net10.0 build uses
+  `PeriodicTimer`, so .NET 6 to 9 consumers get the drifting netstandard2.1 path.
+- XML doc of `WithProgress` says only non-collections are buffered; the code buffers anything that is not an
+  `IReadOnlyList<T>`.
+- XML doc of `GetFlags<T>` says "declaration order"; the order is numeric.
+- README's `RecursiveJoin` example does not compile (CS0411: the result-selector lambda needs explicit parameter
+  types).

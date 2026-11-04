@@ -2,9 +2,11 @@
 
 A rich, dependency-free set of C# extension methods for strings, collections, dictionaries, objects, types, dates, numbers, tasks and exceptions.
 
-<img src="https://raw.githubusercontent.com/a7mdfre7at/Masterly.Extensions.Core/master/repo_image.png" width="200" height="180">
+![Masterly.Extensions.Core](https://raw.githubusercontent.com/a7mdfre7at/Masterly.Extensions.Core/master/website/static/img/readme-banner.png)
 
-[![Nuget](https://img.shields.io/nuget/v/Masterly.Extensions.Core?style=flat-square)](https://www.nuget.org/packages/Masterly.Extensions.Core) ![Nuget](https://img.shields.io/nuget/dt/Masterly.Extensions.Core?label=nuget%20downloads&style=flat-square) ![GitHub last commit](https://img.shields.io/github/last-commit/a7mdfre7at/Masterly.Extensions.Core?style=flat-square) ![GitHub](https://img.shields.io/github/license/a7mdfre7at/Masterly.Extensions.Core?style=flat-square) [![Build](https://github.com/a7mdfre7at/Masterly.Extensions.Core/actions/workflows/build.yml/badge.svg?branch=master)](https://github.com/a7mdfre7at/Masterly.Extensions.Core/actions/workflows/build.yml) [![CodeQL Analysis](https://github.com/a7mdfre7at/Masterly.Extensions.Core/actions/workflows/codeql-analysis.yml/badge.svg?branch=master)](https://github.com/a7mdfre7at/Masterly.Extensions.Core/actions/workflows/codeql-analysis.yml) [![Publish to NuGet](https://github.com/a7mdfre7at/Masterly.Extensions.Core/actions/workflows/publish.yml/badge.svg?branch=master)](https://github.com/a7mdfre7at/Masterly.Extensions.Core/actions/workflows/publish.yml)
+[![Nuget](https://img.shields.io/nuget/v/Masterly.Extensions.Core?style=flat-square)](https://www.nuget.org/packages/Masterly.Extensions.Core) ![Nuget](https://img.shields.io/nuget/dt/Masterly.Extensions.Core?label=nuget%20downloads&style=flat-square) ![GitHub last commit](https://img.shields.io/github/last-commit/a7mdfre7at/Masterly.Extensions.Core?style=flat-square) ![GitHub](https://img.shields.io/github/license/a7mdfre7at/Masterly.Extensions.Core?style=flat-square) [![Build](https://github.com/a7mdfre7at/Masterly.Extensions.Core/actions/workflows/build.yml/badge.svg?branch=master)](https://github.com/a7mdfre7at/Masterly.Extensions.Core/actions/workflows/build.yml) [![CodeQL Analysis](https://github.com/a7mdfre7at/Masterly.Extensions.Core/actions/workflows/codeql-analysis.yml/badge.svg?branch=master)](https://github.com/a7mdfre7at/Masterly.Extensions.Core/actions/workflows/codeql-analysis.yml) [![Publish to NuGet](https://github.com/a7mdfre7at/Masterly.Extensions.Core/actions/workflows/publish.yml/badge.svg?branch=master)](https://github.com/a7mdfre7at/Masterly.Extensions.Core/actions/workflows/publish.yml) [![Docs](https://github.com/a7mdfre7at/Masterly.Extensions.Core/actions/workflows/docs.yml/badge.svg?branch=master)](https://github.com/a7mdfre7at/Masterly.Extensions.Core/actions/workflows/docs.yml)
+
+**Full documentation: [a7mdfre7at.github.io/Masterly.Extensions.Core](https://a7mdfre7at.github.io/Masterly.Extensions.Core/)**
 
 ## Give a Star! :star:
 
@@ -147,7 +149,7 @@ guid.ToShortId();                     // "WVc48X0DMUKeJzajOTX69A"
   (`text.IsBlank`, `Guid.NewShortId()`, `defaults + overrides`). They compile to ordinary static methods, so the
   library runs on any supported runtime, but the property/static/operator syntax needs a C# 14 compiler (the .NET 10
   SDK, or Visual Studio 2026). Older compilers keep every classic `x.Method()` extension and report a clear
-  CS9260 if they meet the new syntax.
+  "feature is not available" error if they meet the new syntax (CS9260 on C# 13, CS9202 on C# 12).
 - **Trimming and Native AOT.** The .NET 10 build is marked trim- and AOT-compatible. The few members that rely on
   reflection over runtime types or on reflection-based `System.Text.Json` (`DeepClone`, `ToJsonString`, `FromJson`,
   `ToSafeJson`, `ToCanonicalJson`, `ContentHash`, `CompareProperties`, `ApplyTo`, `MapTo`, `UpdateFrom`, `SortBy`,
@@ -267,7 +269,7 @@ guid.ToShortId();                     // "WVc48X0DMUKeJzajOTX69A"
 | `Iterate` | `1.Iterate(x => x * 2).Take(10)` — endless sequences |
 | `DiffWith` | `saved.DiffWith(incoming, p => p.Id)` → `Added`, `Removed`, `Changed`, `Unchanged`, `HasChanges` |
 | `TopologicalSort` | `projects.TopologicalSort(p => p.References)`; throws `CyclicDependencyException` with the cycle |
-| `RecursiveJoin` | builds a tree from a flat list: `items.RecursiveJoin(x => x.Id, x => x.ParentId, (x, children) => new Node(x, children))` |
+| `RecursiveJoin` | builds a tree from a flat list: `items.RecursiveJoin(x => x.Id, x => x.ParentId, (Item x, IEnumerable<Node> children) => new Node(x, children))` (the result selector needs explicit parameter types) |
 | `RecursiveSelect` | flattens a tree depth-first: `roots.RecursiveSelect(n => n.Children)` |
 | `Union(item)` | `ids.Union(42)` |
 | `IsEmpty` | `items.IsEmpty()` |
