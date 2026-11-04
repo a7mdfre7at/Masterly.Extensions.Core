@@ -6,8 +6,6 @@ namespace System.Collections.Generic;
 
 public static partial class EnumerableExtensions
 {
-    private const double DefaultMinSimilarity = 0.5;
-
     /// <summary>
     /// Renders the items as a box-drawn text table for consoles and logs: one column per public property,
     /// numbers right-aligned. A sequence of simple values (numbers, strings, ...) gets a single "Value" column.
@@ -128,7 +126,7 @@ public static partial class EnumerableExtensions
     /// <exception cref="ArgumentNullException"><paramref name="candidates"/> or <paramref name="input"/> is <c>null</c>.</exception>
     public static string? ClosestMatch(this IEnumerable<string> candidates, string input)
     {
-        return candidates.ClosestMatch(input, DefaultMinSimilarity);
+        return candidates.ClosestMatch(input, FuzzyMatching.DefaultMinSimilarity);
     }
 
     /// <summary>

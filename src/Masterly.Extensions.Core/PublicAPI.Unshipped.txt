@@ -32,6 +32,21 @@ static System.Collections.Generic.EnumerableExtensions.ToTimeline<T>(this System
 static System.Collections.Generic.EnumerableExtensions.ToTimeline<T>(this System.Collections.Generic.IEnumerable<T>! source, System.Func<T, string?>! label, System.Func<T, System.TimeSpan>! start, System.Func<T, System.TimeSpan>! end, int width) -> string!
 static System.StringExtensions.ToBox(this string! text) -> string!
 static System.StringExtensions.ToBox(this string! text, string! title) -> string!
+static System.Collections.Generic.DictionaryExtensions.GetClosest<TValue>(this System.Collections.Generic.IEnumerable<System.Collections.Generic.KeyValuePair<string!, TValue>>! source, string! key) -> TValue?
+static System.Collections.Generic.DictionaryExtensions.GetClosest<TValue>(this System.Collections.Generic.IEnumerable<System.Collections.Generic.KeyValuePair<string!, TValue>>! source, string! key, double minSimilarity) -> TValue?
+static System.Collections.Generic.DictionaryExtensions.GetClosestKey<TValue>(this System.Collections.Generic.IEnumerable<System.Collections.Generic.KeyValuePair<string!, TValue>>! source, string! key) -> string?
+static System.Collections.Generic.DictionaryExtensions.GetClosestKey<TValue>(this System.Collections.Generic.IEnumerable<System.Collections.Generic.KeyValuePair<string!, TValue>>! source, string! key, double minSimilarity) -> string?
+static System.FunctionExtensions.Latest<T>(this System.Func<System.Threading.CancellationToken, System.Threading.Tasks.Task<T>!>! operation) -> System.Func<System.Threading.CancellationToken, System.Threading.Tasks.Task<T>!>!
+static System.FunctionExtensions.Latest<TArg, T>(this System.Func<TArg, System.Threading.CancellationToken, System.Threading.Tasks.Task<T>!>! operation) -> System.Func<TArg, System.Threading.CancellationToken, System.Threading.Tasks.Task<T>!>!
+static System.FunctionExtensions.SingleFlight<T>(this System.Func<System.Threading.Tasks.Task<T>!>! operation) -> System.Func<System.Threading.Tasks.Task<T>!>!
+static System.FunctionExtensions.SingleFlight<TKey, T>(this System.Func<TKey, System.Threading.Tasks.Task<T>!>! operation) -> System.Func<TKey, System.Threading.Tasks.Task<T>!>!
+static System.ObjectExtensions.ApplyTo(this System.Collections.Generic.IEnumerable<System.PropertyChange!>! changes, object! target) -> void
+static System.ObjectExtensions.ContentHash(this object? obj) -> string!
+static System.ObjectExtensions.ToCanonicalJson(this object? obj) -> string!
+static System.StringExtensions.ToClosestEnum<T>(this string? text) -> T?
+static System.StringExtensions.ToClosestEnum<T>(this string? text, double minSimilarity) -> T?
+static System.Threading.Tasks.AwaitableExtensions.GetAwaiter(this System.Threading.SemaphoreSlim! semaphore) -> System.Runtime.CompilerServices.TaskAwaiter<System.IDisposable!>
+static System.Threading.Tasks.AwaitableExtensions.GetAwaiter<T>(this System.Collections.Generic.IAsyncEnumerable<T>! source) -> System.Runtime.CompilerServices.TaskAwaiter<System.Collections.Generic.List<T>!>
 System.Collections.Generic.CollectionInitializerExtensions
 System.Collections.Generic.DictionaryExtensions.extension<TKey, TValue>(System.Collections.Generic.IReadOnlyDictionary<TKey, TValue>!)
 System.Collections.Generic.EnumerationProgress
