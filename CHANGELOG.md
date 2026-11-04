@@ -56,6 +56,7 @@ A major release: every known bug fixed, no third-party dependencies, nullable an
 - **Ordering checks**: `IsSorted` / `IsSortedBy`, with `IComparer` overloads.
 - **Combinatorics**: `Permutations`, `Combinations(size)` and `PowerSet` (max 30 items), all lazy and yielding fresh lists.
 - **Counting and joining**: `Frequencies` (by item or by key, first-seen order), `JoinWith` (invariant formatting, string or char separator), `MinMax` (single pass).
+- **`WithProgress`**: `foreach (var (file, progress) in files.WithProgress())` hands out each item with an `EnumerationProgress` snapshot (`Percent`, `Elapsed`, `EstimatedRemaining`, `IsLast`, and a `ToString()` made for status lines).
 - **`InRandomOrder(Random)`**: Fisher–Yates shuffle on a copy, deterministic for a seeded `Random`.
 - **Dictionaries**: `GetOrDefault(key, defaultValue)`, `Increment(key[, by])` for `int` counters, `RemoveWhere((key, value) => ...)` returning the count removed, and `AddOrUpdate` with `ConcurrentDictionary` semantics for plain dictionaries.
 - **Text layout**: `Indent(count | prefix)`, `Dedent()` / `Dedent(count)`, `Center(width[, padding])`, `NormalizeWhitespace`, `TrimLines`, `Repeat` (on `string` and `char`). Line-based helpers keep the text's own `\r\n` / `\n` endings and leave blank lines empty.

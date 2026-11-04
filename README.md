@@ -46,6 +46,7 @@ var squares = from i in 0..10 where i % 2 == 0 select i * i;         // 0, 4, 16
 var (name, domain) = "ahmad@example.com".Split('@');                 // "ahmad", "example.com"
 foreach (DateTime day in start.To(end)) { }                          // every day, both ends included
 foreach (var (item, index) in items.WithIndex()) { }                 // item with its position
+foreach (var (file, progress) in files.WithProgress()) { }           // + percent, elapsed and ETA for CLIs
 foreach (var (status, orders) in orders.GroupBy(o => o.Status)) { }  // deconstruct a grouping
 var (year, month, day) = date;                                       // 2024, 5, 17
 var (hours, minutes, seconds) = stopwatch.Elapsed;                   // 1h 02m 30s → 1, 2, 30
@@ -247,6 +248,7 @@ guid.ToShortId();                     // "WVc48X0DMUKeJzajOTX69A"
 | `JoinWith` | `new[] { 1.5, 2 }.JoinWith(", ")` → `"1.5, 2"` — invariant culture, `null` items become empty; `ids.JoinWith(',')` |
 | `MinMax` | `var (low, high) = prices.MinMax();` — one pass; optional `IComparer` |
 | `InRandomOrder` | `questions.InRandomOrder(new Random(seed)).Take(10)` — Fisher–Yates on a copy, deterministic per seed |
+| `WithProgress` | `foreach (var (file, progress) in files.WithProgress()) Console.Write($"{progress}");` → `"3/10 (20%), 1.2s elapsed, ~4.8s left"`; also `Percent`, `Fraction`, `EstimatedRemaining`, `IsLast` |
 
 ### Collection & List Extensions
 
