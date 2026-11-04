@@ -830,6 +830,35 @@ public sealed class EnumerableQueryingTests
         act.Should().Throw<ArgumentNullException>().WithParameterName("source");
     }
 
+    [Fact]
+    public void Interleave_WhenEnumerationStopsEarly_ShouldDisposeEverySequence()
+    {
+        // Arrange
+        List<string> disposed = new List<string>();
+        IEnumerable<int> first = Tracked(new[] { 1, 3 }, () => disposed.Add("first"));
+        IEnumerable<int> second = Tracked(new[] { 2, 4 }, () => disposed.Add("second"));
+
+        // Act
+        List<int> result = first.Interleave(second).Take(2).ToList();
+
+        // Assert
+        result.Should().Equal(1, 2);
+        disposed.Should().BeEquivalentTo("first", "second");
+    }
+
+    [Fact]
+    public void Flatten_WhenAnInnerSequenceIsNull_ShouldSkipIt()
+    {
+        // Arrange
+        IEnumerable<int>[] source = { new[] { 1, 2 }, null!, new[] { 3 } };
+
+        // Act
+        IEnumerable<int> result = source.Flatten();
+
+        // Assert
+        result.Should().Equal(1, 2, 3);
+    }
+
     private static IEnumerable<int> Track(Action onEnumerated)
     {
         onEnumerated();
@@ -842,6 +871,21 @@ public sealed class EnumerableQueryingTests
         {
             onRead();
             yield return item;
+        }
+    }
+
+    private static IEnumerable<int> Tracked(IEnumerable<int> items, Action onDispose)
+    {
+        try
+        {
+            foreach (int item in items)
+            {
+                yield return item;
+            }
+        }
+        finally
+        {
+            onDispose();
         }
     }
 }

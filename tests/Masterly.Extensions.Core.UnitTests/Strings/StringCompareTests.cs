@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 using System.Text.Json;
 using FluentAssertions;
 using Xunit;
@@ -525,5 +526,32 @@ public sealed class StringCompareTests
 
         // Assert
         act.Should().Throw<ArgumentNullException>().WithParameterName(parameterName);
+    }
+
+    [Fact]
+    public void DiffLines_WhenTheChangedBlockIsTooLargeToAlign_ShouldListTheOldLinesAsRemovedThenTheNewLinesAsAdded()
+    {
+        // Arrange: 4,001 x 4,001 differing lines exceed the alignment table limit of 16 million cells.
+        const int changedLines = 4_001;
+        string oldText = string.Join(
+            "\n",
+            Enumerable.Range(0, changedLines).Select(i => $"old {i}").Prepend("same").Append("end"));
+        string newText = string.Join(
+            "\n",
+            Enumerable.Range(0, changedLines).Select(i => $"new {i}").Prepend("same").Append("end"));
+
+        // Act
+        string[] lines = oldText.DiffLines(newText).Split(Environment.NewLine);
+
+        // Assert
+        lines.Should().HaveCount((2 * changedLines) + 2);
+        lines[0].Should().Be("  same");
+        lines.Skip(1).Take(changedLines)
+            .Should().OnlyContain(line => line.StartsWith("- old ", StringComparison.Ordinal));
+        lines.Skip(1 + changedLines).Take(changedLines)
+            .Should().OnlyContain(line => line.StartsWith("+ new ", StringComparison.Ordinal));
+        lines[1].Should().Be("- old 0");
+        lines[1 + changedLines].Should().Be("+ new 0");
+        lines[^1].Should().Be("  end");
     }
 }

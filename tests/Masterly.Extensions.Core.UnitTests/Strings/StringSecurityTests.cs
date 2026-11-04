@@ -797,4 +797,42 @@ public sealed class StringSecurityTests
         // Assert
         result.Should().BeFalse();
     }
+
+    [Theory]
+    [InlineData("http://ب‌َب.com/")]
+    [InlineData("http://بَ‌ب.com/")]
+    public void IsValidUrl_WhenHostJoinerSitsBetweenJoiningLettersWithACombiningMarkBetween_ShouldReturnTrue(string url)
+    {
+        // Act
+        bool result = url.IsValidUrl();
+
+        // Assert
+        result.Should().BeTrue();
+    }
+
+    [Theory]
+    [InlineData("http://ب‌١.com/")]
+    [InlineData("http://ب‌َ/")]
+    [InlineData("http://א‌א.com/")]
+    public void IsValidUrl_WhenHostJoinerIsNotFollowedByAJoiningLetter_ShouldReturnFalse(string url)
+    {
+        // Act
+        bool result = url.IsValidUrl();
+
+        // Assert
+        result.Should().BeFalse();
+    }
+
+    [Fact]
+    public void IsValidUrl_WhenHostJoinersAreInContextButThePlatformRejectsTheLabel_ShouldReturnFalse()
+    {
+        // Arrange: the joiner follows a virama, but an IDNA label may not start with a combining mark (U+0301).
+        string url = "http://́क्‍क.com/";
+
+        // Act
+        bool result = url.IsValidUrl();
+
+        // Assert
+        result.Should().BeFalse();
+    }
 }

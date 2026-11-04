@@ -771,4 +771,51 @@ public sealed class RandomExtensionsTests
         // Assert
         act.Should().Throw<ArgumentNullException>().WithParameterName("random");
     }
+
+    [Fact]
+    public void NextEnum_WhenEnumDeclaresNoMembers_ShouldThrowInvalidOperationException()
+    {
+        // Arrange
+        Random random = new Random(1);
+
+        // Act
+        Action act = () => random.NextEnum<NoMembers>();
+
+        // Assert
+        act.Should().Throw<InvalidOperationException>().WithMessage("*NoMembers*declares no members*");
+    }
+
+    [Fact]
+    public void NextTimeSpan_WhenTheFirstDrawFallsInTheBiasedTail_ShouldDrawAgain()
+    {
+        // Arrange: the netstandard2.1 build rejects an all-ones draw (it would bias the remainder) and draws
+        // again; the .NET 10 build delegates to Random.NextInt64, which the stub also answers with 0.
+        TailFirstRandom random = new TailFirstRandom();
+
+        // Act
+        TimeSpan result = random.NextTimeSpan(TimeSpan.Zero, TimeSpan.FromTicks(10));
+
+        // Assert
+        result.Should().Be(TimeSpan.Zero);
+    }
+
+    private enum NoMembers
+    {
+    }
+
+    // The first NextBytes call returns all ones (in the rejected tail); later calls return zeros.
+    private sealed class TailFirstRandom : Random
+    {
+        private int _draws;
+
+        public override void NextBytes(byte[] buffer)
+        {
+            buffer.AsSpan().Fill(_draws++ == 0 ? byte.MaxValue : byte.MinValue);
+        }
+
+        public override long NextInt64(long maxValue)
+        {
+            return 0;
+        }
+    }
 }

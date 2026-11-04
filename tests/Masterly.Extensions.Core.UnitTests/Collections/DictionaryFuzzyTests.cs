@@ -1,4 +1,5 @@
 using System;
+using System.Collections;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using FluentAssertions;
@@ -248,6 +249,56 @@ public sealed class DictionaryFuzzyTests
         act.Should().Throw<ArgumentNullException>().WithParameterName("key");
     }
 
+    [Fact]
+    public void GetClosestKey_WhenAListOfPairsHasANullKey_ShouldSkipIt()
+    {
+        // Arrange
+        List<KeyValuePair<string, int>> pairs = new List<KeyValuePair<string, int>>
+        {
+            new KeyValuePair<string, int>(null!, 1),
+            new KeyValuePair<string, int>("timeout", 30),
+        };
+
+        // Act
+        string? result = pairs.GetClosestKey("tmeout");
+
+        // Assert
+        result.Should().Be("timeout");
+    }
+
+    [Fact]
+    public void GetClosest_WhenAListOfPairsHoldsTheExactKey_ShouldReturnItsValueWithoutScoring()
+    {
+        // Arrange: "timeouts" also scores close to "timeout", but the exact key wins.
+        List<KeyValuePair<string, int>> pairs = new List<KeyValuePair<string, int>>
+        {
+            new KeyValuePair<string, int>("timeouts", 1),
+            new KeyValuePair<string, int>("timeout", 30),
+        };
+
+        // Act
+        int result = pairs.GetClosest("timeout");
+
+        // Assert
+        result.Should().Be(30);
+    }
+
+    [Fact]
+    public void GetClosestKey_WhenSourceIsOnlyAReadOnlyDictionary_ShouldHonourItsLookupForTheExactKey()
+    {
+        // Arrange
+        IReadOnlyDictionary<string, int> settings = new LookupOnlyDictionary(
+            new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase) { ["Timeout"] = 30 });
+
+        // Act
+        string? exact = settings.GetClosestKey("TIMEOUT");
+        int value = settings.GetClosest("TIMEOUT");
+
+        // Assert
+        exact.Should().Be("TIMEOUT");
+        value.Should().Be(30);
+    }
+
     private static Dictionary<string, int> CreateSettings()
     {
         return new Dictionary<string, int>
@@ -256,5 +307,44 @@ public sealed class DictionaryFuzzyTests
             ["retries"] = 3,
             ["port"] = 8080,
         };
+    }
+
+    // Implements IReadOnlyDictionary<,> but not IDictionary<,> (ReadOnlyDictionary<,> implements both).
+    private sealed class LookupOnlyDictionary : IReadOnlyDictionary<string, int>
+    {
+        private readonly Dictionary<string, int> _inner;
+
+        public LookupOnlyDictionary(Dictionary<string, int> inner)
+        {
+            _inner = inner;
+        }
+
+        public int Count => _inner.Count;
+
+        public IEnumerable<string> Keys => _inner.Keys;
+
+        public IEnumerable<int> Values => _inner.Values;
+
+        public int this[string key] => _inner[key];
+
+        public bool ContainsKey(string key)
+        {
+            return _inner.ContainsKey(key);
+        }
+
+        public bool TryGetValue(string key, out int value)
+        {
+            return _inner.TryGetValue(key, out value);
+        }
+
+        public IEnumerator<KeyValuePair<string, int>> GetEnumerator()
+        {
+            return _inner.GetEnumerator();
+        }
+
+        IEnumerator IEnumerable.GetEnumerator()
+        {
+            return GetEnumerator();
+        }
     }
 }

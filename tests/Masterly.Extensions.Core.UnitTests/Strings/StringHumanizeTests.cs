@@ -199,6 +199,8 @@ public sealed class StringHumanizeTests
     [InlineData("Box", "Boxes")]
     [InlineData("BOX", "BOXES")]
     [InlineData("CITY", "CITIES")]
+    [InlineData("CAT", "CATS")]
+    [InlineData("CD-ROM", "CD-ROMS")]
     [InlineData("Person", "People")]
     [InlineData("PERSON", "PEOPLE")]
     [InlineData("", "")]
