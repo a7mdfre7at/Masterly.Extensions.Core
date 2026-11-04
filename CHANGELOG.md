@@ -10,7 +10,29 @@ A major release: every known bug fixed, no third-party dependencies, nullable an
 ### Added
 
 - **Await a tuple of tasks**: `var (user, orders) = await (GetUserAsync(), GetOrdersAsync());` runs them concurrently (2–5 tasks, with or without results).
-- **`foreach` over ranges**: `foreach (int i in 0..10)`.
+- **Await more things**: a sequence of tasks (`string[] pages = await urls.Select(FetchAsync);`), a `TimeSpan` (`await 2.Seconds();`) and a `CancellationToken` (`await stoppingToken;`).
+- **Async lock**: `using (await semaphore.LockAsync()) { ... }` (and a blocking `Lock()`).
+- **Bounded parallelism**: `await items.SelectAsync(ProcessAsync, maxConcurrency: 4)` keeps input order and stops starting work after the first failure.
+- **Retry with backoff**: `await Retry.ExecuteAsync(() => api.GetAsync(), maxAttempts: 3, initialDelay: 200.Milliseconds())`, with an optional `shouldRetry` filter and cancellation.
+- **`Timed()`**: `var (result, elapsed) = await QueryAsync().Timed();`.
+- **`foreach` over ranges**: `foreach (int i in 0..10)`, plus `Step` (including counting down), `AsEnumerable`, and LINQ query syntax: `from i in 0..10 where i % 2 == 0 select i * i`.
+- **Deconstruction of lists and arrays**: `var (name, domain) = email.Split('@');` (2–5 items).
+- **Date ranges**: `foreach (DateTime day in start.To(end))`, or `start.To(end, 30.Minutes())`.
+- **Functions**: `Memoize` (1 or 2 arguments, thread-safe), `Debounce`, `Pipe`, `Tap`.
+- **Object auditing and copying**: `CompareProperties` lists changed properties with dotted paths for nested objects (`Address.City: "Amman" -> "Irbid"`); `DeepClone` copies through System.Text.Json.
+- **Templates**: `"Hi {Name}, you owe {Balance:C}".FormatWith(user)`.
+- **More sequence helpers**: `Scan`, `Window`, `DistinctUntilChanged`, `CartesianProduct`, and `ToCsv` (RFC 4180, with protection against CSV formula injection).
+- **Await a process**: `int exitCode = await Process.Start("git", "pull");`, plus `WaitForExitCodeAsync(cancellationToken)`.
+- **Read text line by line with `foreach` / `await foreach`** over any `TextReader` (files, streams, strings), lazily.
+- **Temporary culture**: `using (CultureInfo.GetCultureInfo("ar-JO").Use()) { ... }`.
+- **See your data**: `ToTable()` (box-drawn console table), `ToMarkdownTable()`, `ToTreeString()` (prints a tree like the `tree` command).
+- **Parse what people type**: `"1d 2h 30m".ToTimeSpan()` and `TimeSpan.ToHumanString()`, `"10 MB".ToByteCount()`, `ExtractWith(template)` (the reverse of `FormatWith`), `ExtractEmails()`, `ExtractUrls()`, `ClosestMatch()` for "did you mean". All regular expressions use a timeout.
+- **Statistics**: `Median`, `Percentile` (Excel PERCENTILE.INC) and `StandardDeviation` for `double`, `int`, `long` and `decimal` sequences; `ToCompactString()` ("1.3M"); `GroupAdjacent`.
+- **Dictionaries**: `Merge` (with an optional conflict resolver) and `Invert`.
+- **Safe logging**: `ToSafeJson()` masks passwords, tokens, API keys, card numbers and similar properties at any depth.
+- **Resilience**: `FirstSuccessful()` for hedged requests, `WithFallback(value, timeout, onFallback)`, and `Throttle` for actions.
+- **Dates and text**: `Quarter`, `WeekOfYear` (ISO 8601), `Next` / `Previous` weekday, `Wrap`, `ReverseText` (keeps emoji intact), `WordCount`, `ReadingTime`, `Compress` / `Decompress` (GZip + Base64, with a decompression size limit).
+- **Text and numbers**: `Pluralize`, `ToQuantity` ("3 items"), `ToWords` ("one hundred twenty-three"), `ToRoman` / `FromRoman`, `IsValidCreditCard` (Luhn), `Guid.ToShortId` / `FromShortId` (22-character URL-safe ids). `ToFileSize` now also works on `int`, for example `bytes.Length.ToFileSize()`.
 - **Fluent time**: `5.Minutes()`, `1.5.Hours()`, `2.Weeks()`, `3.Days().Before(now)`, `30.Minutes().After(now)`.
 - **Dates**: `StartOfDay`, `EndOfDay`, `StartOfWeek`, `EndOfWeek`, `StartOfMonth`, `EndOfMonth`, `StartOfYear`, `EndOfYear`, `IsWeekend`, `AddBusinessDays`, `Age`, `ToRelativeTime` ("3 hours ago", "in 2 days"). None of them read the system clock.
 - **Collection diffing**: `oldItems.DiffWith(newItems, x => x.Id)` returns `Added`, `Removed`, `Changed` and `Unchanged`.

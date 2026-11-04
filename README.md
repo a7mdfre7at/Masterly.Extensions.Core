@@ -22,28 +22,75 @@ Upgrading from 1.x? Read the [changelog](CHANGELOG.md#200---unreleased): 2.0 fix
 
 ## A taste
 
+C# lets extension methods power `await`, `foreach`, deconstruction and LINQ query syntax.
+This library uses that to make everyday values work with them:
+
 ```csharp
-// Await several tasks at once — they run concurrently, results come back typed.
-var (user, orders, settings) = await (GetUserAsync(id), GetOrdersAsync(id), GetSettingsAsync(id));
+// ── await anything sensible ─────────────────────────────────────────────
+var (user, orders) = await (GetUserAsync(id), GetOrdersAsync(id));   // concurrent, typed results
+string[] pages = await urls.Select(FetchAsync);                      // a whole list of tasks
+await 2.Seconds();                                                   // a delay
+await stoppingToken;                                                 // until shutdown is requested
+using (await _lock.LockAsync()) { /* one caller at a time */ }       // async lock on SemaphoreSlim
+int exitCode = await Process.Start("git", "pull");                   // a process → its exit code
+await foreach (string line in streamReader) { }                      // a file, line by line
+using (CultureInfo.GetCultureInfo("ar-JO").Use()) { }                // a temporary culture
 
-// foreach over a range.
-foreach (int i in 0..5) { /* 0, 1, 2, 3, 4 */ }
+// ── foreach, deconstruction and LINQ on ranges and lists ───────────────
+foreach (int i in 0..5) { }                                          // 0, 1, 2, 3, 4
+foreach (int i in (0..100).Step(5)) { }                              // 0, 5, 10, ... 95
+var squares = from i in 0..10 where i % 2 == 0 select i * i;         // 0, 4, 16, 36, 64
+var (name, domain) = "ahmad@example.com".Split('@');                 // "ahmad", "example.com"
+foreach (DateTime day in start.To(end)) { }                          // every day, both ends included
 
-// Fluent time, with no hidden clock.
-DateTime due = 3.Days().After(now).AddBusinessDays(2);
-string label = comment.CreatedAt.ToRelativeTime(now);                  // "5 minutes ago"
+// ── async work done right ───────────────────────────────────────────────
+string[] bodies = await urls.SelectAsync(FetchAsync, maxConcurrency: 4);              // bounded, ordered
+Order order = await Retry.ExecuteAsync(() => api.GetOrderAsync(id), 3, 200.Milliseconds()); // with backoff
+var (report, elapsed) = await BuildReportAsync().Timed();                             // result + duration
+byte[] file = await mirrors.Select(DownloadAsync).FirstSuccessful();                  // fastest healthy mirror
+decimal price = await GetPriceAsync().WithFallback(0m, 2.Seconds());                  // never hang the page
 
-// What changed between two versions of a list?
+// ── see your data ───────────────────────────────────────────────────────
+Console.WriteLine(people.ToTable());      // ┌───────┬─────┐
+                                          // │ Name  │ Age │
+                                          // ├───────┼─────┤
+                                          // │ Ahmad │  30 │
+                                          // └───────┴─────┘
+Console.WriteLine(root.ToTreeString(n => n.Children, n => n.Name));
+                                          // src
+                                          // ├── Strings
+                                          // │   └── Casing.cs
+                                          // └── Tasks
+logger.LogInformation("{User}", user.ToSafeJson());   // {"Name":"Ahmad","Password":"***","ApiToken":"***"}
+
+// ── read what people type ───────────────────────────────────────────────
+"1d 2h 30m".ToTimeSpan();                 // 1.02:30:00   and back: "1 day, 2 hours, 30 minutes"
+"10 MB".ToByteCount();                    // 10485760
+"/users/7/orders/99".ExtractWith("/users/{id}/orders/{orderId}");   // { id: "7", orderId: "99" }
+commands.ClosestMatch("statsu");          // "status" (did you mean?)
+latencies.Percentile(95);                 // p95, also Median() and StandardDeviation()
+
+// ── objects ─────────────────────────────────────────────────────────────
+before.CompareProperties(after);          // [Email: "a@x.com" -> "b@x.com", Address.City: "Amman" -> "Irbid"]
+Customer copy = customer.DeepClone();     // nothing shared with the original
+"Hi {Name}, you owe {Balance:C}".FormatWith(user);
+
+// ── collections ─────────────────────────────────────────────────────────
 CollectionDiff<Product> diff = saved.DiffWith(incoming, p => p.Id);   // Added / Removed / Changed / Unchanged
+IReadOnlyList<Project> buildOrder = projects.TopologicalSort(p => p.References);
+prices.Scan((sum, p) => sum + p);                                     // running totals
+readings.Window(3).Select(w => w.Average());                          // moving average
+File.WriteAllText("orders.csv", orders.ToCsv());                      // RFC 4180, safe against CSV injection
 
-// Build order with cycle detection.
-IReadOnlyList<Project> order = projects.TopologicalSort(p => p.References);
-
-// Case conversion that understands acronyms.
-"getHTTPResponse".ToKebabCase();                                        // "get-http-response"
-"Héllo, Wörld! 2024".ToSlug();                                          // "hello-world-2024"
-"4111111111111111".Mask();                                              // "************1111"
-"color".Similarity("colour");                                           // 0.83
+// ── text and numbers for people ─────────────────────────────────────────
+"getHTTPResponse".ToKebabCase();      // "get-http-response"
+"Héllo, Wörld! 2024".ToSlug();        // "hello-world-2024"
+"4111111111111111".Mask();            // "************1111"
+"box".ToQuantity(2);                  // "2 boxes"
+123.ToWords();                        // "one hundred twenty-three"
+2024.ToRoman();                       // "MMXXIV"
+comment.CreatedAt.ToRelativeTime(now); // "5 minutes ago"
+guid.ToShortId();                     // "WVc48X0DMUKeJzajOTX69A"
 ```
 
 ## Conventions
@@ -52,6 +99,9 @@ IReadOnlyList<Project> order = projects.TopologicalSort(p => p.References);
 - **Null handling.** Invalid arguments throw `ArgumentNullException` / `ArgumentOutOfRangeException` with the parameter name. String predicates such as `ContainsIgnoreCase` return `false` for a `null` string instead of throwing. Every signature carries nullable annotations.
 - **Culture.** Comparisons are ordinal and formatting is invariant unless a method takes a culture or comparison option.
 - **No clock.** Methods that need "now" take it as a parameter, so your code stays testable.
+- **Name clashes.** Method names avoid what .NET itself ships (for example .NET 9's `Index` and .NET 10's `Shuffle`). A few names
+  also exist in other libraries: FluentAssertions has `As<T>()`, and System.Interactive (Ix) has `Scan`, `DistinctUntilChanged`
+  and `IsEmpty`. If a call is ambiguous, call the method statically (`EnumerableExtenstions.Scan(...)`) or use a `using` alias.
 
 ## API
 
@@ -97,6 +147,19 @@ IReadOnlyList<Project> order = projects.TopologicalSort(p => p.References);
 | `ToMd5` / `ToSha256` | upper-case hex digests of the UTF-8 bytes |
 | `GetBytes` | `"abc".GetBytes()` (UTF-8) or `GetBytes(encoding)` |
 | `FromJson<T>` | `json.FromJson<Order>()` (System.Text.Json) |
+| `FormatWith` | `"Hi {Name}, you owe {Balance:C} for {Order.Id}".FormatWith(user)` — properties or dictionary keys; `{{`/`}}` for braces |
+| `Pluralize` / `ToQuantity` | `"city".Pluralize()` → `"cities"`, `"person".ToQuantity(3)` → `"3 people"` |
+| `IsValidCreditCard` | `"4111 1111 1111 1111".IsValidCreditCard()` → `true` (length + Luhn) |
+| `FromRoman` | `"MMXXIV".FromRoman()` → `2024` |
+| `FromShortId` | turns a `ToShortId()` string back into the `Guid` |
+| `ToTimeSpan` | `"1d 2h 30m"`, `"90s"`, `"1.5 hours"`, `"1 day, 2 hours and 30 minutes"` → `TimeSpan` |
+| `ToByteCount` | `"10 MB".ToByteCount()` → `10485760` (1024-based; reverse of `ToFileSize`) |
+| `ExtractWith` | `"/users/7".ExtractWith("/users/{id}")` → `{ id: "7" }`, or `null` when it doesn't fit (reverse of `FormatWith`) |
+| `ExtractEmails` / `ExtractUrls` | every e-mail address / URL in free text |
+| `Wrap` | `text.Wrap(60)` — word-wraps to 60 columns |
+| `ReverseText` | `"👍🏽 héllo".ReverseText()` → `"olléh 👍🏽"` (emoji and accents stay intact) |
+| `WordCount` / `ReadingTime` | `article.ReadingTime()` → `TimeSpan` at 200 words per minute |
+| `Compress` / `Decompress` | GZip + Base64 for large text; `Decompress` refuses output over 64 MB (zip-bomb guard) |
 
 ### Enumerable Extensions
 
@@ -105,6 +168,18 @@ IReadOnlyList<Project> order = projects.TopologicalSort(p => p.References);
 | `WhereIf` | `users.WhereIf(onlyActive, u => u.IsActive)` — also on `IQueryable` (EF Core) |
 | `Partition` | `var (adults, minors) = people.Partition(p => p.Age >= 18);` |
 | `Pairwise` | `readings.Pairwise((before, after) => after - before)` |
+| `SelectAsync` | `await urls.SelectAsync(FetchAsync, maxConcurrency: 4)` — at most 4 at once, results in input order, stops on first failure |
+| `Scan` | `new[] { 1, 2, 3 }.Scan((sum, x) => sum + x)` → `1, 3, 6` |
+| `Window` | `readings.Window(3)` → sliding windows of 3 |
+| `DistinctUntilChanged` | `[1, 1, 2, 2, 1]` → `[1, 2, 1]`; or by key: `events.DistinctUntilChanged(e => e.Status)` |
+| `CartesianProduct` | `sizes.CartesianProduct(colors)` → every (size, color) pair |
+| `ToCsv` | RFC 4180 CSV with a header row; text starting with `=`, `+`, `-`, `@` is neutralized so spreadsheets don't run it |
+| `ToTable` | box-drawn text table for consoles and logs; numbers right-aligned |
+| `ToMarkdownTable` | GitHub-style Markdown table |
+| `ToTreeString` | `root.ToTreeString(n => n.Children, n => n.Name)` — prints a tree like the `tree` command |
+| `GroupAdjacent` | `[A, A, B, A]` → `(A: 2), (B: 1), (A: 1)` — runs of consecutive equal keys |
+| `ClosestMatch` | `commands.ClosestMatch("statsu")` → `"status"`, or `null` if nothing is similar enough |
+| `Median` / `Percentile` / `StandardDeviation` | `latencies.Percentile(95)` — for `double`, `int`, `long` and `decimal` sequences |
 | `DiffWith` | `saved.DiffWith(incoming, p => p.Id)` → `Added`, `Removed`, `Changed`, `Unchanged`, `HasChanges` |
 | `TopologicalSort` | `projects.TopologicalSort(p => p.References)`; throws `CyclicDependencyException` with the cycle |
 | `RecursiveJoin` | builds a tree from a flat list: `items.RecursiveJoin(x => x.Id, x => x.ParentId, (x, children) => new Node(x, children))` |
@@ -132,6 +207,7 @@ IReadOnlyList<Project> order = projects.TopologicalSort(p => p.References);
 | `ReplaceOne` / `ReplaceWhile` | `list.ReplaceWhile(x => x.IsStale, x => x.Refresh())` |
 | `MoveItem` | `list.MoveItem(x => x.Id == id, 0)` → `true` if found |
 | `GetOrAdd` | `list.GetOrAdd(x => x.Key == key, () => new Item(key))` |
+| Deconstruction | `var (first, second) = list;` — 2 to 5 items, works on arrays (`text.Split(',')`); extra items are ignored |
 
 ### Dictionary Extensions
 
@@ -142,6 +218,8 @@ IReadOnlyList<Project> order = projects.TopologicalSort(p => p.References);
 | `TryGetValue<T>` | `values.TryGetValue("count", out int count)` |
 | `ToObject<T>` | `new Dictionary<string, object?> { ["Age"] = "42" }.ToObject<Person>()` |
 | `ToQueryString` | `params.ToQueryString()` → `q=a%26b&page=2` |
+| `Merge` | `defaults.Merge(overrides)` (overrides win), or `a.Merge(b, (key, x, y) => x + y)` |
+| `Invert` | `{ "JO": "Jordan" }` → `{ "Jordan": "JO" }` |
 | `NameValueCollection.ToQueryString` | repeats keys with several values |
 
 ### Object Extensions
@@ -159,6 +237,30 @@ IReadOnlyList<Project> order = projects.TopologicalSort(p => p.References);
 | `IsNumber` | `value.IsNumber()` |
 | `ToJsonString` | `order.ToJsonString()` (System.Text.Json) |
 | `GetPropertyValue` / `SetPropertyValue` | `using System.Reflection;` — read or write a property by name |
+| `CompareProperties` | `before.CompareProperties(after)` → `[Email: "a@x.com" -> "b@x.com", Address.City: ...]` — an audit log in one line |
+| `DeepClone` | `order.DeepClone()` — full copy via System.Text.Json (records, fields, private setters, get-only collections; cycles throw) |
+| `ToSafeJson` | JSON for logs with secrets masked (`Password`, `ApiToken`, `cvv`, `ConnectionString`, ...): `user.ToSafeJson("Salary")` |
+| `Pipe` / `Tap` | `input.Pipe(Parse).Tap(Log).Pipe(Score)` — read calls left to right |
+
+### Function Extensions
+
+C# cannot call a method directly on a lambda or method name, so assign it to a delegate first:
+`Func<string, Config> load = LoadConfig;`
+
+| Method | Example |
+|--------|---------|
+| `Memoize` | `Func<string, Config> cached = load.Memoize();` — computes each argument once (1 or 2 arguments, thread-safe) |
+| `Debounce` | `Action save = SaveDraft; Action onKeystroke = save.Debounce(500.Milliseconds());` — runs once after calls stop |
+| `Throttle` | `Action refresh = Refresh; Action onScroll = refresh.Throttle(1.Seconds());` — at most once per second, last call never lost |
+
+### IO, Process & Culture Extensions
+
+| Method | Example |
+|--------|---------|
+| `foreach` / `await foreach` over a `TextReader` | `await foreach (string line in File.OpenText(path)) { ... }` — lazy, line by line |
+| `await process` | `int exitCode = await Process.Start("dotnet", "build");` |
+| `WaitForExitCodeAsync` | `await process.WaitForExitCodeAsync(cancellationToken)` |
+| `Use` | `using (CultureInfo.GetCultureInfo("ar-JO").Use()) { ... }` — switches culture and UI culture, restores on dispose |
 
 ### Type & Enum Extensions
 
@@ -171,6 +273,7 @@ IReadOnlyList<Project> order = projects.TopologicalSort(p => p.References);
 | `IsComplex` | `false` for primitives, enums, string, decimal, dates, Guid, Uri |
 | `GetDescription` | reads `[Description("...")]`, falls back to the name |
 | `GetFlags` | `(Read \| Write).GetFlags()` → `[Read, Write]` |
+| `ToShortId` | `guid.ToShortId()` → 22-character URL-safe id instead of 36 characters |
 
 ### Date & Time Extensions
 
@@ -185,23 +288,41 @@ IReadOnlyList<Project> order = projects.TopologicalSort(p => p.References);
 | `AddBusinessDays` | Friday `.AddBusinessDays(1)` → Monday |
 | `Age` | `birthDate.Age(today)` |
 | `ToRelativeTime` | `"just now"`, `"5 minutes ago"`, `"yesterday"`, `"in 3 days"` |
+| `To` | `foreach (DateTime day in start.Date.To(end.Date))`, or with a step: `start.To(end, 30.Minutes())` |
+| `Quarter` / `WeekOfYear` | `date.Quarter()` → 1–4; `date.WeekOfYear()` → ISO 8601 week |
+| `Next` / `Previous` | `today.Next(DayOfWeek.Friday)` — always strictly after/before |
+| `ToHumanString` | `span.ToHumanString()` → `"1 day, 2 hours, 30 minutes"`; `ToHumanString(2)` keeps the 2 largest units |
 
 ### Number & Comparable Extensions
 
 | Method | Example |
 |--------|---------|
 | `ToOrdinal` | `21.ToOrdinal()` → `"21st"` |
-| `ToFileSize` | `1536L.ToFileSize()` → `"1.5 KB"` |
+| `ToFileSize` | `bytes.Length.ToFileSize()` → `"3.3 MB"` (int and long) |
+| `ToWords` | `1_000_001.ToWords()` → `"one million one"` |
+| `ToCompactString` | `1_250_000.ToCompactString()` → `"1.3M"` |
+| `ToRoman` | `1994.ToRoman()` → `"MCMXCIV"` |
 | `IsBetween` | `age.IsBetween(18, 65)` |
 | `Clamp` | `150.Clamp(0, 100)` → `100` |
 | Range `foreach` | `foreach (int i in 0..10)` (end is exclusive) |
+| `Step` | `(0..100).Step(5)`, or counting down: `(10..0).Step(-3)` → `10, 7, 4, 1` |
+| LINQ on ranges | `from i in 0..10 where i % 2 == 0 select i * i`, `from x in 0..3 from y in 0..3 select (x, y)` |
+| `AsEnumerable` | `(1..6).AsEnumerable().Sum()` → any LINQ method |
 
 ### Task Extensions
 
 | Method | Example |
 |--------|---------|
 | `await (t1, t2, ...)` | `var (a, b) = await (GetAAsync(), GetBAsync());` — 2 to 5 tasks |
+| `await tasks` | `int[] sizes = await files.Select(GetSizeAsync);` — any sequence of tasks |
+| `await timeSpan` | `await 500.Milliseconds();` |
+| `await cancellationToken` | `await stoppingToken;` — completes (without throwing) when cancellation is requested |
+| `LockAsync` / `Lock` | `using (await _semaphore.LockAsync()) { ... }` |
+| `Retry.ExecuteAsync` | `await Retry.ExecuteAsync(() => SendAsync(), maxAttempts: 3, initialDelay: 200.Milliseconds())` — exponential backoff, optional `shouldRetry` filter |
 | `WithTimeout` | `await SendAsync().WithTimeout(5.Seconds());` → `TimeoutException` if slow |
+| `Timed` | `var (result, elapsed) = await QueryAsync().Timed();` |
+| `FirstSuccessful` | `await mirrors.Select(DownloadAsync).FirstSuccessful()` — first success wins; `AggregateException` if all fail |
+| `WithFallback` | `await GetPriceAsync().WithFallback(0m, 2.Seconds(), ex => logger.LogWarning(ex, "Slow"))` |
 | `Forget` | `SendTelemetryAsync().Forget(ex => logger.LogError(ex, "Telemetry failed"));` |
 
 ### Exception Extensions

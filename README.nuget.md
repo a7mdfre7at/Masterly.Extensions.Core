@@ -4,13 +4,18 @@ A rich, dependency-free set of C# extension methods for strings, collections, di
 
 ```csharp
 var (user, orders) = await (GetUserAsync(id), GetOrdersAsync(id));   // concurrent, typed results
-foreach (int i in 0..5) { }                                            // ranges are enumerable
-DateTime due = 3.Days().After(now).AddBusinessDays(2);                 // fluent time, no hidden clock
+string[] pages = await urls.Select(FetchAsync);                       // await a list of tasks
+await 2.Seconds();                                                     // await a TimeSpan
+using (await _lock.LockAsync()) { }                                    // async lock
+var squares = from i in 0..10 where i % 2 == 0 select i * i;           // LINQ on ranges
+var (name, domain) = email.Split('@');                                 // deconstruct arrays
+string[] bodies = await urls.SelectAsync(FetchAsync, maxConcurrency: 4);
+Order order = await Retry.ExecuteAsync(() => api.GetOrderAsync(id), 3, 200.Milliseconds());
+before.CompareProperties(after);       // [Email: "a@x" -> "b@x", Address.City: "Amman" -> "Irbid"]
 CollectionDiff<Product> diff = saved.DiffWith(incoming, p => p.Id);   // added / removed / changed
-IReadOnlyList<Project> order = projects.TopologicalSort(p => p.References);
-"getHTTPResponse".ToKebabCase();                                       // "get-http-response"
-"Héllo, Wörld!".ToSlug();                                              // "hello-world"
-"4111111111111111".Mask();                                             // "************1111"
+"getHTTPResponse".ToKebabCase();       // "get-http-response"
+"box".ToQuantity(2);                   // "2 boxes"
+123.ToWords();                         // "one hundred twenty-three"
 ```
 
 Full API with examples: [documentation on GitHub](https://github.com/a7mdfre7at/Masterly.Extensions.Core#readme).
