@@ -1,5 +1,6 @@
 using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
+using System.IO;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
@@ -103,6 +104,97 @@ public static partial class StringExtensions
         Check.NotNull(encoding);
 
         return encoding.GetBytes(str);
+    }
+
+    /// <summary>
+    /// Encodes the UTF-8 bytes of the text as Base64. Reverse it with <see cref="FromBase64(string)"/>.
+    /// </summary>
+    /// <example><c>"Hello".ToBase64()</c> returns <c>"SGVsbG8="</c>.</example>
+    /// <param name="text">The text.</param>
+    /// <returns>The Base64 text.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="text"/> is <c>null</c>.</exception>
+    public static string ToBase64(this string text)
+    {
+        return text.ToBase64(Encoding.UTF8);
+    }
+
+    /// <summary>
+    /// Encodes the text as Base64 using the given encoding.
+    /// </summary>
+    /// <param name="text">The text.</param>
+    /// <param name="encoding">The encoding that turns the text into bytes.</param>
+    /// <returns>The Base64 text.</returns>
+    /// <exception cref="ArgumentNullException">
+    /// <paramref name="text"/> or <paramref name="encoding"/> is <c>null</c>.
+    /// </exception>
+    public static string ToBase64(this string text, Encoding encoding)
+    {
+        Check.NotNull(text);
+        Check.NotNull(encoding);
+
+        return Convert.ToBase64String(encoding.GetBytes(text));
+    }
+
+    /// <summary>
+    /// Decodes Base64 text produced by <see cref="ToBase64(string)"/> back to a UTF-8 string.
+    /// </summary>
+    /// <example><c>"SGVsbG8=".FromBase64()</c> returns <c>"Hello"</c>.</example>
+    /// <param name="base64">The Base64 text.</param>
+    /// <returns>The decoded text.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="base64"/> is <c>null</c>.</exception>
+    /// <exception cref="FormatException"><paramref name="base64"/> is not valid Base64.</exception>
+    public static string FromBase64(this string base64)
+    {
+        return base64.FromBase64(Encoding.UTF8);
+    }
+
+    /// <summary>
+    /// Decodes Base64 text back to a string using the given encoding.
+    /// </summary>
+    /// <param name="base64">The Base64 text.</param>
+    /// <param name="encoding">The encoding that turns the bytes into text.</param>
+    /// <returns>The decoded text.</returns>
+    /// <exception cref="ArgumentNullException">
+    /// <paramref name="base64"/> or <paramref name="encoding"/> is <c>null</c>.
+    /// </exception>
+    /// <exception cref="FormatException"><paramref name="base64"/> is not valid Base64.</exception>
+    public static string FromBase64(this string base64, Encoding encoding)
+    {
+        Check.NotNull(base64);
+        Check.NotNull(encoding);
+
+        return encoding.GetString(Convert.FromBase64String(base64));
+    }
+
+    /// <summary>
+    /// Puts the UTF-8 bytes of the text in a readable <see cref="MemoryStream"/> positioned at the start.
+    /// The caller owns the stream and should dispose it.
+    /// </summary>
+    /// <example><c>using Stream body = json.ToStream();</c></example>
+    /// <param name="text">The text.</param>
+    /// <returns>A stream over the UTF-8 bytes, positioned at 0.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="text"/> is <c>null</c>.</exception>
+    public static Stream ToStream(this string text)
+    {
+        return text.ToStream(Encoding.UTF8);
+    }
+
+    /// <summary>
+    /// Puts the encoded bytes of the text in a readable <see cref="MemoryStream"/> positioned at the start.
+    /// The caller owns the stream and should dispose it.
+    /// </summary>
+    /// <param name="text">The text.</param>
+    /// <param name="encoding">The encoding that turns the text into bytes.</param>
+    /// <returns>A stream over the encoded bytes, positioned at 0.</returns>
+    /// <exception cref="ArgumentNullException">
+    /// <paramref name="text"/> or <paramref name="encoding"/> is <c>null</c>.
+    /// </exception>
+    public static Stream ToStream(this string text, Encoding encoding)
+    {
+        Check.NotNull(text);
+        Check.NotNull(encoding);
+
+        return new MemoryStream(encoding.GetBytes(text), writable: false);
     }
 
     /// <summary>

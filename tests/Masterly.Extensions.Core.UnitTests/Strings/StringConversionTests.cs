@@ -1,4 +1,5 @@
 using System;
+using System.IO;
 using System.Text;
 using System.Text.Json;
 using FluentAssertions;
@@ -335,5 +336,146 @@ public sealed class StringConversionTests
 
         // Assert
         act.Should().Throw<ArgumentNullException>().WithParameterName("str");
+    }
+
+    [Theory]
+    [InlineData("Hello", "SGVsbG8=")]
+    [InlineData("", "")]
+    [InlineData("héllo", "aMOpbGxv")]
+    public void ToBase64_WhenCalled_ShouldEncodeUtf8Bytes(string text, string expected)
+    {
+        // Act
+        string result = text.ToBase64();
+
+        // Assert
+        result.Should().Be(expected);
+    }
+
+    [Fact]
+    public void ToBase64_WhenEncodingIsGiven_ShouldUseIt()
+    {
+        // Act
+        string result = "Hi".ToBase64(Encoding.Unicode);
+
+        // Assert
+        result.Should().Be(Convert.ToBase64String(Encoding.Unicode.GetBytes("Hi")));
+    }
+
+    [Fact]
+    public void ToBase64_WhenTextIsNull_ShouldThrowArgumentNullException()
+    {
+        // Arrange
+        string text = null!;
+
+        // Act
+        Action act = () => text.ToBase64();
+
+        // Assert
+        act.Should().Throw<ArgumentNullException>().WithParameterName("text");
+    }
+
+    [Fact]
+    public void ToBase64_WhenEncodingIsNull_ShouldThrowArgumentNullException()
+    {
+        // Act
+        Action act = () => "a".ToBase64(null!);
+
+        // Assert
+        act.Should().Throw<ArgumentNullException>().WithParameterName("encoding");
+    }
+
+    [Theory]
+    [InlineData("SGVsbG8=", "Hello")]
+    [InlineData("", "")]
+    [InlineData("aMOpbGxv", "héllo")]
+    public void FromBase64_WhenCalled_ShouldDecodeToUtf8Text(string base64, string expected)
+    {
+        // Act
+        string result = base64.FromBase64();
+
+        // Assert
+        result.Should().Be(expected);
+    }
+
+    [Fact]
+    public void FromBase64_WhenEncodingIsGiven_ShouldUseIt()
+    {
+        // Arrange
+        string base64 = "Hi".ToBase64(Encoding.Unicode);
+
+        // Act
+        string result = base64.FromBase64(Encoding.Unicode);
+
+        // Assert
+        result.Should().Be("Hi");
+    }
+
+    [Fact]
+    public void FromBase64_WhenTextIsNotBase64_ShouldThrowFormatException()
+    {
+        // Act
+        Action act = () => "not base64!".FromBase64();
+
+        // Assert
+        act.Should().Throw<FormatException>();
+    }
+
+    [Fact]
+    public void FromBase64_WhenTextIsNull_ShouldThrowArgumentNullException()
+    {
+        // Arrange
+        string base64 = null!;
+
+        // Act
+        Action act = () => base64.FromBase64();
+
+        // Assert
+        act.Should().Throw<ArgumentNullException>().WithParameterName("base64");
+    }
+
+    [Fact]
+    public void ToStream_WhenCalled_ShouldReturnReadableStreamAtStart()
+    {
+        // Act
+        using Stream stream = "héllo".ToStream();
+
+        // Assert
+        stream.Position.Should().Be(0);
+        stream.CanRead.Should().BeTrue();
+        using StreamReader reader = new StreamReader(stream, Encoding.UTF8);
+        reader.ReadToEnd().Should().Be("héllo");
+    }
+
+    [Fact]
+    public void ToStream_WhenEncodingIsGiven_ShouldUseIt()
+    {
+        // Act
+        using Stream stream = "Hi".ToStream(Encoding.Unicode);
+
+        // Assert
+        stream.Length.Should().Be(Encoding.Unicode.GetByteCount("Hi"));
+    }
+
+    [Fact]
+    public void ToStream_WhenTextIsEmpty_ShouldReturnEmptyStream()
+    {
+        // Act
+        using Stream stream = string.Empty.ToStream();
+
+        // Assert
+        stream.Length.Should().Be(0);
+    }
+
+    [Fact]
+    public void ToStream_WhenTextIsNull_ShouldThrowArgumentNullException()
+    {
+        // Arrange
+        string text = null!;
+
+        // Act
+        Action act = () => text.ToStream();
+
+        // Assert
+        act.Should().Throw<ArgumentNullException>().WithParameterName("text");
     }
 }

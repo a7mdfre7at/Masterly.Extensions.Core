@@ -249,6 +249,32 @@ static System.StringExtensions.TruncateWithPostfix(this string? str, int maxLeng
 static System.StringExtensions.TruncateWithPostfix(this string? str, int maxLength, string! postfix) -> string?
 static System.StringExtensions.WordCount(this string! text) -> int
 static System.StringExtensions.Wrap(this string! text, int width) -> string!
+static System.StringExtensions.Center(this string! text, int width) -> string!
+static System.StringExtensions.Center(this string! text, int width, char padding) -> string!
+static System.StringExtensions.CommonPrefix(this string! text, string! other) -> string!
+static System.StringExtensions.CommonSuffix(this string! text, string! other) -> string!
+static System.StringExtensions.CountOccurrences(this string? text, char value) -> int
+static System.StringExtensions.CountOccurrences(this string? text, string! value) -> int
+static System.StringExtensions.CountOccurrences(this string? text, string! value, System.StringComparison comparison) -> int
+static System.StringExtensions.Dedent(this string! text) -> string!
+static System.StringExtensions.Dedent(this string! text, int count) -> string!
+static System.StringExtensions.FromBase64(this string! base64) -> string!
+static System.StringExtensions.FromBase64(this string! base64, System.Text.Encoding! encoding) -> string!
+static System.StringExtensions.Indent(this string! text, int count) -> string!
+static System.StringExtensions.Indent(this string! text, string! prefix) -> string!
+static System.StringExtensions.IsAnagramOf(this string? text, string! other) -> bool
+static System.StringExtensions.MatchesWildcard(this string? text, string! pattern) -> bool
+static System.StringExtensions.MatchesWildcard(this string? text, string! pattern, bool ignoreCase) -> bool
+static System.StringExtensions.NormalizeWhitespace(this string! text) -> string!
+static System.StringExtensions.ParseKeyValuePairs(this string! text) -> System.Collections.Generic.IReadOnlyDictionary<string!, string!>!
+static System.StringExtensions.ParseKeyValuePairs(this string! text, char pairSeparator, char keyValueSeparator) -> System.Collections.Generic.IReadOnlyDictionary<string!, string!>!
+static System.StringExtensions.Repeat(this char character, int count) -> string!
+static System.StringExtensions.Repeat(this string! text, int count) -> string!
+static System.StringExtensions.ToBase64(this string! text) -> string!
+static System.StringExtensions.ToBase64(this string! text, System.Text.Encoding! encoding) -> string!
+static System.StringExtensions.ToStream(this string! text) -> System.IO.Stream!
+static System.StringExtensions.ToStream(this string! text, System.Text.Encoding! encoding) -> System.IO.Stream!
+static System.StringExtensions.TrimLines(this string! text) -> string!
 static System.Threading.SemaphoreSlimExtensions.Lock(this System.Threading.SemaphoreSlim! semaphore, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.IDisposable!
 static System.Threading.SemaphoreSlimExtensions.LockAsync(this System.Threading.SemaphoreSlim! semaphore, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<System.IDisposable!>!
 static System.Threading.Tasks.AsyncExtensions.FirstSuccessful<T>(this System.Collections.Generic.IEnumerable<System.Threading.Tasks.Task<T>!>! tasks) -> System.Threading.Tasks.Task<T>!
