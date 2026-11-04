@@ -11,7 +11,7 @@ namespace System;
 /// <summary>
 /// General-purpose extension methods for any object.
 /// </summary>
-public static class ObjectExtensions
+public static partial class ObjectExtensions
 {
     private const int MaxQueryStringDepth = 16;
     private const BindingFlags PublicInstance = BindingFlags.Public | BindingFlags.Instance;
@@ -223,9 +223,8 @@ public static class ObjectExtensions
     }
 
     /// <summary>
-    /// Checks whether the value is a boxed number (any integer or floating-point type, or decimal).
-    /// <c>Half</c>, <c>Int128</c> and <c>UInt128</c> are recognized only by the .NET 8+ build
-    /// of this library; the netstandard2.1 build cannot reference them.
+    /// Checks whether the value is a boxed number: any integer or floating-point type, decimal,
+    /// <c>Half</c>, <c>Int128</c> or <c>UInt128</c>.
     /// </summary>
     /// <param name="value">The value. <c>null</c> returns <c>false</c>.</param>
     /// <returns><c>true</c> if the value is numeric.</returns>
@@ -233,10 +232,7 @@ public static class ObjectExtensions
     {
         return value is sbyte or byte or short or ushort or int or uint or long or ulong
             or float or double or decimal
-#if NET8_0_OR_GREATER
-            or Half or Int128 or UInt128
-#endif
-            ;
+            || (value is not null && NewerBclTypes.IsNumber(value.GetType()));
     }
 
     /// <summary>

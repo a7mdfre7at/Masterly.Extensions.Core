@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.Globalization;
 
 namespace System;
@@ -12,6 +13,7 @@ public static class DateTimeExtensions
     private const double DaysPerMonth = 30.44;
     private const double DaysPerYear = 365.25;
     private const int DaysPerWeek = 7;
+    private const int MonthsPerQuarter = 3;
 
     /// <summary>Gets midnight at the start of the day.</summary>
     /// <param name="date">The date.</param>
@@ -69,6 +71,46 @@ public static class DateTimeExtensions
     /// <param name="date">The date.</param>
     /// <returns>The end of the year.</returns>
     public static DateTime EndOfYear(this DateTime date) => new DateTime(date.Year, 12, 31, 0, 0, 0, date.Kind).EndOfDay();
+
+    /// <summary>Gets the calendar quarter, 1 to 4.</summary>
+    /// <param name="date">The date.</param>
+    /// <returns>1 for January–March, 2 for April–June, 3 for July–September, 4 for October–December.</returns>
+    public static int Quarter(this DateTime date) => ((date.Month - 1) / MonthsPerQuarter) + 1;
+
+    /// <summary>
+    /// Gets the ISO 8601 week number (weeks start on Monday; week 1 contains the first Thursday of the year).
+    /// Around New Year the week can belong to the neighbouring year: 2027-01-01 is in week 53 of 2026.
+    /// </summary>
+    /// <param name="date">The date.</param>
+    /// <returns>The week number, 1 to 53.</returns>
+    public static int WeekOfYear(this DateTime date) => ISOWeek.GetWeekOfYear(date);
+
+    /// <summary>
+    /// Gets the next date that falls on <paramref name="dayOfWeek"/>, always after this date
+    /// (a Friday's next Friday is a week later). The time of day is kept.
+    /// </summary>
+    /// <example><c>today.Next(DayOfWeek.Friday)</c></example>
+    /// <param name="date">The date.</param>
+    /// <param name="dayOfWeek">The day to find.</param>
+    /// <returns>The next such date, 1 to 7 days later.</returns>
+    public static DateTime Next(this DateTime date, DayOfWeek dayOfWeek)
+    {
+        int daysAhead = ((int)dayOfWeek - (int)date.DayOfWeek + DaysPerWeek) % DaysPerWeek;
+        return date.AddDays(daysAhead == 0 ? DaysPerWeek : daysAhead);
+    }
+
+    /// <summary>
+    /// Gets the previous date that fell on <paramref name="dayOfWeek"/>, always before this date.
+    /// The time of day is kept.
+    /// </summary>
+    /// <param name="date">The date.</param>
+    /// <param name="dayOfWeek">The day to find.</param>
+    /// <returns>The previous such date, 1 to 7 days earlier.</returns>
+    public static DateTime Previous(this DateTime date, DayOfWeek dayOfWeek)
+    {
+        int daysBack = ((int)date.DayOfWeek - (int)dayOfWeek + DaysPerWeek) % DaysPerWeek;
+        return date.AddDays(-(daysBack == 0 ? DaysPerWeek : daysBack));
+    }
 
     /// <summary>
     /// Checks whether the date falls on a Saturday or Sunday.
@@ -150,6 +192,55 @@ public static class DateTimeExtensions
 
         string amount = DescribeDistance(distance);
         return isPast ? $"{amount} ago" : $"in {amount}";
+    }
+
+    /// <summary>
+    /// Walks from this moment to <paramref name="end"/> one day at a time, keeping the start's time of day.
+    /// Every step that is not after <paramref name="end"/> is included. For whole calendar days, pass dates
+    /// without a time (<c>start.Date.To(end.Date)</c>), which includes both ends.
+    /// </summary>
+    /// <example><c>foreach (DateTime day in start.Date.To(end.Date)) { ... }</c></example>
+    /// <param name="start">The first date.</param>
+    /// <param name="end">The last date (inclusive).</param>
+    /// <returns>The dates. Empty when <paramref name="end"/> is before <paramref name="start"/>.</returns>
+    public static IEnumerable<DateTime> To(this DateTime start, DateTime end)
+    {
+        return start.To(end, TimeSpan.FromDays(1));
+    }
+
+    /// <summary>
+    /// Walks from this date to <paramref name="end"/> in steps of <paramref name="step"/>, both ends included
+    /// when the steps land on <paramref name="end"/>.
+    /// </summary>
+    /// <example><c>start.To(start.AddHours(2), 30.Minutes())</c> yields 5 times: 0:00, 0:30, 1:00, 1:30, 2:00.</example>
+    /// <param name="start">The first moment.</param>
+    /// <param name="end">The last moment (inclusive).</param>
+    /// <param name="step">The distance between moments. Must be positive.</param>
+    /// <returns>The moments. Empty when <paramref name="end"/> is before <paramref name="start"/>.</returns>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="step"/> is zero or negative.</exception>
+    public static IEnumerable<DateTime> To(this DateTime start, DateTime end, TimeSpan step)
+    {
+        if (step <= TimeSpan.Zero)
+        {
+            throw new ArgumentOutOfRangeException(nameof(step), step, "The step must be positive.");
+        }
+
+        return StepIterator(start, end, step);
+    }
+
+    private static IEnumerable<DateTime> StepIterator(DateTime start, DateTime end, TimeSpan step)
+    {
+        DateTime current = start;
+        while (current <= end)
+        {
+            yield return current;
+            if (DateTime.MaxValue - current < step)
+            {
+                yield break;
+            }
+
+            current += step;
+        }
     }
 
     private static string DescribeDistance(TimeSpan distance)

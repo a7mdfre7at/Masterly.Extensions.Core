@@ -1,3 +1,6 @@
+using System.Collections.Generic;
+using System.Diagnostics;
+using System.Linq;
 using Masterly.Extensions.Core.Internal;
 
 namespace System.Threading.Tasks;
@@ -108,6 +111,160 @@ public static class AsyncExtensions
             CancellationToken.None,
             TaskContinuationOptions.OnlyOnFaulted | TaskContinuationOptions.ExecuteSynchronously,
             TaskScheduler.Default);
+    }
+
+    /// <summary>
+    /// Awaits the task and also reports how long the wait took. Call it right where the task starts
+    /// so the time covers the whole operation.
+    /// </summary>
+    /// <example><c>var (report, elapsed) = await BuildReportAsync().Timed();</c></example>
+    /// <typeparam name="T">The result type.</typeparam>
+    /// <param name="task">The task.</param>
+    /// <returns>The result and the time from this call until the task completed.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="task"/> is <c>null</c>.</exception>
+    public static Task<(T Result, TimeSpan Elapsed)> Timed<T>(this Task<T> task)
+    {
+        Check.NotNull(task);
+
+        return TimedCoreAsync(task, Stopwatch.StartNew());
+    }
+
+    /// <summary>
+    /// Awaits the task and reports how long the wait took.
+    /// </summary>
+    /// <example><c>TimeSpan elapsed = await ImportAsync().Timed();</c></example>
+    /// <param name="task">The task.</param>
+    /// <returns>The time from this call until the task completed.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="task"/> is <c>null</c>.</exception>
+    public static Task<TimeSpan> Timed(this Task task)
+    {
+        Check.NotNull(task);
+
+        return TimedCoreAsync(task, Stopwatch.StartNew());
+    }
+
+    /// <summary>
+    /// Returns the result of whichever task succeeds first — for hedged requests to several mirrors or replicas.
+    /// Failed tasks are skipped; the others keep running (cancel them yourself if needed).
+    /// </summary>
+    /// <example><c>byte[] file = await mirrors.Select(DownloadAsync).FirstSuccessful();</c></example>
+    /// <typeparam name="T">The result type.</typeparam>
+    /// <param name="tasks">The competing tasks. Enumerated once.</param>
+    /// <returns>The first successful result.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="tasks"/> is <c>null</c>.</exception>
+    /// <exception cref="ArgumentException"><paramref name="tasks"/> is empty or contains <c>null</c>.</exception>
+    /// <exception cref="AggregateException">Every task failed; it holds each failure.</exception>
+    public static Task<T> FirstSuccessful<T>(this IEnumerable<Task<T>> tasks)
+    {
+        Check.NotNull(tasks);
+
+        List<Task<T>> pending = tasks.ToList();
+        if (pending.Count == 0 || pending.Any(task => task is null))
+        {
+            throw new ArgumentException("Provide at least one task, and no null tasks.", nameof(tasks));
+        }
+
+        return FirstSuccessfulCoreAsync(pending);
+    }
+
+    /// <summary>
+    /// Returns <paramref name="fallback"/> instead of failing when the task throws.
+    /// </summary>
+    /// <example><c>decimal rate = await GetExchangeRateAsync().WithFallback(1.0m);</c></example>
+    /// <typeparam name="T">The result type.</typeparam>
+    /// <param name="task">The task.</param>
+    /// <param name="fallback">The value to use when the task fails.</param>
+    /// <returns>The task's result, or <paramref name="fallback"/>.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="task"/> is <c>null</c>.</exception>
+    public static Task<T> WithFallback<T>(this Task<T> task, T fallback)
+    {
+        return task.WithFallback(fallback, Timeout.InfiniteTimeSpan, null);
+    }
+
+    /// <summary>
+    /// Returns <paramref name="fallback"/> instead of failing when the task throws or takes longer than
+    /// <paramref name="timeout"/> — keep a page fast when a non-essential service is slow.
+    /// </summary>
+    /// <example><c>decimal price = await GetPriceAsync().WithFallback(0m, 2.Seconds());</c></example>
+    /// <typeparam name="T">The result type.</typeparam>
+    /// <param name="task">The task.</param>
+    /// <param name="fallback">The value to use when the task fails or is too slow.</param>
+    /// <param name="timeout">The maximum wait.</param>
+    /// <returns>The task's result, or <paramref name="fallback"/>.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="task"/> is <c>null</c>.</exception>
+    public static Task<T> WithFallback<T>(this Task<T> task, T fallback, TimeSpan timeout)
+    {
+        return task.WithFallback(fallback, timeout, null);
+    }
+
+    /// <summary>
+    /// Returns <paramref name="fallback"/> instead of failing when the task throws or takes longer than
+    /// <paramref name="timeout"/>, and reports why to <paramref name="onFallback"/> — so failures are hidden
+    /// from the user but not from your logs.
+    /// </summary>
+    /// <example><c>await GetPriceAsync().WithFallback(0m, 2.Seconds(), ex => logger.LogWarning(ex, "Price unavailable"));</c></example>
+    /// <typeparam name="T">The result type.</typeparam>
+    /// <param name="task">The task.</param>
+    /// <param name="fallback">The value to use when the task fails or is too slow.</param>
+    /// <param name="timeout">The maximum wait, or <see cref="Timeout.InfiniteTimeSpan"/>.</param>
+    /// <param name="onFallback">Receives the failure (a <see cref="TimeoutException"/> on timeout); may be <c>null</c>.</param>
+    /// <returns>The task's result, or <paramref name="fallback"/>.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="task"/> is <c>null</c>.</exception>
+    public static Task<T> WithFallback<T>(this Task<T> task, T fallback, TimeSpan timeout, Action<Exception>? onFallback)
+    {
+        Check.NotNull(task);
+
+        return WithFallbackCoreAsync(task, fallback, timeout, onFallback);
+    }
+
+    private static async Task<T> FirstSuccessfulCoreAsync<T>(List<Task<T>> pending)
+    {
+        List<Exception> failures = new List<Exception>();
+
+        while (pending.Count > 0)
+        {
+            Task<T> finished = await Task.WhenAny(pending).ConfigureAwait(false);
+            pending.Remove(finished);
+
+            if (finished.Status == TaskStatus.RanToCompletion)
+            {
+                return await finished.ConfigureAwait(false);
+            }
+
+            failures.Add(finished.Exception?.GetBaseException() ?? new TaskCanceledException(finished));
+        }
+
+        throw new AggregateException("Every task failed.", failures);
+    }
+
+    private static async Task<T> WithFallbackCoreAsync<T>(
+        Task<T> task,
+        T fallback,
+        TimeSpan timeout,
+        Action<Exception>? onFallback)
+    {
+        try
+        {
+            return await task.WithTimeout(timeout).ConfigureAwait(false);
+        }
+        catch (Exception exception)
+        {
+            // Not silent: the failure goes to onFallback, which callers use for logging.
+            onFallback?.Invoke(exception);
+            return fallback;
+        }
+    }
+
+    private static async Task<(T Result, TimeSpan Elapsed)> TimedCoreAsync<T>(Task<T> task, Stopwatch stopwatch)
+    {
+        T result = await task.ConfigureAwait(false);
+        return (result, stopwatch.Elapsed);
+    }
+
+    private static async Task<TimeSpan> TimedCoreAsync(Task task, Stopwatch stopwatch)
+    {
+        await task.ConfigureAwait(false);
+        return stopwatch.Elapsed;
     }
 
 #if !NET6_0_OR_GREATER

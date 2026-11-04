@@ -300,6 +300,100 @@ public static class ListExtensions
         return newItem;
     }
 
+    /// <summary>
+    /// Deconstructs the first two items: <c>var (name, domain) = email.Split('@');</c>.
+    /// Works on arrays and any <see cref="IList{T}"/>. Extra items are ignored.
+    /// </summary>
+    /// <typeparam name="T">The item type.</typeparam>
+    /// <param name="source">The list.</param>
+    /// <param name="first">The first item.</param>
+    /// <param name="second">The second item.</param>
+    /// <exception cref="ArgumentNullException"><paramref name="source"/> is <c>null</c>.</exception>
+    /// <exception cref="ArgumentException">The list has fewer than two items.</exception>
+    public static void Deconstruct<T>(this IList<T> source, out T first, out T second)
+    {
+        RequireCount(source, 2);
+
+        first = source[0];
+        second = source[1];
+    }
+
+    /// <summary>
+    /// Deconstructs the first three items: <c>var (year, month, day) = "2024-05-17".Split('-');</c>.
+    /// Extra items are ignored.
+    /// </summary>
+    /// <typeparam name="T">The item type.</typeparam>
+    /// <param name="source">The list.</param>
+    /// <param name="first">The first item.</param>
+    /// <param name="second">The second item.</param>
+    /// <param name="third">The third item.</param>
+    /// <exception cref="ArgumentNullException"><paramref name="source"/> is <c>null</c>.</exception>
+    /// <exception cref="ArgumentException">The list has fewer than three items.</exception>
+    public static void Deconstruct<T>(this IList<T> source, out T first, out T second, out T third)
+    {
+        RequireCount(source, 3);
+
+        (first, second) = (source[0], source[1]);
+        third = source[2];
+    }
+
+    /// <summary>
+    /// Deconstructs the first four items. Extra items are ignored.
+    /// </summary>
+    /// <typeparam name="T">The item type.</typeparam>
+    /// <param name="source">The list.</param>
+    /// <param name="first">The first item.</param>
+    /// <param name="second">The second item.</param>
+    /// <param name="third">The third item.</param>
+    /// <param name="fourth">The fourth item.</param>
+    /// <exception cref="ArgumentNullException"><paramref name="source"/> is <c>null</c>.</exception>
+    /// <exception cref="ArgumentException">The list has fewer than four items.</exception>
+    public static void Deconstruct<T>(this IList<T> source, out T first, out T second, out T third, out T fourth)
+    {
+        RequireCount(source, 4);
+
+        (first, second) = (source[0], source[1]);
+        (third, fourth) = (source[2], source[3]);
+    }
+
+    /// <summary>
+    /// Deconstructs the first five items. Extra items are ignored.
+    /// </summary>
+    /// <typeparam name="T">The item type.</typeparam>
+    /// <param name="source">The list.</param>
+    /// <param name="first">The first item.</param>
+    /// <param name="second">The second item.</param>
+    /// <param name="third">The third item.</param>
+    /// <param name="fourth">The fourth item.</param>
+    /// <param name="fifth">The fifth item.</param>
+    /// <exception cref="ArgumentNullException"><paramref name="source"/> is <c>null</c>.</exception>
+    /// <exception cref="ArgumentException">The list has fewer than five items.</exception>
+    public static void Deconstruct<T>(
+        this IList<T> source,
+        out T first,
+        out T second,
+        out T third,
+        out T fourth,
+        out T fifth)
+    {
+        RequireCount(source, 5);
+
+        (first, second) = (source[0], source[1]);
+        (third, fourth, fifth) = (source[2], source[3], source[4]);
+    }
+
+    private static void RequireCount<T>(IList<T> source, int requiredCount)
+    {
+        Check.NotNull(source);
+
+        if (source.Count < requiredCount)
+        {
+            throw new ArgumentException(
+                $"Cannot deconstruct a list of {source.Count} items into {requiredCount} variables.",
+                nameof(source));
+        }
+    }
+
     private static void InsertAfterIndex<T>(IList<T> source, int index, T item)
     {
         if (index < 0)

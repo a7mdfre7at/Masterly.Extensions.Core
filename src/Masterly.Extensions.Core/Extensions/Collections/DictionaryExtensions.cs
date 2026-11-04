@@ -216,6 +216,93 @@ public static class DictionaryExtensions
         return source.GetOrAdd(key, _ => factory());
     }
 
+    /// <summary>
+    /// Combines two dictionaries into a new one. When a key exists in both, the value from
+    /// <paramref name="other"/> wins — the usual "defaults, then overrides" pattern for settings.
+    /// </summary>
+    /// <example><c>Dictionary&lt;string, string&gt; settings = defaults.Merge(userSettings);</c></example>
+    /// <typeparam name="TKey">The key type.</typeparam>
+    /// <typeparam name="TValue">The value type.</typeparam>
+    /// <param name="source">The base entries.</param>
+    /// <param name="other">The overriding entries.</param>
+    /// <returns>A new dictionary; neither input is changed.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="source"/> or <paramref name="other"/> is <c>null</c>.</exception>
+    public static Dictionary<TKey, TValue> Merge<TKey, TValue>(
+        this IEnumerable<KeyValuePair<TKey, TValue>> source,
+        IEnumerable<KeyValuePair<TKey, TValue>> other)
+        where TKey : notnull
+    {
+        return source.Merge(other, (key, existing, incoming) => incoming);
+    }
+
+    /// <summary>
+    /// Combines two dictionaries into a new one, deciding with <paramref name="resolveConflict"/> what to keep
+    /// when a key exists in both.
+    /// </summary>
+    /// <example><c>stockA.Merge(stockB, (sku, a, b) => a + b)</c> adds up quantities.</example>
+    /// <typeparam name="TKey">The key type.</typeparam>
+    /// <typeparam name="TValue">The value type.</typeparam>
+    /// <param name="source">The base entries.</param>
+    /// <param name="other">The entries to merge in.</param>
+    /// <param name="resolveConflict">Returns the value to keep from (key, existing value, incoming value).</param>
+    /// <returns>A new dictionary; neither input is changed.</returns>
+    /// <exception cref="ArgumentNullException">Any argument is <c>null</c>.</exception>
+    public static Dictionary<TKey, TValue> Merge<TKey, TValue>(
+        this IEnumerable<KeyValuePair<TKey, TValue>> source,
+        IEnumerable<KeyValuePair<TKey, TValue>> other,
+        Func<TKey, TValue, TValue, TValue> resolveConflict)
+        where TKey : notnull
+    {
+        Check.NotNull(source);
+        Check.NotNull(other);
+        Check.NotNull(resolveConflict);
+
+        Dictionary<TKey, TValue> merged = new Dictionary<TKey, TValue>();
+        foreach (KeyValuePair<TKey, TValue> entry in source)
+        {
+            merged[entry.Key] = entry.Value;
+        }
+
+        foreach (KeyValuePair<TKey, TValue> entry in other)
+        {
+            merged[entry.Key] = merged.TryGetValue(entry.Key, out TValue? existing)
+                ? resolveConflict(entry.Key, existing, entry.Value)
+                : entry.Value;
+        }
+
+        return merged;
+    }
+
+    /// <summary>
+    /// Swaps keys and values: <c>{ "JO": "Jordan" }</c> becomes <c>{ "Jordan": "JO" }</c>.
+    /// </summary>
+    /// <typeparam name="TKey">The key type.</typeparam>
+    /// <typeparam name="TValue">The value type, which becomes the new key type.</typeparam>
+    /// <param name="source">The entries.</param>
+    /// <returns>A new dictionary from values to keys.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="source"/> is <c>null</c>.</exception>
+    /// <exception cref="ArgumentException">Two keys share a value, or a value is <c>null</c>.</exception>
+    public static Dictionary<TValue, TKey> Invert<TKey, TValue>(this IEnumerable<KeyValuePair<TKey, TValue>> source)
+        where TValue : notnull
+    {
+        Check.NotNull(source);
+
+        Dictionary<TValue, TKey> inverted = new Dictionary<TValue, TKey>();
+        foreach (KeyValuePair<TKey, TValue> entry in source)
+        {
+            if (entry.Value is null || inverted.ContainsKey(entry.Value))
+            {
+                throw new ArgumentException(
+                    $"Cannot invert: the value '{entry.Value}' is null or belongs to more than one key.",
+                    nameof(source));
+            }
+
+            inverted.Add(entry.Value, entry.Key);
+        }
+
+        return inverted;
+    }
+
     private static TValue? GetOrDefaultCore<TKey, TValue>(IReadOnlyDictionary<TKey, TValue> source, TKey key)
     {
         Check.NotNull(source);

@@ -1,3 +1,5 @@
+using Masterly.Extensions.Core.Internal;
+
 namespace System;
 
 /// <summary>
@@ -66,6 +68,22 @@ public static class TimeSpanExtensions
     /// <param name="value">The number of weeks.</param>
     /// <returns>The time span.</returns>
     public static TimeSpan Weeks(this double value) => TimeSpan.FromDays(value * DaysPerWeek);
+
+    /// <summary>
+    /// Describes the duration in words: <c>"1 day, 2 hours, 30 minutes"</c>. Zero is <c>"0 seconds"</c>;
+    /// negative durations start with "minus". <c>"...".ToTimeSpan()</c> reads it back.
+    /// </summary>
+    /// <param name="span">The duration.</param>
+    /// <param name="maxUnits">The most units to show, largest first (smaller ones are dropped, not rounded):
+    /// <c>ToHumanString(2)</c> → <c>"1 day, 2 hours"</c>.</param>
+    /// <returns>The description.</returns>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="maxUnits"/> is below 1.</exception>
+    public static string ToHumanString(this TimeSpan span, int maxUnits = int.MaxValue)
+    {
+        Check.Positive(maxUnits);
+
+        return DurationText.Format(span, maxUnits);
+    }
 
     /// <summary>
     /// Gets the moment that is this long before <paramref name="moment"/>: <c>2.Hours().Before(now)</c>.

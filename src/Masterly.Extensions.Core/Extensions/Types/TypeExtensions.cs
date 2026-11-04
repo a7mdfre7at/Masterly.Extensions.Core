@@ -18,10 +18,6 @@ public static class TypeExtensions
         typeof(TimeSpan),
         typeof(Guid),
         typeof(Uri),
-#if NET8_0_OR_GREATER
-        typeof(DateOnly),
-        typeof(TimeOnly),
-#endif
     };
 
     /// <summary>
@@ -125,7 +121,10 @@ public static class TypeExtensions
         Check.NotNull(type);
 
         Type underlyingType = Nullable.GetUnderlyingType(type) ?? type;
-        return !(underlyingType.IsPrimitive || underlyingType.IsEnum || SimpleTypes.Contains(underlyingType));
+        return !(underlyingType.IsPrimitive
+            || underlyingType.IsEnum
+            || SimpleTypes.Contains(underlyingType)
+            || NewerBclTypes.IsSimpleValue(underlyingType));
     }
 
     private static bool HasInterfaceThatMapsToGenericTypeDefinition(Type givenType, Type genericType)
