@@ -1,0 +1,226 @@
+﻿using System.Collections.Concurrent;
+using System.Diagnostics.CodeAnalysis;
+using System.Linq;
+using System.Reflection;
+using Masterly.Extensions.Core.Internal;
+
+namespace System.Collections.Generic;
+
+/// <summary>
+/// Extension methods for dictionaries.
+/// </summary>
+public static class DictionaryExtensions
+{
+    /// <summary>
+    /// Creates a <typeparamref name="T"/> and copies each entry to the public writable property with the same name.
+    /// Values are converted to the property type when needed ("42" → int, "Monday" → DayOfWeek, ...).
+    /// Keys that match no property are ignored.
+    /// </summary>
+    /// <typeparam name="T">The type to create.</typeparam>
+    /// <param name="source">The property values, keyed by property name.</param>
+    /// <returns>The new object.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="source"/> is <c>null</c>.</exception>
+    /// <exception cref="InvalidCastException">A value cannot be converted to its property's type.</exception>
+    /// <exception cref="FormatException">A text value is not in a valid format for its property's type ("abc" for an int).</exception>
+    public static T ToObject<T>(this IDictionary<string, object?> source)
+        where T : class, new()
+    {
+        Check.NotNull(source);
+
+        T result = new T();
+        Type type = typeof(T);
+
+        foreach (KeyValuePair<string, object?> entry in source)
+        {
+            PropertyInfo? property = type.GetProperty(entry.Key);
+            if (property is null || !property.CanWrite || property.GetIndexParameters().Length > 0)
+            {
+                continue;
+            }
+
+            property.SetValue(result, ValueConverter.ConvertTo(entry.Value, property.PropertyType));
+        }
+
+        return result;
+    }
+
+    /// <summary>
+    /// Builds a URL query string such as <c>a=1&amp;b=x%20y</c>. Keys and values are percent-encoded,
+    /// numbers use the invariant culture, and dates use ISO 8601.
+    /// </summary>
+    /// <param name="source">The parameters.</param>
+    /// <returns>The query string without a leading '?'. Empty for an empty dictionary.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="source"/> is <c>null</c>.</exception>
+    public static string ToQueryString(this IDictionary<string, object?> source)
+    {
+        Check.NotNull(source);
+
+        return string.Join("&", source.Select(entry => QueryStringFormatter.Pair(entry.Key, entry.Value)));
+    }
+
+    /// <summary>
+    /// Gets a value and casts it to <typeparamref name="T"/> in one step.
+    /// </summary>
+    /// <typeparam name="T">The expected value type.</typeparam>
+    /// <param name="source">The dictionary.</param>
+    /// <param name="key">The key.</param>
+    /// <param name="value">The value, or <c>default</c> if the key is missing or the value is not a <typeparamref name="T"/>.</param>
+    /// <returns><c>true</c> if the key exists and its value is a <typeparamref name="T"/>.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="source"/> or <paramref name="key"/> is <c>null</c>.</exception>
+    public static bool TryGetValue<T>(
+        this IDictionary<string, object?> source,
+        string key,
+        [MaybeNullWhen(false)] out T value)
+    {
+        Check.NotNull(source);
+        Check.NotNull(key);
+
+        if (source.TryGetValue(key, out object? rawValue) && rawValue is T typedValue)
+        {
+            value = typedValue;
+            return true;
+        }
+
+        value = default;
+        return false;
+    }
+
+    /// <summary>
+    /// Gets the value for <paramref name="key"/>, or <c>default</c> if the key is missing.
+    /// </summary>
+    /// <typeparam name="TKey">The key type.</typeparam>
+    /// <typeparam name="TValue">The value type.</typeparam>
+    /// <param name="source">The dictionary.</param>
+    /// <param name="key">The key.</param>
+    /// <returns>The value, or <c>default</c>.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="source"/> or <paramref name="key"/> is <c>null</c>.</exception>
+    public static TValue? GetOrDefault<TKey, TValue>(this Dictionary<TKey, TValue> source, TKey key)
+        where TKey : notnull
+    {
+        return GetOrDefaultCore(source, key);
+    }
+
+    /// <summary>
+    /// Gets the value for <paramref name="key"/>, or <c>default</c> if the key is missing.
+    /// </summary>
+    /// <typeparam name="TKey">The key type.</typeparam>
+    /// <typeparam name="TValue">The value type.</typeparam>
+    /// <param name="source">The dictionary.</param>
+    /// <param name="key">The key.</param>
+    /// <returns>The value, or <c>default</c>.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="source"/> or <paramref name="key"/> is <c>null</c>.</exception>
+    public static TValue? GetOrDefault<TKey, TValue>(this IDictionary<TKey, TValue> source, TKey key)
+    {
+        Check.NotNull(source);
+        Check.NotNull(key);
+
+        return source.TryGetValue(key, out TValue? value) ? value : default;
+    }
+
+    /// <summary>
+    /// Gets the value for <paramref name="key"/>, or <c>default</c> if the key is missing.
+    /// </summary>
+    /// <typeparam name="TKey">The key type.</typeparam>
+    /// <typeparam name="TValue">The value type.</typeparam>
+    /// <param name="source">The dictionary.</param>
+    /// <param name="key">The key.</param>
+    /// <returns>The value, or <c>default</c>.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="source"/> or <paramref name="key"/> is <c>null</c>.</exception>
+    public static TValue? GetOrDefault<TKey, TValue>(this IReadOnlyDictionary<TKey, TValue> source, TKey key)
+    {
+        return GetOrDefaultCore(source, key);
+    }
+
+    /// <summary>
+    /// Gets the value for <paramref name="key"/>, or <c>default</c> if the key is missing.
+    /// </summary>
+    /// <typeparam name="TKey">The key type.</typeparam>
+    /// <typeparam name="TValue">The value type.</typeparam>
+    /// <param name="source">The dictionary.</param>
+    /// <param name="key">The key.</param>
+    /// <returns>The value, or <c>default</c>.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="source"/> or <paramref name="key"/> is <c>null</c>.</exception>
+    public static TValue? GetOrDefault<TKey, TValue>(this ConcurrentDictionary<TKey, TValue> source, TKey key)
+        where TKey : notnull
+    {
+        return GetOrDefaultCore(source, key);
+    }
+
+    /// <summary>
+    /// Gets the value for <paramref name="key"/>, or creates it with <paramref name="factory"/>, stores it and returns it.
+    /// </summary>
+    /// <typeparam name="TKey">The key type.</typeparam>
+    /// <typeparam name="TValue">The value type.</typeparam>
+    /// <param name="source">The dictionary.</param>
+    /// <param name="key">The key.</param>
+    /// <param name="factory">Creates the value from the key. Called only when the key is missing.</param>
+    /// <returns>The existing or new value.</returns>
+    /// <exception cref="ArgumentNullException">Any argument is <c>null</c>.</exception>
+    public static TValue GetOrAdd<TKey, TValue>(
+        this IDictionary<TKey, TValue> source,
+        TKey key,
+        Func<TKey, TValue> factory)
+    {
+        Check.NotNull(source);
+        Check.NotNull(key);
+        Check.NotNull(factory);
+
+        if (source.TryGetValue(key, out TValue? existing))
+        {
+            return existing;
+        }
+
+        TValue created = factory(key);
+        source[key] = created;
+        return created;
+    }
+
+    /// <summary>
+    /// Gets the value for <paramref name="key"/>, or creates it with <paramref name="factory"/>, stores it and returns it.
+    /// </summary>
+    /// <typeparam name="TKey">The key type.</typeparam>
+    /// <typeparam name="TValue">The value type.</typeparam>
+    /// <param name="source">The dictionary.</param>
+    /// <param name="key">The key.</param>
+    /// <param name="factory">Creates the value. Called only when the key is missing.</param>
+    /// <returns>The existing or new value.</returns>
+    /// <exception cref="ArgumentNullException">Any argument is <c>null</c>.</exception>
+    public static TValue GetOrAdd<TKey, TValue>(this IDictionary<TKey, TValue> source, TKey key, Func<TValue> factory)
+    {
+        Check.NotNull(factory);
+
+        return source.GetOrAdd(key, _ => factory());
+    }
+
+    /// <summary>
+    /// Gets the value for <paramref name="key"/>, or creates it with <paramref name="factory"/>, stores it and returns it.
+    /// Thread-safe; under contention <paramref name="factory"/> may run more than once, but only one value is stored.
+    /// </summary>
+    /// <typeparam name="TKey">The key type.</typeparam>
+    /// <typeparam name="TValue">The value type.</typeparam>
+    /// <param name="source">The concurrent dictionary.</param>
+    /// <param name="key">The key.</param>
+    /// <param name="factory">Creates the value.</param>
+    /// <returns>The existing or new value.</returns>
+    /// <exception cref="ArgumentNullException">Any argument is <c>null</c>.</exception>
+    public static TValue GetOrAdd<TKey, TValue>(
+        this ConcurrentDictionary<TKey, TValue> source,
+        TKey key,
+        Func<TValue> factory)
+        where TKey : notnull
+    {
+        Check.NotNull(source);
+        Check.NotNull(key);
+        Check.NotNull(factory);
+
+        return source.GetOrAdd(key, _ => factory());
+    }
+
+    private static TValue? GetOrDefaultCore<TKey, TValue>(IReadOnlyDictionary<TKey, TValue> source, TKey key)
+    {
+        Check.NotNull(source);
+        Check.NotNull(key);
+
+        return source.TryGetValue(key, out TValue? value) ? value : default;
+    }
+}
