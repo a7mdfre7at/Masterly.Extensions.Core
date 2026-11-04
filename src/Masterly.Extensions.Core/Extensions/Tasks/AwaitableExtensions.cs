@@ -13,7 +13,7 @@ namespace System.Threading.Tasks;
 /// string[] pages = await urls.Select(FetchAsync);   // every task, results in order
 /// </code>
 /// </summary>
-public static class AwaitableExtensions
+public static partial class AwaitableExtensions
 {
     /// <summary>
     /// Awaits a delay: <c>await 500.Milliseconds();</c> is <c>await Task.Delay(500)</c>.

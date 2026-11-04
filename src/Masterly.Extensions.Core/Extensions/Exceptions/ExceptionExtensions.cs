@@ -7,7 +7,7 @@ namespace System;
 /// <summary>
 /// Extension methods for <see cref="Exception"/>.
 /// </summary>
-public static class ExceptionExtensions
+public static partial class ExceptionExtensions
 {
     private const string DefaultMessageSeparator = " --> ";
 

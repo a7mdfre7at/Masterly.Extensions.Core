@@ -183,11 +183,20 @@ static System.EnumExtensions.HasAnyFlag<T>(this T value, T flags) -> bool
 static System.EnumExtensions.IsDefined<T>(this T value) -> bool
 static System.EnumExtensions.WithFlag<T>(this T value, T flag) -> T
 static System.EnumExtensions.WithoutFlag<T>(this T value, T flag) -> T
+static System.DisposableExtensions.AsDisposable(this System.Action! onDispose) -> System.IDisposable!
+static System.DisposableExtensions.DisposeAll(this System.Collections.Generic.IEnumerable<System.IDisposable?>! disposables) -> void
 static System.ExceptionExtensions.FindInnerException<TException>(this System.Exception! exception) -> TException?
+static System.ExceptionExtensions.GetAllExceptions(this System.Exception! exception) -> System.Collections.Generic.IReadOnlyList<System.Exception!>!
 static System.ExceptionExtensions.GetAllMessages(this System.Exception! exception, string! separator = " --> ") -> string!
+static System.ExceptionExtensions.GetRootCause(this System.Exception! exception) -> System.Exception!
+static System.ExceptionExtensions.Rethrow(this System.Exception! exception) -> void
+static System.FunctionExtensions.Compose<T, TIntermediate, TResult>(this System.Func<T, TIntermediate>! first, System.Func<TIntermediate, TResult>! second) -> System.Func<T, TResult>!
 static System.FunctionExtensions.Debounce(this System.Action! action, System.TimeSpan delay) -> System.Action!
 static System.FunctionExtensions.Memoize<T, TResult>(this System.Func<T, TResult>! function) -> System.Func<T, TResult>!
 static System.FunctionExtensions.Memoize<T1, T2, TResult>(this System.Func<T1, T2, TResult>! function) -> System.Func<T1, T2, TResult>!
+static System.FunctionExtensions.Negate<T>(this System.Func<T, bool>! predicate) -> System.Func<T, bool>!
+static System.FunctionExtensions.Once(this System.Action! action) -> System.Action!
+static System.FunctionExtensions.Once<T>(this System.Func<T>! function) -> System.Func<T>!
 static System.FunctionExtensions.Pipe<T, TResult>(this T value, System.Func<T, TResult>! function) -> TResult
 static System.FunctionExtensions.Tap<T>(this T value, System.Action<T>! action) -> T
 static System.FunctionExtensions.Throttle(this System.Action! action, System.TimeSpan interval) -> System.Action!
@@ -373,8 +382,19 @@ static System.StringExtensions.ToStream(this string! text, System.Text.Encoding!
 static System.StringExtensions.TrimLines(this string! text) -> string!
 static System.Threading.SemaphoreSlimExtensions.Lock(this System.Threading.SemaphoreSlim! semaphore, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.IDisposable!
 static System.Threading.SemaphoreSlimExtensions.LockAsync(this System.Threading.SemaphoreSlim! semaphore, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<System.IDisposable!>!
+static System.Threading.Tasks.AsyncExtensions.Catch<TException, T>(this System.Threading.Tasks.Task<T>! task, System.Func<TException!, T>! handler) -> System.Threading.Tasks.Task<T>!
+static System.Threading.Tasks.AsyncExtensions.Catch<TException>(this System.Threading.Tasks.Task! task, System.Action<TException!>! handler) -> System.Threading.Tasks.Task!
 static System.Threading.Tasks.AsyncExtensions.FirstSuccessful<T>(this System.Collections.Generic.IEnumerable<System.Threading.Tasks.Task<T>!>! tasks) -> System.Threading.Tasks.Task<T>!
 static System.Threading.Tasks.AsyncExtensions.Forget(this System.Threading.Tasks.Task! task, System.Action<System.Exception!>! onError) -> void
+static System.Threading.Tasks.AsyncExtensions.InCompletionOrder<T>(this System.Collections.Generic.IEnumerable<System.Threading.Tasks.Task<T>!>! tasks) -> System.Collections.Generic.IEnumerable<System.Threading.Tasks.Task<T>!>!
+static System.Threading.Tasks.AsyncExtensions.Then(this System.Threading.Tasks.Task! task, System.Action! next) -> System.Threading.Tasks.Task!
+static System.Threading.Tasks.AsyncExtensions.Then(this System.Threading.Tasks.Task! task, System.Func<System.Threading.Tasks.Task!>! next) -> System.Threading.Tasks.Task!
+static System.Threading.Tasks.AsyncExtensions.Then<T, TResult>(this System.Threading.Tasks.Task<T>! task, System.Func<T, System.Threading.Tasks.Task<TResult>!>! next) -> System.Threading.Tasks.Task<TResult>!
+static System.Threading.Tasks.AsyncExtensions.Then<T, TResult>(this System.Threading.Tasks.Task<T>! task, System.Func<T, TResult>! next) -> System.Threading.Tasks.Task<TResult>!
+static System.Threading.Tasks.AsyncExtensions.Then<T>(this System.Threading.Tasks.Task<T>! task, System.Action<T>! next) -> System.Threading.Tasks.Task!
+static System.Threading.Tasks.AsyncExtensions.Then<T>(this System.Threading.Tasks.Task<T>! task, System.Func<T, System.Threading.Tasks.Task!>! next) -> System.Threading.Tasks.Task!
+static System.Threading.Tasks.AsyncExtensions.Then<TResult>(this System.Threading.Tasks.Task! task, System.Func<System.Threading.Tasks.Task<TResult>!>! next) -> System.Threading.Tasks.Task<TResult>!
+static System.Threading.Tasks.AsyncExtensions.Then<TResult>(this System.Threading.Tasks.Task! task, System.Func<TResult>! next) -> System.Threading.Tasks.Task<TResult>!
 static System.Threading.Tasks.AsyncExtensions.Timed(this System.Threading.Tasks.Task! task) -> System.Threading.Tasks.Task<System.TimeSpan>!
 static System.Threading.Tasks.AsyncExtensions.Timed<T>(this System.Threading.Tasks.Task<T>! task) -> System.Threading.Tasks.Task<(T Result, System.TimeSpan Elapsed)>!
 static System.Threading.Tasks.AsyncExtensions.WithFallback<T>(this System.Threading.Tasks.Task<T>! task, T fallback) -> System.Threading.Tasks.Task<T>!
@@ -384,10 +404,15 @@ static System.Threading.Tasks.AsyncExtensions.WithTimeout(this System.Threading.
 static System.Threading.Tasks.AsyncExtensions.WithTimeout(this System.Threading.Tasks.Task! task, System.TimeSpan timeout, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task!
 static System.Threading.Tasks.AsyncExtensions.WithTimeout<T>(this System.Threading.Tasks.Task<T>! task, System.TimeSpan timeout) -> System.Threading.Tasks.Task<T>!
 static System.Threading.Tasks.AsyncExtensions.WithTimeout<T>(this System.Threading.Tasks.Task<T>! task, System.TimeSpan timeout, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<T>!
+static System.Threading.Tasks.AwaitableExtensions.Every(this System.TimeSpan interval) -> System.Collections.Generic.IAsyncEnumerable<long>!
+static System.Threading.Tasks.AwaitableExtensions.Every(this System.TimeSpan interval, System.Threading.CancellationToken cancellationToken) -> System.Collections.Generic.IAsyncEnumerable<long>!
+static System.Threading.Tasks.AwaitableExtensions.GetAsyncEnumerator(this System.TimeSpan interval) -> System.Collections.Generic.IAsyncEnumerator<long>!
 static System.Threading.Tasks.AwaitableExtensions.GetAwaiter(this System.Collections.Generic.IEnumerable<System.Threading.Tasks.Task!>! tasks) -> System.Runtime.CompilerServices.TaskAwaiter
+static System.Threading.Tasks.AwaitableExtensions.GetAwaiter(this System.Lazy<System.Threading.Tasks.Task!>! lazyTask) -> System.Runtime.CompilerServices.TaskAwaiter
 static System.Threading.Tasks.AwaitableExtensions.GetAwaiter(this System.Threading.CancellationToken cancellationToken) -> System.Runtime.CompilerServices.TaskAwaiter
 static System.Threading.Tasks.AwaitableExtensions.GetAwaiter(this System.TimeSpan delay) -> System.Runtime.CompilerServices.TaskAwaiter
 static System.Threading.Tasks.AwaitableExtensions.GetAwaiter<T>(this System.Collections.Generic.IEnumerable<System.Threading.Tasks.Task<T>!>! tasks) -> System.Runtime.CompilerServices.TaskAwaiter<T[]!>
+static System.Threading.Tasks.AwaitableExtensions.GetAwaiter<T>(this System.Lazy<System.Threading.Tasks.Task<T>!>! lazyTask) -> System.Runtime.CompilerServices.TaskAwaiter<T>
 static System.Threading.Tasks.Retry.ExecuteAsync(System.Func<System.Threading.CancellationToken, System.Threading.Tasks.Task!>! operation, int maxAttempts, System.TimeSpan initialDelay, System.Func<System.Exception!, bool>? shouldRetry, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task!
 static System.Threading.Tasks.Retry.ExecuteAsync(System.Func<System.Threading.Tasks.Task!>! operation, int maxAttempts, System.TimeSpan initialDelay) -> System.Threading.Tasks.Task!
 static System.Threading.Tasks.Retry.ExecuteAsync<T>(System.Func<System.Threading.CancellationToken, System.Threading.Tasks.Task<T>!>! operation, int maxAttempts, System.TimeSpan initialDelay, System.Func<System.Exception!, bool>? shouldRetry, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<T>!
@@ -454,6 +479,7 @@ System.ComparableExtensions
 System.DateTimeExtensions
 System.Diagnostics.ProcessExtensions
 System.EnumExtensions
+System.DisposableExtensions
 System.ExceptionExtensions
 System.FunctionExtensions
 System.Globalization.CultureInfoExtensions

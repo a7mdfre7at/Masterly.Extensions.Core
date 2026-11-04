@@ -8,7 +8,7 @@ namespace System.Threading.Tasks;
 /// <summary>
 /// Extension methods for <see cref="Task"/>.
 /// </summary>
-public static class AsyncExtensions
+public static partial class AsyncExtensions
 {
     /// <summary>
     /// Waits for the task, but fails with <see cref="TimeoutException"/> if it takes longer than <paramref name="timeout"/>.

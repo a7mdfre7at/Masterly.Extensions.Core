@@ -15,7 +15,7 @@ namespace System;
 /// Func&lt;string, Config&gt; cachedLoad = load.Memoize();
 /// </code>
 /// </remarks>
-public static class FunctionExtensions
+public static partial class FunctionExtensions
 {
     /// <summary>
     /// Wraps the function so each argument is computed once and then served from a cache. Thread-safe:
