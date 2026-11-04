@@ -35,6 +35,9 @@ using (await _lock.LockAsync()) { /* one caller at a time */ }       // async lo
 int exitCode = await Process.Start("git", "pull");                   // a process → its exit code
 await foreach (string line in streamReader) { }                      // a file, line by line
 using (CultureInfo.GetCultureInfo("ar-JO").Use()) { }                // a temporary culture
+Config config = await lazyConfig;                                    // Lazy<Task<T>>: started on first await
+await foreach (long tick in 5.Seconds()) { }                         // a periodic timer; break to stop
+Config c = await LoadAsync().Then(Parse).Catch<ParseException, Config>(ex => Config.Default); // promise-style
 
 // ── foreach, deconstruction and LINQ on ranges and lists ───────────────
 foreach (int i in 0..5) { }                                          // 0, 1, 2, 3, 4
@@ -42,6 +45,12 @@ foreach (int i in (0..100).Step(5)) { }                              // 0, 5, 10
 var squares = from i in 0..10 where i % 2 == 0 select i * i;         // 0, 4, 16, 36, 64
 var (name, domain) = "ahmad@example.com".Split('@');                 // "ahmad", "example.com"
 foreach (DateTime day in start.To(end)) { }                          // every day, both ends included
+foreach (var (item, index) in items.WithIndex()) { }                 // item with its position
+foreach (var (status, orders) in orders.GroupBy(o => o.Status)) { }  // deconstruct a grouping
+var (year, month, day) = date;                                       // 2024, 5, 17
+var (hours, minutes, seconds) = stopwatch.Elapsed;                   // 1h 02m 30s → 1, 2, 30
+Stack<int> stack = new Stack<int> { 1, 2, 3 };                       // initializers on Stack, Queue, LinkedList
+var ports = new Dictionary<string, int> { ("http", 80), ("https", 443) }; // tuple entries; { 1, otherList } spreads
 
 // ── async work done right ───────────────────────────────────────────────
 string[] bodies = await urls.SelectAsync(FetchAsync, maxConcurrency: 4);              // bounded, ordered
@@ -95,7 +104,7 @@ guid.ToShortId();                     // "WVc48X0DMUKeJzajOTX69A"
 
 ## Conventions
 
-- **No `using` needed.** Each class lives in the namespace of the type it extends (`System`, `System.Collections.Generic`, `System.Linq`, `System.Threading.Tasks`, ...). The exception is `GetPropertyValue`/`SetPropertyValue`, which are in `System.Reflection`.
+- **No `using` needed.** Each class lives in the namespace of the type it extends (`System`, `System.Collections.Generic`, `System.Linq`, `System.Threading.Tasks`, ...). The exceptions are `GetPropertyValue`/`SetPropertyValue` and the `GetAttribute<T>`/`HasAttribute<T>` family, which are in `System.Reflection`.
 - **Null handling.** Invalid arguments throw `ArgumentNullException` / `ArgumentOutOfRangeException` with the parameter name. String predicates such as `ContainsIgnoreCase` return `false` for a `null` string instead of throwing. Every signature carries nullable annotations.
 - **Culture.** Comparisons are ordinal and formatting is invariant unless a method takes a culture or comparison option.
 - **No clock.** Methods that need "now" take it as a parameter, so your code stays testable.
@@ -166,6 +175,19 @@ guid.ToShortId();                     // "WVc48X0DMUKeJzajOTX69A"
 | `ReverseText` | `"👍🏽 héllo".ReverseText()` → `"olléh 👍🏽"` (emoji and accents stay intact) |
 | `WordCount` / `ReadingTime` | `article.ReadingTime()` → `TimeSpan` at 200 words per minute |
 | `Compress` / `Decompress` | GZip + Base64 for large text; `Decompress` refuses output over 64 MB (zip-bomb guard) |
+| `Indent(count)` / `Indent(prefix)` | `"a\n\nb".Indent("> ")` → `"> a\n\n> b"` (blank lines stay empty, line endings kept) |
+| `Dedent` / `Dedent(count)` | `"    a\n      b".Dedent()` → `"a\n  b"` (common margin removed, like Python's `textwrap.dedent`) |
+| `Center` | `"Title".Center(11, '=')` → `"===Title==="` (extra padding goes right) |
+| `NormalizeWhitespace` | `"  a \t b\r\n c ".NormalizeWhitespace()` → `"a b c"` |
+| `Repeat` | `"ab".Repeat(3)` → `"ababab"`; `'-'.Repeat(10)` → `"----------"` |
+| `TrimLines` | `"a  \nb \t\n".TrimLines()` → `"a\nb\n"` |
+| `MatchesWildcard` | `"report-2024.csv".MatchesWildcard("report-*.csv")` → `true` (`*` any run, `?` one char; iterative, no regex) |
+| `CountOccurrences` | `"banana".CountOccurrences("ana")` → `1` (non-overlapping); `"a,b,c".CountOccurrences(',')` → `2` |
+| `CommonPrefix` / `CommonSuffix` | `"interstellar".CommonPrefix("internet")` → `"inter"`; `"walking".CommonSuffix("talking")` → `"alking"` |
+| `IsAnagramOf` | `"Dormitory".IsAnagramOf("dirty room")` → `true` (letters/digits only, case-insensitive) |
+| `ToBase64` / `FromBase64` | `"Hello".ToBase64()` → `"SGVsbG8="`; `"SGVsbG8=".FromBase64()` → `"Hello"` (UTF-8 or a given `Encoding`) |
+| `ToStream` | `using Stream body = json.ToStream();` (read-only `MemoryStream` at position 0; caller disposes) |
+| `ParseKeyValuePairs` | `"Server=db; Database=app".ParseKeyValuePairs()["database"]` → `"app"` (case-insensitive keys; `(',', ':')` overload for other separators) |
 
 ### Enumerable Extensions
 
@@ -198,6 +220,20 @@ guid.ToShortId();                     // "WVc48X0DMUKeJzajOTX69A"
 | `AllIn` | every item is one of the given values |
 | `ContainsAll` | contains every one of the given values |
 | `ToHtmlTable` | renders objects as an HTML-encoded `<table>` |
+| `WithIndex` | `foreach (var (item, index) in items.WithIndex())` |
+| `None` | `if (errors.None())` / `orders.None(o => o.IsOverdue)` — the readable opposite of `Any` |
+| `TakeUntil` / `SkipUntil` | `lines.TakeUntil(l => l.StartsWith("END"))` includes the END line; `lines.SkipUntil(l => l.StartsWith("BEGIN"))` starts at it |
+| `Interleave` | `new[] { 1, 3, 5 }.Interleave(new[] { 2, 4 })` → `1, 2, 3, 4, 5` — round-robin; shorter sequences drop out |
+| `FullOuterJoin` | `stock.FullOuterJoin(orders, s => s.Sku, o => o.Sku, (s, o, sku) => new { sku, OnHand = s?.Qty ?? 0, Ordered = o?.Qty ?? 0 })` — unmatched side is `default`, `null` keys match each other |
+| `IsSorted` / `IsSortedBy` | `new[] { 1, 2, 2, 5 }.IsSorted()` → `true`; `events.IsSortedBy(e => e.Timestamp)`; optional `IComparer` |
+| `Permutations` | `new[] { 1, 2, 3 }.Permutations()` → `[1,2,3], [1,3,2], [2,1,3], ...` (lexicographic by position, lazy) |
+| `Combinations` | `new[] { "a", "b", "c" }.Combinations(2)` → `[a,b], [a,c], [b,c]` |
+| `PowerSet` | `new[] { 1, 2 }.PowerSet()` → `[], [1], [2], [1,2]` — bitmask order, at most 30 items |
+| `Frequencies` | `"hello".Frequencies()` → `{ h: 1, e: 1, l: 2, o: 1 }`; or by key: `orders.Frequencies(o => o.Status)` |
+| `Flatten` | `new[] { new[] { 1, 2 }, new[] { 3 } }.Flatten()` → `1, 2, 3` (one level) |
+| `JoinWith` | `new[] { 1.5, 2 }.JoinWith(", ")` → `"1.5, 2"` — invariant culture, `null` items become empty; `ids.JoinWith(',')` |
+| `MinMax` | `var (low, high) = prices.MinMax();` — one pass; optional `IComparer` |
+| `InRandomOrder` | `questions.InRandomOrder(new Random(seed)).Take(10)` — Fisher–Yates on a copy, deterministic per seed |
 
 ### Collection & List Extensions
 
@@ -214,6 +250,10 @@ guid.ToShortId();                     // "WVc48X0DMUKeJzajOTX69A"
 | `MoveItem` | `list.MoveItem(x => x.Id == id, 0)` → `true` if found |
 | `GetOrAdd` | `list.GetOrAdd(x => x.Key == key, () => new Item(key))` |
 | Deconstruction | `var (first, second) = list;` — 2 to 5 items, works on arrays (`text.Split(',')`); extra items are ignored |
+| Collection initializers | `new Stack<int> { 1, 2, 3 }` (3 on top), `new Queue<T> { .. }`, `new LinkedList<string> { "a", "b" }`, `new ConcurrentQueue<int> { 1, 2 }`, `new ConcurrentStack<int> { .. }` |
+| Tuple entries | `new Dictionary<string, int> { ("http", 80), ("https", 443) }` — duplicates throw like `Add` |
+| Spread in initializers | `new List<int> { 1, existingIds, 99 }` appends every item of `existingIds` (instance `Add(T)` still wins when the element is a `T`) |
+| Grouping deconstruction | `foreach (var (status, orders) in orders.GroupBy(o => o.Status))` |
 
 ### Dictionary Extensions
 
@@ -227,6 +267,10 @@ guid.ToShortId();                     // "WVc48X0DMUKeJzajOTX69A"
 | `Merge` | `defaults.Merge(overrides)` (overrides win), or `a.Merge(b, (key, x, y) => x + y)` |
 | `Invert` | `{ "JO": "Jordan" }` → `{ "Jordan": "JO" }` |
 | `NameValueCollection.ToQueryString` | repeats keys with several values |
+| `GetOrDefault(key, default)` | `settings.GetOrDefault("theme", "light")` — on `Dictionary`, `IDictionary`, `IReadOnlyDictionary`, `ConcurrentDictionary` |
+| `Increment` | `hits.Increment(url)` → new count (missing key starts at 0); `totals.Increment(sku, quantity)` — `int` counters only |
+| `RemoveWhere` | `cache.RemoveWhere((key, entry) => entry.ExpiresAt < now)` → number removed |
+| `AddOrUpdate` | `lastSeen.AddOrUpdate(userId, now, (id, previous) => previous > now ? previous : now)` — `ConcurrentDictionary` semantics for plain dictionaries |
 
 ### Object Extensions
 
@@ -258,6 +302,9 @@ C# cannot call a method directly on a lambda or method name, so assign it to a d
 | `Memoize` | `Func<string, Config> cached = load.Memoize();` — computes each argument once (1 or 2 arguments, thread-safe) |
 | `Debounce` | `Action save = SaveDraft; Action onKeystroke = save.Debounce(500.Milliseconds());` — runs once after calls stop |
 | `Throttle` | `Action refresh = Refresh; Action onScroll = refresh.Throttle(1.Seconds());` — at most once per second, last call never lost |
+| `Once` | `Action init = Initialize; Action ensureInit = init.Once();` — runs once, thread-safe; `Func<T>` variant caches the result (a throwing run retries) |
+| `Negate` | `items.Where(isValid.Negate())` — the opposite predicate |
+| `Compose` | `Func<string, Config> load = parse.Compose(validate);` — `parse` first, then `validate` |
 
 ### IO, Process & Culture Extensions
 
@@ -280,6 +327,20 @@ C# cannot call a method directly on a lambda or method name, so assign it to a d
 | `GetDescription` | reads `[Description("...")]`, falls back to the name |
 | `GetFlags` | `(Read \| Write).GetFlags()` → `[Read, Write]` |
 | `ToShortId` | `guid.ToShortId()` → 22-character URL-safe id instead of 36 characters |
+| `GetAttribute<T>` / `GetAttribute<T>(inherit)` (any `MemberInfo`) | `typeof(Order).GetProperty("Total")!.GetAttribute<RangeAttribute>()?.Minimum` |
+| `GetAttributes<T>` | `typeof(Controller).GetAttributes<AuthorizeAttribute>()` → every `[Authorize]`, inherited ones included |
+| `HasAttribute<T>` | `typeof(LegacyService).HasAttribute<ObsoleteAttribute>()` → `true` |
+| `GetAttribute<T>` (enum member) | `Status.Pending.GetAttribute<DescriptionAttribute>()?.Description` → `"Waiting for payment"`; undefined values → `null` |
+| `IsDefined` | `((DayOfWeek)9).IsDefined()` → `false`; `(FileAccess.Read \| FileAccess.Write).IsDefined()` → `true` |
+| `WithFlag` / `WithoutFlag` | `FileAccess.Read.WithFlag(FileAccess.Write)` → `ReadWrite`; `ReadWrite.WithoutFlag(Write)` → `Read` |
+| `HasAnyFlag` | `FileAccess.Read.HasAnyFlag(FileAccess.ReadWrite)` → `true` (`HasFlag` needs all bits) |
+| `IsNullableValueType` / `UnwrapNullable` | `typeof(int?).IsNullableValueType()` → `true`; `typeof(int?).UnwrapNullable()` → `typeof(int)` |
+| `GetDefaultValue` | `typeof(int).GetDefaultValue()` → `0`; `typeof(string).GetDefaultValue()` → `null` |
+| `IsAnonymous` | `new { Id = 1 }.GetType().IsAnonymous()` → `true` |
+| `IsRecord` | `typeof(Point).IsRecord()` → `true` for `record Point(int X, int Y)` and record structs |
+| `IsStatic` | `typeof(Math).IsStatic()` → `true` |
+| `GetGenericArgumentsOf` | `typeof(List<int>).GetGenericArgumentsOf(typeof(IEnumerable<>))` → `[typeof(int)]`; `null` when unrelated |
+| `IsNumeric` | `typeof(decimal?).IsNumeric()` → `true`; `typeof(DayOfWeek).IsNumeric()` → `false` |
 
 ### Date & Time Extensions
 
@@ -298,6 +359,15 @@ C# cannot call a method directly on a lambda or method name, so assign it to a d
 | `Quarter` / `WeekOfYear` | `date.Quarter()` → 1–4; `date.WeekOfYear()` → ISO 8601 week |
 | `Next` / `Previous` | `today.Next(DayOfWeek.Friday)` — always strictly after/before |
 | `ToHumanString` | `span.ToHumanString()` → `"1 day, 2 hours, 30 minutes"`; `ToHumanString(2)` keeps the 2 largest units |
+| `RoundTo` / `FloorTo` / `CeilingTo` | `time.RoundTo(15.Minutes())` → 10:07 → 10:00, 10:08 → 10:15; `elapsed.RoundTo(1.Seconds())` (DateTime keeps its `Kind`; TimeSpan rounds half away from zero) |
+| `StartOfQuarter` / `EndOfQuarter` | `date.StartOfQuarter()` → April 1st for a May date |
+| `IsSameDay` / `IsSameMonth` / `IsSameWeek` | `a.IsSameDay(b)`, `a.IsSameWeek(b, DayOfWeek.Sunday)` |
+| `BusinessDaysUntil` | Friday `.BusinessDaysUntil(Monday)` → `1`; the inverse of `AddBusinessDays` |
+| `ToUnixTimeSeconds` / `ToUnixTimeMilliseconds` | `utcNow.ToUnixTimeSeconds()` → `1715774400` (`Unspecified` is treated as UTC) |
+| `FromUnixTimeSeconds` / `FromUnixTimeMilliseconds` | `1715774400L.FromUnixTimeSeconds()` → 2024-05-15 12:00 UTC |
+| `NthWeekdayOfMonth` / `LastWeekdayOfMonth` | `date.NthWeekdayOfMonth(DayOfWeek.Tuesday, 2)` → the 2nd Tuesday (`null` if there is no 5th); `date.LastWeekdayOfMonth(DayOfWeek.Friday)` |
+| Date deconstruction | `var (year, month, day) = date;` or `var (y, m, d, hour, minute, second) = moment;` |
+| Duration deconstruction | `var (hours, minutes, seconds) = elapsed;` (days folded into hours) or `var (days, hours, minutes, seconds) = elapsed;` |
 
 ### Number & Comparable Extensions
 
@@ -314,6 +384,28 @@ C# cannot call a method directly on a lambda or method name, so assign it to a d
 | `Step` | `(0..100).Step(5)`, or counting down: `(10..0).Step(-3)` → `10, 7, 4, 1` |
 | LINQ on ranges | `from i in 0..10 where i % 2 == 0 select i * i`, `from x in 0..3 from y in 0..3 select (x, y)` |
 | `AsEnumerable` | `(1..6).AsEnumerable().Sum()` → any LINQ method |
+| `IsEven` / `IsOdd` | `count.IsEven()` (int and long) |
+| `PercentOf` | `25.PercentOf(200)` → `12.5` (int, decimal, double; `total == 0` throws) |
+| `ToOrdinalWords` | `21.ToOrdinalWords()` → `"twenty-first"`, `100` → `"one hundredth"` |
+| `Digits` / `DigitSum` | `1234.Digits()` → `[1, 2, 3, 4]`, `1234.DigitSum()` → `10` (int and long, sign ignored) |
+| `Rescale` | `0.5.Rescale(0, 1, 0, 100)` → `50`; `celsius.Rescale(0, 100, 32, 212)` → Fahrenheit |
+
+### Random Extensions
+
+Every method is deterministic for a seeded `Random` and none is cryptographic — they are for test data, samples and games.
+
+| Method | Example |
+|--------|---------|
+| `NextItem` | `random.NextItem(names)` or `random.NextItem("red", "green", "blue")` |
+| `NextItems` | `random.NextItems(deck, 5)` → 5 distinct cards (no replacement) |
+| `NextBool` | `random.NextBool()` fair coin; `random.NextBool(0.1)` → `true` one time in ten |
+| `NextDouble` / `NextDecimal` | `random.NextDouble(-1.0, 1.0)`; `random.NextDecimal(0m, 100m)` → `[min, max)` |
+| `NextString` | `random.NextString(8)` → `"k3Jd0qXa"`; `random.NextString(6, "0123456789")` → `"502913"` |
+| `NextEnum` | `random.NextEnum<DayOfWeek>()` → a declared member |
+| `NextDateTime` / `NextTimeSpan` | `random.NextDateTime(start, end)` (tick precision, keeps `Kind`); `random.NextTimeSpan(TimeSpan.Zero, 1.Hours())` |
+| `NextGaussian` | `random.NextGaussian()` (mean 0, sd 1); `random.NextGaussian(170, 10)` |
+| `Shuffle` | `random.Shuffle(list)` in-place Fisher–Yates on any `IList<T>` |
+| `NextGuid` | `new Random(42).NextGuid()` → same v4-shaped GUID every run (test data, not cryptographic) |
 
 ### Task Extensions
 
@@ -330,6 +422,12 @@ C# cannot call a method directly on a lambda or method name, so assign it to a d
 | `FirstSuccessful` | `await mirrors.Select(DownloadAsync).FirstSuccessful()` — first success wins; `AggregateException` if all fail |
 | `WithFallback` | `await GetPriceAsync().WithFallback(0m, 2.Seconds(), ex => logger.LogWarning(ex, "Slow"))` |
 | `Forget` | `SendTelemetryAsync().Forget(ex => logger.LogError(ex, "Telemetry failed"));` |
+| `await lazyTask` | `Lazy<Task<Config>> config = new(LoadConfigAsync); Config value = await config;` — started by the first await, shared by every later one |
+| `await foreach` over a `TimeSpan` | `await foreach (long tick in 5.Seconds()) { await PollAsync(); }` — 1, 2, 3, ... every 5 s; `break` to stop |
+| `Every` | `await foreach (long tick in 30.Seconds().Every(stoppingToken)) { ... }` — same ticks, ends quietly on cancellation; no drift on .NET 6+ |
+| `Then` | `Config config = await LoadAsync().Then(Parse);` — runs when the task succeeds; async steps flatten (`Then(user => GetOrdersAsync(user))` is a `Task<Order[]>`) |
+| `Catch` | `int count = await CountAsync().Catch<TimeoutException, int>(ex => -1);` — exception type first, then result; on a plain `Task`: `task.Catch<HttpRequestException>(ex => Log(ex))` |
+| `InCompletionOrder` | `foreach (Task<Page> next in urls.Select(FetchAsync).InCompletionOrder()) { Page page = await next; }` — fastest first |
 
 ### Exception Extensions
 
@@ -337,6 +435,16 @@ C# cannot call a method directly on a lambda or method name, so assign it to a d
 |--------|---------|
 | `GetAllMessages` | `"Could not save order --> Connection refused"` |
 | `FindInnerException<T>` | `ex.FindInnerException<SqlException>()` |
+| `GetRootCause` | `ex.GetRootCause()` → the innermost exception (follows the first branch of an `AggregateException`) |
+| `GetAllExceptions` | `ex.GetAllExceptions()` → the exception and every inner one, outermost first, every `AggregateException` branch |
+| `Rethrow` | `failure.Rethrow();` — throws a stored exception with its original stack trace (`[DoesNotReturn]`) |
+
+### Disposable Extensions
+
+| Method | Example |
+|--------|---------|
+| `AsDisposable` | `Action restore = () => Console.Title = old; using (restore.AsDisposable()) { ... }` — runs the action once on dispose, thread-safe |
+| `DisposeAll` | `new IDisposable?[] { reader, transaction, connection }.DisposeAll();` — disposes every item even if one throws; one failure is rethrown, several become an `AggregateException` |
 
 ## Building from source
 

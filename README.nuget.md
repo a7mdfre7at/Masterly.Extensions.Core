@@ -9,6 +9,10 @@ await 2.Seconds();                                                     // await 
 using (await _lock.LockAsync()) { }                                    // async lock
 var squares = from i in 0..10 where i % 2 == 0 select i * i;           // LINQ on ranges
 var (name, domain) = email.Split('@');                                 // deconstruct arrays
+foreach (var (status, orders) in orders.GroupBy(o => o.Status)) { }    // deconstruct groupings
+Stack<int> stack = new Stack<int> { 1, 2, 3 };                         // collection initializers everywhere
+await foreach (long tick in 5.Seconds()) { }                           // a periodic timer
+Config c = await LoadAsync().Then(Parse).Catch<ParseException, Config>(ex => Config.Default);
 string[] bodies = await urls.SelectAsync(FetchAsync, maxConcurrency: 4);
 Order order = await Retry.ExecuteAsync(() => api.GetOrderAsync(id), 3, 200.Milliseconds());
 before.CompareProperties(after);       // [Email: "a@x" -> "b@x", Address.City: "Amman" -> "Irbid"]

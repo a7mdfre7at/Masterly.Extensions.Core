@@ -18,6 +18,12 @@ A major release: every known bug fixed, no third-party dependencies, nullable an
 - **`foreach` over ranges**: `foreach (int i in 0..10)`, plus `Step` (including counting down), `AsEnumerable`, and LINQ query syntax: `from i in 0..10 where i % 2 == 0 select i * i`.
 - **Deconstruction of lists and arrays**: `var (name, domain) = email.Split('@');` (2–5 items).
 - **Date ranges**: `foreach (DateTime day in start.To(end))`, or `start.To(end, 30.Minutes())`.
+- **Collection initializers everywhere**: `new Stack<T> { .. }`, `new Queue<T> { .. }`, `new LinkedList<T> { .. }`, `new ConcurrentQueue<T> { .. }`, `new ConcurrentStack<T> { .. }`, tuple entries `new Dictionary<string, int> { ("a", 1) }`, and a spread `new List<int> { 1, otherList }`.
+- **Deconstruction of groupings, dates and durations**: `foreach (var (key, items) in source.GroupBy(...))`, `var (year, month, day) = date;`, `var (y, m, d, hour, minute, second) = moment;`, `var (hours, minutes, seconds) = elapsed;`, `var (days, hours, minutes, seconds) = elapsed;`.
+- **Await a `Lazy<Task<T>>`**: `Config config = await lazyConfig;` starts the task on the first await (async lazy).
+- **Periodic timers**: `await foreach (long tick in 5.Seconds()) { ... }` ticks forever (`break` to stop); `5.Seconds().Every(stoppingToken)` ends quietly on cancellation (`PeriodicTimer` on .NET 6+, no drift).
+- **Task chaining**: `await LoadAsync().Then(Parse).Catch<ParseException, Config>(ex => Config.Default)` — `Then` maps or continues a task (async steps are flattened), `Catch<TException, T>` recovers from one exception type; failures propagate unwrapped.
+- **`InCompletionOrder`**: `foreach (Task<T> next in tasks.InCompletionOrder()) { T result = await next; }` processes results as they arrive.
 - **Functions**: `Memoize` (1 or 2 arguments, thread-safe), `Debounce`, `Pipe`, `Tap`.
 - **Object auditing and copying**: `CompareProperties` lists changed properties with dotted paths for nested objects (`Address.City: "Amman" -> "Irbid"`); `DeepClone` copies through System.Text.Json.
 - **Templates**: `"Hi {Name}, you owe {Balance:C}".FormatWith(user)`.
@@ -44,6 +50,29 @@ A major release: every known bug fixed, no third-party dependencies, nullable an
 - **Tasks**: `WithTimeout(...)`, `Forget(onError)`.
 - **Numbers**: `ToOrdinal()` ("21st"), `ToFileSize()` ("1.5 MB"), generic `Clamp`.
 - **Reflection**: `GetPropertyValue<T>`.
+- **Indexing and predicates**: `WithIndex` (`foreach (var (item, index) in items.WithIndex())`), `None` / `None(predicate)`, `TakeUntil` (includes the matching item) and `SkipUntil` (starts at it).
+- **Sequence merging**: `Interleave` (round-robin, shorter sequences drop out), `Flatten` (one level), `FullOuterJoin` (every row of both sides, `default` for the unmatched side, `null` keys supported).
+- **Ordering checks**: `IsSorted` / `IsSortedBy`, with `IComparer` overloads.
+- **Combinatorics**: `Permutations`, `Combinations(size)` and `PowerSet` (max 30 items), all lazy and yielding fresh lists.
+- **Counting and joining**: `Frequencies` (by item or by key, first-seen order), `JoinWith` (invariant formatting, string or char separator), `MinMax` (single pass).
+- **`InRandomOrder(Random)`**: Fisher–Yates shuffle on a copy, deterministic for a seeded `Random`.
+- **Dictionaries**: `GetOrDefault(key, defaultValue)`, `Increment(key[, by])` for `int` counters, `RemoveWhere((key, value) => ...)` returning the count removed, and `AddOrUpdate` with `ConcurrentDictionary` semantics for plain dictionaries.
+- **Text layout**: `Indent(count | prefix)`, `Dedent()` / `Dedent(count)`, `Center(width[, padding])`, `NormalizeWhitespace`, `TrimLines`, `Repeat` (on `string` and `char`). Line-based helpers keep the text's own `\r\n` / `\n` endings and leave blank lines empty.
+- **Glob matching**: `MatchesWildcard(pattern[, ignoreCase])` with `*` and `?`, implemented iteratively (no regex, no recursion) so hostile patterns cannot blow up.
+- **Counting and comparison**: `CountOccurrences(string[, StringComparison] | char)` (non-overlapping; `null` text → 0), `CommonPrefix`, `CommonSuffix`, `IsAnagramOf` (letters and digits only, case-insensitive).
+- **Base64 and streams**: `ToBase64` / `FromBase64` (UTF-8 by default, or any `Encoding`; invalid input throws `FormatException`), `ToStream` (read-only `MemoryStream` positioned at 0).
+- **Key/value parsing**: `ParseKeyValuePairs()` for connection-string style text (`;` and `=` by default, or custom separators): keys trimmed and case-insensitive, empty segments skipped, a segment without `=` becomes a key with an empty value, last duplicate wins.
+- **Attributes on members**: `GetAttribute<T>()`, `GetAttributes<T>()` and `HasAttribute<T>()` on any `MemberInfo` (types, properties, methods, fields), and `Status.Pending.GetAttribute<DescriptionAttribute>()` on enum members.
+- **Enum flags**: `IsDefined()` (understands `[Flags]` combinations), `WithFlag()`, `WithoutFlag()` and `HasAnyFlag()` (at least one bit, where `HasFlag` needs all); work with signed and `ulong`-backed enums.
+- **Type shape**: `IsNullableValueType()`, `UnwrapNullable()`, `GetDefaultValue()`, `IsAnonymous()`, `IsRecord()` (record classes and record structs), `IsStatic()`, `GetGenericArgumentsOf(typeof(IRepository<>))` and `IsNumeric()` (primitives, `decimal`, `Half`, `Int128`, nullable versions).
+- **Random**: `NextItem`, `NextItems` (distinct picks), `NextBool(probability)`, `NextDouble(min, max)`, `NextDecimal(min, max)`, `NextString(length[, alphabet])`, `NextEnum<T>()`, `NextDateTime`, `NextTimeSpan`, `NextGaussian` (Box–Muller), `Shuffle(IList<T>)` and `NextGuid()` — all deterministic for a seeded `Random`, none cryptographic.
+- **Rounding times**: `RoundTo`, `FloorTo`, `CeilingTo` to any interval on `DateTime` (`time.RoundTo(15.Minutes())`, `Kind` kept, aligned to the clock) and on `TimeSpan` (negative durations round symmetrically).
+- **Calendar helpers**: `StartOfQuarter` / `EndOfQuarter`, `IsSameDay` / `IsSameMonth` / `IsSameWeek`, `BusinessDaysUntil` (the inverse of `AddBusinessDays`), `NthWeekdayOfMonth` ("the second Tuesday") and `LastWeekdayOfMonth`.
+- **Unix time**: `DateTime.ToUnixTimeSeconds()` / `ToUnixTimeMilliseconds()` (an `Unspecified` kind is treated as UTC, never the machine's zone) and `long.FromUnixTimeSeconds()` / `FromUnixTimeMilliseconds()` returning UTC.
+- **Number helpers**: `IsEven` / `IsOdd`, `PercentOf` (`25.PercentOf(200)` → 12.5), `ToOrdinalWords` ("twenty-first"), `Digits` / `DigitSum`, and `Rescale` for linear re-mapping (`0.5.Rescale(0, 1, 0, 100)` → 50).
+- **More functions**: `Once` (run-once `Action`, cached `Func<T>`), `Negate` and `Compose`.
+- **Exception navigation**: `GetRootCause`, `GetAllExceptions` and `Rethrow` (keeps the original stack trace).
+- **Disposables**: `restore.AsDisposable()` turns an `Action` into a run-once `IDisposable`; `disposables.DisposeAll()` disposes everything even when some `Dispose` calls throw.
 - `DictionaryExtensions.TryGetValue<T>` is now public (it was documented but internal).
 
 ### Fixed
