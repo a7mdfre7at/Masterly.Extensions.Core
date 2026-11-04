@@ -11,6 +11,27 @@ static System.StringExtensions.extension(string?).operator *(string! value, int 
 static System.TimeSpanExtensions.extension(System.TimeSpan).FromWeeks(double weeks) -> System.TimeSpan
 static System.UnixTimeExtensions.extension(System.DateTime).FromUnixTimeMilliseconds(long milliseconds) -> System.DateTime
 static System.UnixTimeExtensions.extension(System.DateTime).FromUnixTimeSeconds(long seconds) -> System.DateTime
+static System.Collections.Generic.EnumerableExtensions.ToBarChart(this System.Collections.Generic.IEnumerable<(string! Label, double Value)>! source) -> string!
+static System.Collections.Generic.EnumerableExtensions.ToBarChart(this System.Collections.Generic.IEnumerable<(string! Label, double Value)>! source, int width) -> string!
+static System.Collections.Generic.EnumerableExtensions.ToBarChart<T>(this System.Collections.Generic.IEnumerable<T>! source, System.Func<T, string?>! label, System.Func<T, double>! value) -> string!
+static System.Collections.Generic.EnumerableExtensions.ToBarChart<T>(this System.Collections.Generic.IEnumerable<T>! source, System.Func<T, string?>! label, System.Func<T, double>! value, int width) -> string!
+static System.Collections.Generic.EnumerableExtensions.ToColumns(this System.Collections.Generic.IEnumerable<string?>! source, int totalWidth) -> string!
+static System.Collections.Generic.EnumerableExtensions.ToHistogram(this System.Collections.Generic.IEnumerable<double>! source, int buckets) -> string!
+static System.Collections.Generic.EnumerableExtensions.ToHistogram(this System.Collections.Generic.IEnumerable<double>! source, int buckets, int width) -> string!
+static System.Collections.Generic.EnumerableExtensions.ToHistogram(this System.Collections.Generic.IEnumerable<int>! source, int buckets) -> string!
+static System.Collections.Generic.EnumerableExtensions.ToHistogram(this System.Collections.Generic.IEnumerable<int>! source, int buckets, int width) -> string!
+static System.Collections.Generic.EnumerableExtensions.ToHistogram(this System.Collections.Generic.IEnumerable<long>! source, int buckets) -> string!
+static System.Collections.Generic.EnumerableExtensions.ToHistogram(this System.Collections.Generic.IEnumerable<long>! source, int buckets, int width) -> string!
+static System.Collections.Generic.EnumerableExtensions.ToSparkline(this System.Collections.Generic.IEnumerable<decimal>! source) -> string!
+static System.Collections.Generic.EnumerableExtensions.ToSparkline(this System.Collections.Generic.IEnumerable<double>! source) -> string!
+static System.Collections.Generic.EnumerableExtensions.ToSparkline(this System.Collections.Generic.IEnumerable<int>! source) -> string!
+static System.Collections.Generic.EnumerableExtensions.ToSparkline(this System.Collections.Generic.IEnumerable<long>! source) -> string!
+static System.Collections.Generic.EnumerableExtensions.ToTimeline<T>(this System.Collections.Generic.IEnumerable<T>! source, System.Func<T, string?>! label, System.Func<T, System.DateTime>! start, System.Func<T, System.DateTime>! end) -> string!
+static System.Collections.Generic.EnumerableExtensions.ToTimeline<T>(this System.Collections.Generic.IEnumerable<T>! source, System.Func<T, string?>! label, System.Func<T, System.DateTime>! start, System.Func<T, System.DateTime>! end, int width) -> string!
+static System.Collections.Generic.EnumerableExtensions.ToTimeline<T>(this System.Collections.Generic.IEnumerable<T>! source, System.Func<T, string?>! label, System.Func<T, System.TimeSpan>! start, System.Func<T, System.TimeSpan>! end) -> string!
+static System.Collections.Generic.EnumerableExtensions.ToTimeline<T>(this System.Collections.Generic.IEnumerable<T>! source, System.Func<T, string?>! label, System.Func<T, System.TimeSpan>! start, System.Func<T, System.TimeSpan>! end, int width) -> string!
+static System.StringExtensions.ToBox(this string! text) -> string!
+static System.StringExtensions.ToBox(this string! text, string! title) -> string!
 System.Collections.Generic.CollectionInitializerExtensions
 System.Collections.Generic.DictionaryExtensions.extension<TKey, TValue>(System.Collections.Generic.IReadOnlyDictionary<TKey, TValue>!)
 System.Collections.Generic.EnumerationProgress
