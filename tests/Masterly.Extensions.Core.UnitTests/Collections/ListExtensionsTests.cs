@@ -673,4 +673,185 @@ public sealed class ListExtensionsTests
         // Assert
         act.Should().Throw<ArgumentNullException>().WithParameterName("factory");
     }
+
+    [Fact]
+    public void Deconstruct_WhenSplittingAnEmailAddress_ShouldReturnBothParts()
+    {
+        // Act
+        (string name, string domain) = "john@example.com".Split('@');
+
+        // Assert
+        name.Should().Be("john");
+        domain.Should().Be("example.com");
+    }
+
+    [Fact]
+    public void Deconstruct_WhenThreeVariables_ShouldReturnTheFirstThreeItems()
+    {
+        // Act
+        (string year, string month, string day) = "2024-05-17".Split('-');
+
+        // Assert
+        year.Should().Be("2024");
+        month.Should().Be("05");
+        day.Should().Be("17");
+    }
+
+    [Fact]
+    public void Deconstruct_WhenFourVariables_ShouldReturnTheFirstFourItems()
+    {
+        // Act
+        (int first, int second, int third, int fourth) = new[] { 1, 2, 3, 4 };
+
+        // Assert
+        first.Should().Be(1);
+        second.Should().Be(2);
+        third.Should().Be(3);
+        fourth.Should().Be(4);
+    }
+
+    [Fact]
+    public void Deconstruct_WhenFiveVariables_ShouldReturnTheFirstFiveItems()
+    {
+        // Act
+        (int first, int second, int third, int fourth, int fifth) = new[] { 1, 2, 3, 4, 5 };
+
+        // Assert
+        first.Should().Be(1);
+        second.Should().Be(2);
+        third.Should().Be(3);
+        fourth.Should().Be(4);
+        fifth.Should().Be(5);
+    }
+
+    [Fact]
+    public void Deconstruct_WhenListHasExtraItems_ShouldIgnoreThem()
+    {
+        // Act
+        (int first, int second) = new[] { 1, 2, 3, 4, 5, 6 };
+
+        // Assert
+        first.Should().Be(1);
+        second.Should().Be(2);
+    }
+
+    [Fact]
+    public void Deconstruct_WhenSourceIsAList_ShouldReturnItems()
+    {
+        // Arrange
+        List<string> source = new List<string> { "a", "b", "c" };
+
+        // Act
+        (string first, string second, string third) = source;
+
+        // Assert
+        first.Should().Be("a");
+        second.Should().Be("b");
+        third.Should().Be("c");
+    }
+
+    [Fact]
+    public void Deconstruct_WhenItemsAreNull_ShouldReturnNulls()
+    {
+        // Arrange
+        IList<string?> source = new List<string?> { null, "b" };
+
+        // Act
+        (string? first, string? second) = source;
+
+        // Assert
+        first.Should().BeNull();
+        second.Should().Be("b");
+    }
+
+    [Fact]
+    public void Deconstruct_WhenListHasFewerThanTwoItems_ShouldThrowArgumentException()
+    {
+        // Arrange
+        int[] source = { 1 };
+
+        // Act
+        Action act = () => source.Deconstruct(out int _, out int _);
+
+        // Assert
+        act.Should().Throw<ArgumentException>().WithParameterName("source");
+    }
+
+    [Fact]
+    public void Deconstruct_WhenListHasFewerThanThreeItems_ShouldThrowArgumentException()
+    {
+        // Arrange
+        int[] source = { 1, 2 };
+
+        // Act
+        Action act = () => source.Deconstruct(out int _, out int _, out int _);
+
+        // Assert
+        act.Should().Throw<ArgumentException>().WithParameterName("source");
+    }
+
+    [Fact]
+    public void Deconstruct_WhenListHasFewerThanFourItems_ShouldThrowArgumentException()
+    {
+        // Arrange
+        int[] source = { 1, 2, 3 };
+
+        // Act
+        Action act = () => source.Deconstruct(out int _, out int _, out int _, out int _);
+
+        // Assert
+        act.Should().Throw<ArgumentException>().WithParameterName("source");
+    }
+
+    [Fact]
+    public void Deconstruct_WhenListHasFewerThanFiveItems_ShouldThrowArgumentException()
+    {
+        // Arrange
+        int[] source = { 1, 2, 3, 4 };
+
+        // Act
+        Action act = () => source.Deconstruct(out int _, out int _, out int _, out int _, out int _);
+
+        // Assert
+        act.Should().Throw<ArgumentException>().WithParameterName("source");
+    }
+
+    [Fact]
+    public void Deconstruct_WhenListIsEmpty_ShouldThrowArgumentException()
+    {
+        // Arrange
+        IList<int> source = new List<int>();
+
+        // Act
+        Action act = () => source.Deconstruct(out int _, out int _);
+
+        // Assert
+        act.Should().Throw<ArgumentException>().WithParameterName("source");
+    }
+
+    [Fact]
+    public void Deconstruct_WhenSourceIsNull_ShouldThrowArgumentNullException()
+    {
+        // Arrange
+        string[] source = null!;
+
+        // Act
+        Action act = () => source.Deconstruct(out string _, out string _);
+
+        // Assert
+        act.Should().Throw<ArgumentNullException>().WithParameterName("source");
+    }
+
+    [Fact]
+    public void Deconstruct_WhenSourceIsNullForFiveVariables_ShouldThrowArgumentNullException()
+    {
+        // Arrange
+        IList<int> source = null!;
+
+        // Act
+        Action act = () => source.Deconstruct(out int _, out int _, out int _, out int _, out int _);
+
+        // Assert
+        act.Should().Throw<ArgumentNullException>().WithParameterName("source");
+    }
 }

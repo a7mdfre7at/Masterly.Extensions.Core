@@ -610,4 +610,178 @@ public sealed class DictionaryExtensionsTests
         // Assert
         act.Should().Throw<ArgumentNullException>().WithParameterName("key");
     }
+
+    [Fact]
+    public void Merge_WhenKeyExistsInBoth_ShouldKeepTheOtherValue()
+    {
+        // Arrange
+        Dictionary<string, string> defaults = new Dictionary<string, string> { ["theme"] = "light", ["lang"] = "en" };
+        Dictionary<string, string> user = new Dictionary<string, string> { ["theme"] = "dark", ["font"] = "mono" };
+
+        // Act
+        Dictionary<string, string> merged = defaults.Merge(user);
+
+        // Assert
+        merged.Should().BeEquivalentTo(new Dictionary<string, string>
+        {
+            ["theme"] = "dark",
+            ["lang"] = "en",
+            ["font"] = "mono",
+        });
+    }
+
+    [Fact]
+    public void Merge_WhenCalled_ShouldLeaveBothInputsUnchanged()
+    {
+        // Arrange
+        Dictionary<string, int> source = new Dictionary<string, int> { ["a"] = 1 };
+        Dictionary<string, int> other = new Dictionary<string, int> { ["a"] = 2, ["b"] = 3 };
+
+        // Act
+        Dictionary<string, int> merged = source.Merge(other);
+
+        // Assert
+        merged.Should().NotBeSameAs(source).And.NotBeSameAs(other);
+        source.Should().BeEquivalentTo(new Dictionary<string, int> { ["a"] = 1 });
+        other.Should().BeEquivalentTo(new Dictionary<string, int> { ["a"] = 2, ["b"] = 3 });
+    }
+
+    [Fact]
+    public void Merge_WhenBothAreEmpty_ShouldReturnAnEmptyDictionary()
+    {
+        // Act
+        Dictionary<string, int> merged = new Dictionary<string, int>().Merge(new Dictionary<string, int>());
+
+        // Assert
+        merged.Should().BeEmpty();
+    }
+
+    [Fact]
+    public void MergeWithResolver_WhenKeyExistsInBoth_ShouldUseTheResolverResult()
+    {
+        // Arrange
+        Dictionary<string, int> stockA = new Dictionary<string, int> { ["apple"] = 3, ["pear"] = 1 };
+        Dictionary<string, int> stockB = new Dictionary<string, int> { ["apple"] = 4, ["plum"] = 2 };
+
+        // Act
+        Dictionary<string, int> merged = stockA.Merge(stockB, (sku, existing, incoming) => existing + incoming);
+
+        // Assert
+        merged.Should().BeEquivalentTo(new Dictionary<string, int> { ["apple"] = 7, ["pear"] = 1, ["plum"] = 2 });
+    }
+
+    [Fact]
+    public void MergeWithResolver_WhenKeyExistsInBoth_ShouldPassKeyExistingAndIncomingValues()
+    {
+        // Arrange
+        Dictionary<string, int> source = new Dictionary<string, int> { ["k"] = 1 };
+        Dictionary<string, int> other = new Dictionary<string, int> { ["k"] = 2, ["only"] = 5 };
+        List<(string Key, int Existing, int Incoming)> calls = new List<(string Key, int Existing, int Incoming)>();
+
+        // Act
+        source.Merge(other, (key, existing, incoming) =>
+        {
+            calls.Add((key, existing, incoming));
+            return existing;
+        });
+
+        // Assert
+        calls.Should().Equal(("k", 1, 2));
+    }
+
+    [Fact]
+    public void Merge_WhenSourceIsNull_ShouldThrowArgumentNullException()
+    {
+        // Arrange
+        Dictionary<string, int> source = null!;
+
+        // Act
+        Action act = () => source.Merge(new Dictionary<string, int>());
+
+        // Assert
+        act.Should().Throw<ArgumentNullException>().WithParameterName("source");
+    }
+
+    [Fact]
+    public void Merge_WhenOtherIsNull_ShouldThrowArgumentNullException()
+    {
+        // Act
+        Action act = () => new Dictionary<string, int>().Merge(null!);
+
+        // Assert
+        act.Should().Throw<ArgumentNullException>().WithParameterName("other");
+    }
+
+    [Fact]
+    public void MergeWithResolver_WhenResolverIsNull_ShouldThrowArgumentNullException()
+    {
+        // Act
+        Action act = () => new Dictionary<string, int>().Merge(new Dictionary<string, int>(), null!);
+
+        // Assert
+        act.Should().Throw<ArgumentNullException>().WithParameterName("resolveConflict");
+    }
+
+    [Fact]
+    public void Invert_WhenValuesAreUnique_ShouldSwapKeysAndValues()
+    {
+        // Arrange
+        Dictionary<string, string> countries = new Dictionary<string, string> { ["JO"] = "Jordan", ["EG"] = "Egypt" };
+
+        // Act
+        Dictionary<string, string> inverted = countries.Invert();
+
+        // Assert
+        inverted.Should().BeEquivalentTo(new Dictionary<string, string> { ["Jordan"] = "JO", ["Egypt"] = "EG" });
+    }
+
+    [Fact]
+    public void Invert_WhenSourceIsEmpty_ShouldReturnAnEmptyDictionary()
+    {
+        // Act
+        Dictionary<int, string> inverted = new Dictionary<string, int>().Invert();
+
+        // Assert
+        inverted.Should().BeEmpty();
+    }
+
+    [Fact]
+    public void Invert_WhenTwoKeysShareAValue_ShouldThrowArgumentException()
+    {
+        // Arrange
+        Dictionary<string, int> source = new Dictionary<string, int> { ["a"] = 1, ["b"] = 1 };
+
+        // Act
+        Action act = () => source.Invert();
+
+        // Assert
+        act.Should().Throw<ArgumentException>().WithParameterName("source");
+    }
+
+    [Fact]
+    public void Invert_WhenAValueIsNull_ShouldThrowArgumentException()
+    {
+        // Arrange
+        // '!' is deliberate: the test feeds a null value that the signature does not expect.
+        Dictionary<string, object> source = new Dictionary<string, object> { ["a"] = null! };
+
+        // Act
+        Action act = () => source.Invert();
+
+        // Assert
+        act.Should().Throw<ArgumentException>().WithParameterName("source");
+    }
+
+    [Fact]
+    public void Invert_WhenSourceIsNull_ShouldThrowArgumentNullException()
+    {
+        // Arrange
+        Dictionary<string, int> source = null!;
+
+        // Act
+        Action act = () => source.Invert();
+
+        // Assert
+        act.Should().Throw<ArgumentNullException>().WithParameterName("source");
+    }
 }
