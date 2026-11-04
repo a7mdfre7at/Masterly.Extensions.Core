@@ -63,6 +63,17 @@ Console.WriteLine(root.ToTreeString(n => n.Children, n => n.Name));
                                           // └── Tasks
 logger.LogInformation("{User}", user.ToSafeJson());   // {"Name":"Ahmad","Password":"***","ApiToken":"***"}
 
+// ── APIs, mapping and security ──────────────────────────────────────────
+Page<Order> page = db.Orders.SortBy(sort, "total", "createdAt").ToPage(pageNumber: 2, pageSize: 20);   // allow-list
+Uri url = apiBase.Append("users", userId, "orders").WithQuery(new { status = "open", page = 2 });
+OrderDto dto = order.MapTo<OrderDto>();               // entity → DTO without a mapping library
+entity.UpdateFrom(patchRequest);                      // PATCH: nulls skipped, nested objects merged
+bool genuine = body.VerifyHmacSha256(secret, Request.Headers["X-Signature"]);   // constant-time compare
+int? size = query["size"].TryParse<int>();            // null instead of an exception
+(booking.Start, booking.End).Overlaps((other.Start, other.End));                // ranges are tuples
+Console.WriteLine(oldConfig.DiffLines(newConfig));   // - port: 80
+                                                     // + port: 8080
+
 // ── read what people type ───────────────────────────────────────────────
 "1d 2h 30m".ToTimeSpan();                 // 1.02:30:00   and back: "1 day, 2 hours, 30 minutes"
 "10 MB".ToByteCount();                    // 10485760
@@ -102,6 +113,7 @@ guid.ToShortId();                     // "WVc48X0DMUKeJzajOTX69A"
 - **Name clashes.** Method names avoid what .NET itself ships (for example .NET 9's `Index` and .NET 10's `Shuffle`). A few names
   also exist in other libraries: FluentAssertions has `As<T>()`, and System.Interactive (Ix) has `Scan`, `DistinctUntilChanged`
   and `IsEmpty`. If a call is ambiguous, call the method statically (`EnumerableExtenstions.Scan(...)`) or use a `using` alias.
+  The same goes for the `Page<T>` type if your project imports its own `Page<T>`.
 
 ## API
 
@@ -152,6 +164,7 @@ guid.ToShortId();                     // "WVc48X0DMUKeJzajOTX69A"
 | `IsValidCreditCard` | `"4111 1111 1111 1111".IsValidCreditCard()` → `true` (length + Luhn) |
 | `FromRoman` | `"MMXXIV".FromRoman()` → `2024` |
 | `FromShortId` | turns a `ToShortId()` string back into the `Guid` |
+| `TryParse<T>` | `"42".TryParse<int>()` → `42`, `"abc".TryParse<int>()` → `null`; numbers, bool, Guid, dates, TimeSpan, enums (invariant culture) |
 | `ToTimeSpan` | `"1d 2h 30m"`, `"90s"`, `"1.5 hours"`, `"1 day, 2 hours and 30 minutes"` → `TimeSpan` |
 | `ToByteCount` | `"10 MB".ToByteCount()` → `10485760` (1024-based; reverse of `ToFileSize`) |
 | `ExtractWith` | `"/users/7".ExtractWith("/users/{id}")` → `{ id: "7" }`, or `null` when it doesn't fit (reverse of `FormatWith`) |
@@ -160,6 +173,13 @@ guid.ToShortId();                     // "WVc48X0DMUKeJzajOTX69A"
 | `ReverseText` | `"👍🏽 héllo".ReverseText()` → `"olléh 👍🏽"` (emoji and accents stay intact) |
 | `WordCount` / `ReadingTime` | `article.ReadingTime()` → `TimeSpan` at 200 words per minute |
 | `Compress` / `Decompress` | GZip + Base64 for large text; `Decompress` refuses output over 64 MB (zip-bomb guard) |
+| `DiffLines` | `oldText.DiffLines(newText)` — line diff like `git diff` (`- `, `+ `, two spaces for unchanged) |
+| `PrettyJson` / `MinifyJson` | re-format JSON; accented and non-Latin text stays readable, HTML-sensitive characters stay escaped |
+| `TruncateWords` | `review.TruncateWords(5)` → `"The food was great and..."` |
+| `Highlight` | `snippet.Highlight(query, "<mark>", "</mark>")` — HTML-encodes the text first, so the result is safe to render |
+| `ToHmacSha256` / `VerifyHmacSha256` | webhook signatures: hex (any case), Base64 or `sha256=` prefix; compared in constant time |
+| `FromHex` / `ToBase64Url` / `FromBase64Url` | `"ff00".FromHex()`, URL-safe Base64 without padding |
+| `IsValidEmail` / `IsValidUrl` / `IsValidIban` / `IsValidJson` | practical validators (`IsValidIban` checks the mod-97 checksum) |
 
 ### Enumerable Extensions
 
@@ -180,6 +200,9 @@ guid.ToShortId();                     // "WVc48X0DMUKeJzajOTX69A"
 | `GroupAdjacent` | `[A, A, B, A]` → `(A: 2), (B: 1), (A: 1)` — runs of consecutive equal keys |
 | `ClosestMatch` | `commands.ClosestMatch("statsu")` → `"status"`, or `null` if nothing is similar enough |
 | `Median` / `Percentile` / `StandardDeviation` | `latencies.Percentile(95)` — for `double`, `int`, `long` and `decimal` sequences |
+| `ToPage` | `orders.ToPage(2, 20)` → `Page<T>` with `Items`, `TotalCount`, `TotalPages`, `HasNext`, `HasPrevious` — on `IQueryable` too (COUNT + OFFSET in SQL) |
+| `SortBy` | `query.SortBy(sort, "lastName", "age", "address.city")` — reads a `?sort=` parameter such as `"lastName desc, -age"`; give an allow-list in public APIs so clients can't sort by hidden fields; only comparable properties; null-safe nested paths; runs in SQL on `IQueryable` |
+| `Iterate` | `1.Iterate(x => x * 2).Take(10)` — endless sequences |
 | `DiffWith` | `saved.DiffWith(incoming, p => p.Id)` → `Added`, `Removed`, `Changed`, `Unchanged`, `HasChanges` |
 | `TopologicalSort` | `projects.TopologicalSort(p => p.References)`; throws `CyclicDependencyException` with the cycle |
 | `RecursiveJoin` | builds a tree from a flat list: `items.RecursiveJoin(x => x.Id, x => x.ParentId, (x, children) => new Node(x, children))` |
@@ -239,6 +262,8 @@ guid.ToShortId();                     // "WVc48X0DMUKeJzajOTX69A"
 | `GetPropertyValue` / `SetPropertyValue` | `using System.Reflection;` — read or write a property by name |
 | `CompareProperties` | `before.CompareProperties(after)` → `[Email: "a@x.com" -> "b@x.com", Address.City: ...]` — an audit log in one line |
 | `DeepClone` | `order.DeepClone()` — full copy via System.Text.Json (records, fields, private setters, get-only collections; cycles throw) |
+| `MapTo<T>` | `order.MapTo<OrderDto>()` — same-name properties, type conversion, nested objects, lists, arrays and sets; graphs with back-references keep their shape; fills records' `init` properties; never writes private setters |
+| `UpdateFrom` | `customer.UpdateFrom(patchRequest)` — PATCH: `null` values skipped, nested objects updated in place; give the DTO nullable properties (`bool?`) and only the fields a client may change |
 | `ToSafeJson` | JSON for logs with secrets masked (`Password`, `ApiToken`, `cvv`, `ConnectionString`, ...): `user.ToSafeJson("Salary")` |
 | `Pipe` / `Tap` | `input.Pipe(Parse).Tap(Log).Pipe(Score)` — read calls left to right |
 
@@ -250,6 +275,7 @@ C# cannot call a method directly on a lambda or method name, so assign it to a d
 | Method | Example |
 |--------|---------|
 | `Memoize` | `Func<string, Config> cached = load.Memoize();` — computes each argument once (1 or 2 arguments, thread-safe) |
+| `MemoizeAsync` | `Func<string, Task<Config>> load = LoadAsync; var cached = load.MemoizeAsync(5.Minutes());` — shared in-flight calls, failures not cached, time-to-live counted from completion, expired entries swept |
 | `Debounce` | `Action save = SaveDraft; Action onKeystroke = save.Debounce(500.Milliseconds());` — runs once after calls stop |
 | `Throttle` | `Action refresh = Refresh; Action onScroll = refresh.Throttle(1.Seconds());` — at most once per second, last call never lost |
 
@@ -260,6 +286,8 @@ C# cannot call a method directly on a lambda or method name, so assign it to a d
 | `foreach` / `await foreach` over a `TextReader` | `await foreach (string line in File.OpenText(path)) { ... }` — lazy, line by line |
 | `await process` | `int exitCode = await Process.Start("dotnet", "build");` |
 | `WaitForExitCodeAsync` | `await process.WaitForExitCodeAsync(cancellationToken)` |
+| `ReadAllTextAsync` / `ToByteArrayAsync` | `string body = await Request.Body.ReadAllTextAsync();` — the stream stays open |
+| `Append` / `WithQuery` | `apiBase.Append("users", id).WithQuery(new { page = 2 })` — every segment and value is encoded; null, empty, `.` and `..` segments throw, as do values with no meaningful text form (anonymous objects, key/value pairs); collections expand into several segments; `Append()` with no segments returns the URL unchanged; `WithQuery` takes an object, a dictionary or key/value pairs and replaces parameters with the same name |
 | `Use` | `using (CultureInfo.GetCultureInfo("ar-JO").Use()) { ... }` — switches culture and UI culture, restores on dispose |
 
 ### Type & Enum Extensions
@@ -274,6 +302,8 @@ C# cannot call a method directly on a lambda or method name, so assign it to a d
 | `GetDescription` | reads `[Description("...")]`, falls back to the name |
 | `GetFlags` | `(Read \| Write).GetFlags()` → `[Read, Write]` |
 | `ToShortId` | `guid.ToShortId()` → 22-character URL-safe id instead of 36 characters |
+| `GetFriendlyName` | `typeof(Dictionary<string, List<int>>).GetFriendlyName()` → `"Dictionary<string, List<int>>"` |
+| `ToHex` / `ToBase64Url` (byte[]) | `hash.ToHex()` → lower-case hex |
 
 ### Date & Time Extensions
 
@@ -304,6 +334,8 @@ C# cannot call a method directly on a lambda or method name, so assign it to a d
 | `ToRoman` | `1994.ToRoman()` → `"MCMXCIV"` |
 | `IsBetween` | `age.IsBetween(18, 65)` |
 | `Clamp` | `150.Clamp(0, 100)` → `100` |
+| `RoundTo` | `19.97m.RoundTo(0.05m)` → `19.95`, `17.RoundTo(6)` → `18` (decimal, double, int, long) |
+| `Overlaps` / `Includes` | `(start, end).Overlaps((otherStart, otherEnd))`, `(9, 17).Includes(hour)` — half-open ranges on tuples |
 | Range `foreach` | `foreach (int i in 0..10)` (end is exclusive) |
 | `Step` | `(0..100).Step(5)`, or counting down: `(10..0).Step(-3)` → `10, 7, 4, 1` |
 | LINQ on ranges | `from i in 0..10 where i % 2 == 0 select i * i`, `from x in 0..3 from y in 0..3 select (x, y)` |
@@ -316,6 +348,8 @@ C# cannot call a method directly on a lambda or method name, so assign it to a d
 | `await (t1, t2, ...)` | `var (a, b) = await (GetAAsync(), GetBAsync());` — 2 to 5 tasks |
 | `await tasks` | `int[] sizes = await files.Select(GetSizeAsync);` — any sequence of tasks |
 | `await timeSpan` | `await 500.Milliseconds();` |
+| `await waitHandle` | `await readyEvent;` — ManualResetEvent, AutoResetEvent or Semaphore, without blocking a thread (a `Mutex` is rejected: use `SemaphoreSlim.LockAsync`) |
+| `WhenAllSettled` | `await uploads.WhenAllSettled()` → one `TaskOutcome<T>` per task (value or error), never throws |
 | `await cancellationToken` | `await stoppingToken;` — completes (without throwing) when cancellation is requested |
 | `LockAsync` / `Lock` | `using (await _semaphore.LockAsync()) { ... }` |
 | `Retry.ExecuteAsync` | `await Retry.ExecuteAsync(() => SendAsync(), maxAttempts: 3, initialDelay: 200.Milliseconds())` — exponential backoff, optional `shouldRetry` filter |
