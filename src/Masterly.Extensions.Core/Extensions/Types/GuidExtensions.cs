@@ -3,7 +3,7 @@ namespace System;
 /// <summary>
 /// Extension methods for <see cref="Guid"/>.
 /// </summary>
-public static class GuidExtensions
+public static partial class GuidExtensions
 {
     private const int ShortIdLength = 22;
 

@@ -1,5 +1,14 @@
 #nullable enable
+static System.Collections.Generic.DictionaryExtensions.extension<TKey, TValue>(System.Collections.Generic.IReadOnlyDictionary<TKey, TValue>!).operator +(System.Collections.Generic.IReadOnlyDictionary<TKey, TValue>! first, System.Collections.Generic.IReadOnlyDictionary<TKey, TValue>! second) -> System.Collections.Generic.Dictionary<TKey, TValue>!
+static System.GuidExtensions.extension(System.Guid).NewShortId() -> string!
+static System.StringExtensions.extension(string?).operator *(string! value, int count) -> string!
+static System.TimeSpanExtensions.extension(System.TimeSpan).FromWeeks(double weeks) -> System.TimeSpan
+static System.UnixTimeExtensions.extension(System.DateTime).FromUnixTimeMilliseconds(long milliseconds) -> System.DateTime
+static System.UnixTimeExtensions.extension(System.DateTime).FromUnixTimeSeconds(long seconds) -> System.DateTime
 System.Collections.Generic.CollectionInitializerExtensions
+System.Collections.Generic.DictionaryExtensions.extension<TKey, TValue>(System.Collections.Generic.IReadOnlyDictionary<TKey, TValue>!)
+System.GuidExtensions.extension(System.Guid)
+System.GuidExtensions.extension(System.Guid).IsEmpty.get -> bool
 System.Linq.GroupingExtensions
 override System.PropertyChange.ToString() -> string!
 static System.Collections.Generic.CollectionExtensions.AddIfNotContains<T>(this System.Collections.Generic.ICollection<T>! source, System.Collections.Generic.IEnumerable<T>! items) -> System.Collections.Generic.IEnumerable<T>!
@@ -502,10 +511,15 @@ System.RangeExtensions.RangeEnumerator.RangeEnumerator() -> void
 System.Reflection.MemberInfoExtensions
 System.Reflection.ObjectExtensions
 System.StringExtensions
+System.StringExtensions.extension(string?)
+System.StringExtensions.extension(string?).IsBlank.get -> bool
 System.Threading.SemaphoreSlimExtensions
 System.Threading.Tasks.AsyncExtensions
 System.Threading.Tasks.AwaitableExtensions
 System.Threading.Tasks.Retry
 System.Threading.Tasks.TaskTupleExtensions
 System.TimeSpanExtensions
+System.TimeSpanExtensions.extension(System.TimeSpan)
 System.TypeExtensions
+System.UnixTimeExtensions
+System.UnixTimeExtensions.extension(System.DateTime)
