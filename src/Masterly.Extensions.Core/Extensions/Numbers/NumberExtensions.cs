@@ -11,7 +11,7 @@ namespace System;
 /// C# does not widen the receiver of an extension method, so methods that make sense for both
 /// <see cref="int"/> and <see cref="long"/> have an overload for each (<c>bytes.Length.ToFileSize()</c> works).
 /// </remarks>
-public static class NumberExtensions
+public static partial class NumberExtensions
 {
     private const int BytesPerUnit = 1024;
     private const int DefaultDecimals = 1;

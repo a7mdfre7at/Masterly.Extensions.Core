@@ -8,7 +8,7 @@ namespace System;
 /// methods that need "now" take it as an argument, so results are predictable and testable.
 /// Every method keeps the <see cref="DateTime.Kind"/> of its input.
 /// </summary>
-public static class DateTimeExtensions
+public static partial class DateTimeExtensions
 {
     private const double DaysPerMonth = 30.44;
     private const double DaysPerYear = 365.25;

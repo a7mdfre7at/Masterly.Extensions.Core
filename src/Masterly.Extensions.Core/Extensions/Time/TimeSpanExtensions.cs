@@ -5,7 +5,7 @@ namespace System;
 /// <summary>
 /// Fluent <see cref="TimeSpan"/> creation: <c>5.Minutes()</c>, <c>1.5.Hours()</c>, <c>2.Days().Before(now)</c>.
 /// </summary>
-public static class TimeSpanExtensions
+public static partial class TimeSpanExtensions
 {
     private const int DaysPerWeek = 7;
 

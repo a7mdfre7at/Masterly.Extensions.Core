@@ -140,21 +140,39 @@ static System.ComparableExtensions.Clamp<T>(this T value, T min, T max) -> T
 static System.ComparableExtensions.IsBetween<T>(this T value, T minInclusiveValue, T maxInclusiveValue) -> bool
 static System.DateTimeExtensions.AddBusinessDays(this System.DateTime date, int days) -> System.DateTime
 static System.DateTimeExtensions.Age(this System.DateTime birthDate, System.DateTime today) -> int
+static System.DateTimeExtensions.BusinessDaysUntil(this System.DateTime start, System.DateTime end) -> int
+static System.DateTimeExtensions.CeilingTo(this System.DateTime value, System.TimeSpan interval) -> System.DateTime
+static System.DateTimeExtensions.Deconstruct(this System.DateTime date, out int year, out int month, out int day) -> void
+static System.DateTimeExtensions.Deconstruct(this System.DateTime date, out int year, out int month, out int day, out int hour, out int minute, out int second) -> void
 static System.DateTimeExtensions.EndOfDay(this System.DateTime date) -> System.DateTime
 static System.DateTimeExtensions.EndOfMonth(this System.DateTime date) -> System.DateTime
+static System.DateTimeExtensions.EndOfQuarter(this System.DateTime date) -> System.DateTime
 static System.DateTimeExtensions.EndOfWeek(this System.DateTime date, System.DayOfWeek firstDayOfWeek = System.DayOfWeek.Monday) -> System.DateTime
 static System.DateTimeExtensions.EndOfYear(this System.DateTime date) -> System.DateTime
+static System.DateTimeExtensions.FloorTo(this System.DateTime value, System.TimeSpan interval) -> System.DateTime
+static System.DateTimeExtensions.FromUnixTimeMilliseconds(this long milliseconds) -> System.DateTime
+static System.DateTimeExtensions.FromUnixTimeSeconds(this long seconds) -> System.DateTime
+static System.DateTimeExtensions.IsSameDay(this System.DateTime date, System.DateTime other) -> bool
+static System.DateTimeExtensions.IsSameMonth(this System.DateTime date, System.DateTime other) -> bool
+static System.DateTimeExtensions.IsSameWeek(this System.DateTime date, System.DateTime other) -> bool
+static System.DateTimeExtensions.IsSameWeek(this System.DateTime date, System.DateTime other, System.DayOfWeek firstDayOfWeek) -> bool
 static System.DateTimeExtensions.IsWeekend(this System.DateTime date) -> bool
+static System.DateTimeExtensions.LastWeekdayOfMonth(this System.DateTime date, System.DayOfWeek dayOfWeek) -> System.DateTime
 static System.DateTimeExtensions.Next(this System.DateTime date, System.DayOfWeek dayOfWeek) -> System.DateTime
+static System.DateTimeExtensions.NthWeekdayOfMonth(this System.DateTime date, System.DayOfWeek dayOfWeek, int occurrence) -> System.DateTime?
 static System.DateTimeExtensions.Previous(this System.DateTime date, System.DayOfWeek dayOfWeek) -> System.DateTime
 static System.DateTimeExtensions.Quarter(this System.DateTime date) -> int
+static System.DateTimeExtensions.RoundTo(this System.DateTime value, System.TimeSpan interval) -> System.DateTime
 static System.DateTimeExtensions.StartOfDay(this System.DateTime date) -> System.DateTime
 static System.DateTimeExtensions.StartOfMonth(this System.DateTime date) -> System.DateTime
+static System.DateTimeExtensions.StartOfQuarter(this System.DateTime date) -> System.DateTime
 static System.DateTimeExtensions.StartOfWeek(this System.DateTime date, System.DayOfWeek firstDayOfWeek = System.DayOfWeek.Monday) -> System.DateTime
 static System.DateTimeExtensions.StartOfYear(this System.DateTime date) -> System.DateTime
 static System.DateTimeExtensions.To(this System.DateTime start, System.DateTime end) -> System.Collections.Generic.IEnumerable<System.DateTime>!
 static System.DateTimeExtensions.To(this System.DateTime start, System.DateTime end, System.TimeSpan step) -> System.Collections.Generic.IEnumerable<System.DateTime>!
 static System.DateTimeExtensions.ToRelativeTime(this System.DateTime value, System.DateTime reference) -> string!
+static System.DateTimeExtensions.ToUnixTimeMilliseconds(this System.DateTime value) -> long
+static System.DateTimeExtensions.ToUnixTimeSeconds(this System.DateTime value) -> long
 static System.DateTimeExtensions.WeekOfYear(this System.DateTime date) -> int
 static System.Diagnostics.ProcessExtensions.GetAwaiter(this System.Diagnostics.Process? process) -> System.Runtime.CompilerServices.TaskAwaiter<int>
 static System.Diagnostics.ProcessExtensions.WaitForExitCodeAsync(this System.Diagnostics.Process? process, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<int>!
@@ -174,6 +192,18 @@ static System.IO.TextReaderExtensions.GetAsyncEnumerator(this System.IO.TextRead
 static System.IO.TextReaderExtensions.GetEnumerator(this System.IO.TextReader! reader) -> System.Collections.Generic.IEnumerator<string!>!
 static System.Linq.GroupingExtensions.Deconstruct<TKey, TElement>(this System.Linq.IGrouping<TKey, TElement>! grouping, out TKey key, out System.Collections.Generic.IEnumerable<TElement>! items) -> void
 static System.Linq.QueryableExtensions.WhereIf<T>(this System.Linq.IQueryable<T>! source, bool condition, System.Linq.Expressions.Expression<System.Func<T, bool>!>! predicate) -> System.Linq.IQueryable<T>!
+static System.NumberExtensions.DigitSum(this int value) -> int
+static System.NumberExtensions.DigitSum(this long value) -> int
+static System.NumberExtensions.Digits(this int value) -> System.Collections.Generic.IReadOnlyList<int>!
+static System.NumberExtensions.Digits(this long value) -> System.Collections.Generic.IReadOnlyList<int>!
+static System.NumberExtensions.IsEven(this int value) -> bool
+static System.NumberExtensions.IsEven(this long value) -> bool
+static System.NumberExtensions.IsOdd(this int value) -> bool
+static System.NumberExtensions.IsOdd(this long value) -> bool
+static System.NumberExtensions.PercentOf(this decimal value, decimal total) -> decimal
+static System.NumberExtensions.PercentOf(this double value, double total) -> double
+static System.NumberExtensions.PercentOf(this int value, int total) -> double
+static System.NumberExtensions.Rescale(this double value, double fromMin, double fromMax, double toMin, double toMax) -> double
 static System.NumberExtensions.ToCompactString(this int number) -> string!
 static System.NumberExtensions.ToCompactString(this long number) -> string!
 static System.NumberExtensions.ToFileSize(this int bytes) -> string!
@@ -181,6 +211,7 @@ static System.NumberExtensions.ToFileSize(this int bytes, int decimals) -> strin
 static System.NumberExtensions.ToFileSize(this long bytes) -> string!
 static System.NumberExtensions.ToFileSize(this long bytes, int decimals) -> string!
 static System.NumberExtensions.ToOrdinal(this int number) -> string!
+static System.NumberExtensions.ToOrdinalWords(this int number) -> string!
 static System.NumberExtensions.ToRoman(this int number) -> string!
 static System.NumberExtensions.ToWords(this int number) -> string!
 static System.NumberExtensions.ToWords(this long number) -> string!
@@ -348,14 +379,19 @@ static System.TimeSpanExtensions.After(this System.TimeSpan span, System.DateTim
 static System.TimeSpanExtensions.After(this System.TimeSpan span, System.DateTimeOffset moment) -> System.DateTimeOffset
 static System.TimeSpanExtensions.Before(this System.TimeSpan span, System.DateTime moment) -> System.DateTime
 static System.TimeSpanExtensions.Before(this System.TimeSpan span, System.DateTimeOffset moment) -> System.DateTimeOffset
+static System.TimeSpanExtensions.CeilingTo(this System.TimeSpan value, System.TimeSpan interval) -> System.TimeSpan
 static System.TimeSpanExtensions.Days(this double value) -> System.TimeSpan
 static System.TimeSpanExtensions.Days(this int value) -> System.TimeSpan
+static System.TimeSpanExtensions.Deconstruct(this System.TimeSpan span, out int days, out int hours, out int minutes, out int seconds) -> void
+static System.TimeSpanExtensions.Deconstruct(this System.TimeSpan span, out int hours, out int minutes, out int seconds) -> void
+static System.TimeSpanExtensions.FloorTo(this System.TimeSpan value, System.TimeSpan interval) -> System.TimeSpan
 static System.TimeSpanExtensions.Hours(this double value) -> System.TimeSpan
 static System.TimeSpanExtensions.Hours(this int value) -> System.TimeSpan
 static System.TimeSpanExtensions.Milliseconds(this double value) -> System.TimeSpan
 static System.TimeSpanExtensions.Milliseconds(this int value) -> System.TimeSpan
 static System.TimeSpanExtensions.Minutes(this double value) -> System.TimeSpan
 static System.TimeSpanExtensions.Minutes(this int value) -> System.TimeSpan
+static System.TimeSpanExtensions.RoundTo(this System.TimeSpan value, System.TimeSpan interval) -> System.TimeSpan
 static System.TimeSpanExtensions.Seconds(this double value) -> System.TimeSpan
 static System.TimeSpanExtensions.Seconds(this int value) -> System.TimeSpan
 static System.TimeSpanExtensions.ToHumanString(this System.TimeSpan span, int maxUnits = 2147483647) -> string!
