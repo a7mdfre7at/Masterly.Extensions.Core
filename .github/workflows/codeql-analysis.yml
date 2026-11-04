@@ -2,36 +2,38 @@ name: CodeQL Analysis
 
 on:
   push:
+    branches: [master]
   pull_request:
+    branches: [master]
   schedule:
     - cron: '0 8 1 * *'
+
+permissions:
+  actions: read
+  contents: read
+  security-events: write
 
 jobs:
   analyze:
     name: CodeQL Analysis
-    runs-on: windows-2019
+    runs-on: ubuntu-latest
+
     steps:
-      - name: Checkout repository
-        id: checkout_repo
-        uses: actions/checkout@v2
+      - uses: actions/checkout@v4
 
       - name: Setup .NET
-        uses: actions/setup-dotnet@v1
+        uses: actions/setup-dotnet@v4
         with:
-          dotnet-version: '6.0.x'
+          dotnet-version: 10.0.x
 
       - name: Initialize CodeQL
-        id: init_codeql
-        uses: github/codeql-action/init@v1
+        uses: github/codeql-action/init@v3
         with:
+          languages: csharp
           queries: security-and-quality
 
-      - name: Install dependencies
-        run: dotnet restore
-
       - name: Build
-        run: dotnet build --configuration Release --no-restore
+        run: dotnet build src/Masterly.Extensions.Core --configuration Release
 
       - name: Perform CodeQL Analysis
-        id: analyze_codeql
-        uses: github/codeql-action/analyze@v1
+        uses: github/codeql-action/analyze@v3
