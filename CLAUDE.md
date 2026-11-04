@@ -41,7 +41,7 @@ dotnet pack src/Masterly.Extensions.Core -c Release -o artifacts
 - **Behavior rules:** invalid arguments throw `ArgumentNullException` / `ArgumentOutOfRangeException` with the parameter name; string predicates return `false` for a `null` receiver; comparisons are ordinal and formatting invariant; nothing reads the system clock (callers pass "now"). Use `#if NET5_0_OR_GREATER` etc. for faster modern APIs, keeping the netstandard2.1 path.
 - Tests use xUnit and FluentAssertions, live in `tests/Masterly.Extensions.Core.UnitTests/<Area>/`, are named `Method_WhenScenario_ShouldExpectation`, and use `// Arrange / Act / Assert` blocks.
 - `benchmarks/Masterly.Extensions.Core.Benchmarks` is a BenchmarkDotNet console app (net10.0 only, not packed, not run by `dotnet test`): `dotnet run -c Release --project benchmarks/Masterly.Extensions.Core.Benchmarks -- --filter *StringBenchmarks*`.
-- `README.md` lists every public method with an example, grouped by area. Update it when you add or remove a public method. `README.nuget.md` is the short readme that ships inside the package. Record user-visible changes in `CHANGELOG.md`.
+- `README.md` lists every public method with an example, grouped by area. Update it when you add or remove a public method. `README.nuget.md` is the short readme that ships inside the package. Record user-visible changes in `CHANGELOG.md`. `ROADMAP.md` lists planned features, declined ideas with their reasons, and language limits; check it before proposing a feature, and move an item there when a proposal is accepted or rejected.
 
 ## Release / CI
 
