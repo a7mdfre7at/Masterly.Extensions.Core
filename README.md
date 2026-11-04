@@ -99,6 +99,12 @@ guid.ToShortId();                     // "WVc48X0DMUKeJzajOTX69A"
 - **Null handling.** Invalid arguments throw `ArgumentNullException` / `ArgumentOutOfRangeException` with the parameter name. String predicates such as `ContainsIgnoreCase` return `false` for a `null` string instead of throwing. Every signature carries nullable annotations.
 - **Culture.** Comparisons are ordinal and formatting is invariant unless a method takes a culture or comparison option.
 - **No clock.** Methods that need "now" take it as a parameter, so your code stays testable.
+- **Trimming and Native AOT.** The .NET 10 build is marked trim- and AOT-compatible. The few members that rely on
+  reflection over runtime types or on reflection-based `System.Text.Json` (`DeepClone`, `ToJsonString`, `FromJson`,
+  `ToSafeJson`, `CompareProperties`, `AsDictionary`, `FormatWith`, `GetPropertyValue`, ...) carry
+  `[RequiresUnreferencedCode]` / `[RequiresDynamicCode]`, so a trimmed or AOT-published app gets a warning exactly
+  where it matters. Members that reflect over `typeof(T)` (`ToTable`, `ToCsv`, `ToObject<T>`, ...) annotate `T` with
+  `[DynamicallyAccessedMembers]`, so they keep working after trimming.
 - **Name clashes.** Method names avoid what .NET itself ships (for example .NET 9's `Index` and .NET 10's `Shuffle`). A few names
   also exist in other libraries: FluentAssertions has `As<T>()`, and System.Interactive (Ix) has `Scan`, `DistinctUntilChanged`
   and `IsEmpty`. If a call is ambiguous, call the method statically (`EnumerableExtensions.Scan(...)`) or use a `using` alias.
@@ -341,6 +347,17 @@ dotnet test --no-restore            # needs the .NET 8 and .NET 10 runtimes
 ```
 
 The build treats warnings as errors and enforces the code style in `.editorconfig`.
+
+### Benchmarks
+
+```bash
+dotnet run -c Release --project benchmarks/Masterly.Extensions.Core.Benchmarks            # everything
+dotnet run -c Release --project benchmarks/Masterly.Extensions.Core.Benchmarks -- --filter *StringBenchmarks*
+```
+
+BenchmarkDotNet suites cover the hot-path string helpers (`SplitWords`, `ToKebabCase`, `ToSlug`, `LevenshteinDistance`,
+`FormatWith`), the sequence and graph helpers (`Window`, `Scan`, `Percentile`, `TopologicalSort`, `DiffWith`, `ToCsv`)
+and the reflection/JSON-based object helpers (`CompareProperties`, `DeepClone`, `ToSafeJson`, `ToQueryString`).
 
 ## License
 

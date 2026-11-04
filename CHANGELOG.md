@@ -72,6 +72,7 @@ Most code keeps compiling. These are the changes that can affect you:
 | Area | 1.x | 2.0 |
 |------|-----|-----|
 | Target frameworks | netstandard2.1, netcoreapp3.0, net5.0 | netstandard2.1, net10.0 (every .NET Core 3+ app uses the netstandard2.1 build) |
+| Class names | `StringExtentions`, `EnumerableExtenstions` (misspelled) | `StringExtensions`, `EnumerableExtensions`. Extension-method calls are unaffected; static calls such as `StringExtentions.ToKebabCase(x)` must be renamed. |
 | Dependencies | Ardalis.GuardClauses, JetBrains.Annotations, Newtonsoft.Json | none (System.Text.Json on netstandard2.1 only) |
 | `ToJsonString` | Newtonsoft.Json | System.Text.Json. Output can differ: HTML-sensitive and non-ASCII characters are escaped, fields are not serialized, reference cycles throw. Pass `JsonSerializerOptions` to customize. |
 | `ToPascalCase` / `ToCamelCase` | changed only the first character | normalize every word: `"HTTPResponse"` → `"HttpResponse"` / `"httpResponse"`, `"my_var"` → `"MyVar"` |
@@ -101,6 +102,8 @@ Most code keeps compiling. These are the changes that can affect you:
 
 - Source reorganized into topic folders (`Strings`, `Collections`, `Objects`, `Types`, `Numbers`, `Time`, `Tasks`, `Exceptions`). The misspelled 1.x class names `StringExtentions` and `EnumerableExtenstions` are now `StringExtensions` and `EnumerableExtensions` (see **Upgrading from 1.x**).
 - Nullable reference types, XML docs on every public member, SourceLink, deterministic builds and symbol packages (`.snupkg`).
+- The .NET 10 build is trim- and Native AOT-compatible (`IsAotCompatible`). Reflection- and JSON-based members are annotated with `[RequiresUnreferencedCode]` / `[RequiresDynamicCode]`, members that reflect over `typeof(T)` annotate `T` with `[DynamicallyAccessedMembers]`, and the trim analyzers run as part of the build. `Memoize` no longer uses `Lazy<T>` and `GetFlags` no longer needs runtime code generation.
+- A BenchmarkDotNet project (`benchmarks/`) for the hot-path string, sequence and object helpers.
 - Strict build: warnings are errors and code style is enforced (`.editorconfig`).
 - Central package management (`Directory.Packages.props`) and a repository `nuget.config` pinned to nuget.org.
 - Test suite covering every public method, run on .NET 8 (netstandard2.1 build) and .NET 10.
