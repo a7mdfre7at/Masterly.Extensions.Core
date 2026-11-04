@@ -11,7 +11,7 @@ namespace System;
 /// <summary>
 /// Extension methods for enums.
 /// </summary>
-public static class EnumExtensions
+public static partial class EnumExtensions
 {
     /// <summary>
     /// Gets the text of the member's <see cref="DescriptionAttribute"/>, or the member name if it has none.

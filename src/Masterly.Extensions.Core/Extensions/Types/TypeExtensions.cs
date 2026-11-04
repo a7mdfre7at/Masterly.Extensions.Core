@@ -8,7 +8,7 @@ namespace System;
 /// <summary>
 /// Extension methods for <see cref="Type"/>.
 /// </summary>
-public static class TypeExtensions
+public static partial class TypeExtensions
 {
     private static readonly HashSet<Type> SimpleTypes = new HashSet<Type>
     {

@@ -141,9 +141,7 @@ internal static class TableRenderer
 
         private static bool IsNumericType(Type type)
         {
-            Type underlying = Nullable.GetUnderlyingType(type) ?? type;
-            return Type.GetTypeCode(underlying) is >= TypeCode.SByte and <= TypeCode.Decimal
-                || NewerBclTypes.IsNumber(underlying);
+            return type.IsNumeric();
         }
     }
 }

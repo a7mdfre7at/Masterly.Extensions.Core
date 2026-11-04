@@ -176,8 +176,13 @@ static System.DateTimeExtensions.ToUnixTimeSeconds(this System.DateTime value) -
 static System.DateTimeExtensions.WeekOfYear(this System.DateTime date) -> int
 static System.Diagnostics.ProcessExtensions.GetAwaiter(this System.Diagnostics.Process? process) -> System.Runtime.CompilerServices.TaskAwaiter<int>
 static System.Diagnostics.ProcessExtensions.WaitForExitCodeAsync(this System.Diagnostics.Process? process, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<int>!
+static System.EnumExtensions.GetAttribute<TAttribute>(this System.Enum! value) -> TAttribute?
 static System.EnumExtensions.GetDescription(this System.Enum! value) -> string!
 static System.EnumExtensions.GetFlags<T>(this T value) -> System.Collections.Generic.IReadOnlyList<T>!
+static System.EnumExtensions.HasAnyFlag<T>(this T value, T flags) -> bool
+static System.EnumExtensions.IsDefined<T>(this T value) -> bool
+static System.EnumExtensions.WithFlag<T>(this T value, T flag) -> T
+static System.EnumExtensions.WithoutFlag<T>(this T value, T flag) -> T
 static System.ExceptionExtensions.FindInnerException<TException>(this System.Exception! exception) -> TException?
 static System.ExceptionExtensions.GetAllMessages(this System.Exception! exception, string! separator = " --> ") -> string!
 static System.FunctionExtensions.Debounce(this System.Action! action, System.TimeSpan delay) -> System.Action!
@@ -232,6 +237,22 @@ static System.ObjectExtensions.ToJsonString(this object? obj, System.Text.Json.J
 static System.ObjectExtensions.ToQueryString(this object! source, string? collectionSeparator = null) -> string!
 static System.ObjectExtensions.ToSafeJson(this object? obj, params string![]! additionalSensitiveNames) -> string!
 static System.ObjectExtensions.TrimStringProperties(this object! source) -> void
+static System.RandomExtensions.NextBool(this System.Random! random) -> bool
+static System.RandomExtensions.NextBool(this System.Random! random, double probabilityOfTrue) -> bool
+static System.RandomExtensions.NextDateTime(this System.Random! random, System.DateTime minInclusive, System.DateTime maxExclusive) -> System.DateTime
+static System.RandomExtensions.NextDecimal(this System.Random! random, decimal minInclusive, decimal maxExclusive) -> decimal
+static System.RandomExtensions.NextDouble(this System.Random! random, double minInclusive, double maxExclusive) -> double
+static System.RandomExtensions.NextEnum<T>(this System.Random! random) -> T
+static System.RandomExtensions.NextGaussian(this System.Random! random) -> double
+static System.RandomExtensions.NextGaussian(this System.Random! random, double mean, double standardDeviation) -> double
+static System.RandomExtensions.NextGuid(this System.Random! random) -> System.Guid
+static System.RandomExtensions.NextItem<T>(this System.Random! random, System.Collections.Generic.IReadOnlyList<T>! items) -> T
+static System.RandomExtensions.NextItem<T>(this System.Random! random, T first, T second, params T[]! others) -> T
+static System.RandomExtensions.NextItems<T>(this System.Random! random, System.Collections.Generic.IReadOnlyList<T>! items, int count) -> System.Collections.Generic.IReadOnlyList<T>!
+static System.RandomExtensions.NextString(this System.Random! random, int length) -> string!
+static System.RandomExtensions.NextString(this System.Random! random, int length, string! alphabet) -> string!
+static System.RandomExtensions.NextTimeSpan(this System.Random! random, System.TimeSpan minInclusive, System.TimeSpan maxExclusive) -> System.TimeSpan
+static System.RandomExtensions.Shuffle<T>(this System.Random! random, System.Collections.Generic.IList<T>! list) -> void
 static System.RangeExtensions.AsEnumerable(this System.Range range) -> System.Collections.Generic.IEnumerable<int>!
 static System.RangeExtensions.GetEnumerator(this System.Range range) -> System.RangeExtensions.RangeEnumerator
 static System.RangeExtensions.Select<TResult>(this System.Range range, System.Func<int, TResult>! selector) -> System.Collections.Generic.IEnumerable<TResult>!
@@ -239,6 +260,10 @@ static System.RangeExtensions.SelectMany<TCollection, TResult>(this System.Range
 static System.RangeExtensions.SelectMany<TResult>(this System.Range range, System.Func<int, System.Range>! innerRangeSelector, System.Func<int, int, TResult>! resultSelector) -> System.Collections.Generic.IEnumerable<TResult>!
 static System.RangeExtensions.Step(this System.Range range, int step) -> System.Collections.Generic.IEnumerable<int>!
 static System.RangeExtensions.Where(this System.Range range, System.Func<int, bool>! predicate) -> System.Collections.Generic.IEnumerable<int>!
+static System.Reflection.MemberInfoExtensions.GetAttribute<TAttribute>(this System.Reflection.MemberInfo! member) -> TAttribute?
+static System.Reflection.MemberInfoExtensions.GetAttribute<TAttribute>(this System.Reflection.MemberInfo! member, bool inherit) -> TAttribute?
+static System.Reflection.MemberInfoExtensions.GetAttributes<TAttribute>(this System.Reflection.MemberInfo! member) -> System.Collections.Generic.IReadOnlyList<TAttribute!>!
+static System.Reflection.MemberInfoExtensions.HasAttribute<TAttribute>(this System.Reflection.MemberInfo! member) -> bool
 static System.Reflection.ObjectExtensions.GetPropertyValue(this object! target, string! propertyName) -> object?
 static System.Reflection.ObjectExtensions.GetPropertyValue<T>(this object! target, string! propertyName) -> T?
 static System.Reflection.ObjectExtensions.SetPropertyValue(this object! target, object? value, string! propertyName) -> void
@@ -397,12 +422,20 @@ static System.TimeSpanExtensions.Seconds(this int value) -> System.TimeSpan
 static System.TimeSpanExtensions.ToHumanString(this System.TimeSpan span, int maxUnits = 2147483647) -> string!
 static System.TimeSpanExtensions.Weeks(this double value) -> System.TimeSpan
 static System.TimeSpanExtensions.Weeks(this int value) -> System.TimeSpan
+static System.TypeExtensions.GetDefaultValue(this System.Type! type) -> object?
 static System.TypeExtensions.GetFullNameWithAssemblyName(this System.Type! type) -> string!
+static System.TypeExtensions.GetGenericArgumentsOf(this System.Type! type, System.Type! openGenericType) -> System.Type![]?
 static System.TypeExtensions.GetInterfacesAndAbstractClasses(this System.Type! type) -> System.Type![]!
+static System.TypeExtensions.IsAnonymous(this System.Type! type) -> bool
 static System.TypeExtensions.IsAssignableTo(this System.Type! type, System.Type! targetType) -> bool
 static System.TypeExtensions.IsAssignableTo<TTarget>(this System.Type! type) -> bool
 static System.TypeExtensions.IsAssignableToGenericType(this System.Type? givenType, System.Type? genericType) -> bool
 static System.TypeExtensions.IsComplex(this System.Type! type) -> bool
+static System.TypeExtensions.IsNullableValueType(this System.Type! type) -> bool
+static System.TypeExtensions.IsNumeric(this System.Type! type) -> bool
+static System.TypeExtensions.IsRecord(this System.Type! type) -> bool
+static System.TypeExtensions.IsStatic(this System.Type! type) -> bool
+static System.TypeExtensions.UnwrapNullable(this System.Type! type) -> System.Type!
 System.Collections.Generic.CollectionDiff<T>
 System.Collections.Generic.CollectionDiff<T>.Added.get -> System.Collections.Generic.IReadOnlyList<T>!
 System.Collections.Generic.CollectionDiff<T>.Changed.get -> System.Collections.Generic.IReadOnlyList<(T Old, T New)>!
@@ -434,11 +467,13 @@ System.PropertyChange.NewValue.get -> object?
 System.PropertyChange.OldValue.get -> object?
 System.PropertyChange.PropertyChange(string! propertyName, object? oldValue, object? newValue) -> void
 System.PropertyChange.PropertyName.get -> string!
+System.RandomExtensions
 System.RangeExtensions
 System.RangeExtensions.RangeEnumerator
 System.RangeExtensions.RangeEnumerator.Current.get -> int
 System.RangeExtensions.RangeEnumerator.MoveNext() -> bool
 System.RangeExtensions.RangeEnumerator.RangeEnumerator() -> void
+System.Reflection.MemberInfoExtensions
 System.Reflection.ObjectExtensions
 System.StringExtensions
 System.Threading.SemaphoreSlimExtensions
