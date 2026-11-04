@@ -31,7 +31,8 @@ var (user, orders) = await (GetUserAsync(id), GetOrdersAsync(id));   // concurre
 string[] pages = await urls.Select(FetchAsync);                      // a whole list of tasks
 await 2.Seconds();                                                   // a delay
 await stoppingToken;                                                 // until shutdown is requested
-using (await _lock.LockAsync()) { /* one caller at a time */ }       // async lock on SemaphoreSlim
+using (await _lock) { /* one caller at a time */ }                   // SemaphoreSlim itself is awaitable
+List<Order> all = await GetOrdersAsync();                            // IAsyncEnumerable<T> → List<T>
 int exitCode = await Process.Start("git", "pull");                   // a process → its exit code
 await foreach (string line in streamReader) { }                      // a file, line by line
 using (CultureInfo.GetCultureInfo("ar-JO").Use()) { }                // a temporary culture
@@ -59,6 +60,8 @@ Order order = await Retry.ExecuteAsync(() => api.GetOrderAsync(id), 3, 200.Milli
 var (report, elapsed) = await BuildReportAsync().Timed();                             // result + duration
 byte[] file = await mirrors.Select(DownloadAsync).FirstSuccessful();                  // fastest healthy mirror
 decimal price = await GetPriceAsync().WithFallback(0m, 2.Seconds());                  // never hang the page
+Func<Task<Config>> loadOnce = load.SingleFlight();                   // 100 concurrent callers, 1 load (no caching after)
+Func<string, CancellationToken, Task<Product[]>> search = find.Latest(); // search-as-you-type: a new call cancels the old
 
 // ── C# 14 extension members: properties, statics and operators on BCL types
 if (name.IsBlank) { }                                                // a property on string
@@ -80,12 +83,24 @@ Console.WriteLine(root.ToTreeString(n => n.Children, n => n.Name));
                                           // │   └── Casing.cs
                                           // └── Tasks
 logger.LogInformation("{User}", user.ToSafeJson());   // {"Name":"Ahmad","Password":"***","ApiToken":"***"}
+Console.WriteLine(latencies.ToSparkline());                   // ▁▅▃█▂   (one block per value)
+Console.WriteLine(hits.ToBarChart(h => h.Method, h => h.Count, 20));
+                                          // GET   ████████████████████  1,240
+                                          // POST  ██████▋               410
+Console.WriteLine(steps.ToTimeline(s => s.Name, s => s.Start, s => s.End, 20));
+                                          // restore  ████················  0ms → 1.2s
+                                          // build    ····█████████·······  1.2s → 3.9s
+                                          // test     ·············███████  3.9s → 6.0s
+Console.WriteLine(summary.ToBox("Release 2.0"));              // ┌─ Release 2.0 ─┐ ... └───────────────┘
 
 // ── read what people type ───────────────────────────────────────────────
 "1d 2h 30m".ToTimeSpan();                 // 1.02:30:00   and back: "1 day, 2 hours, 30 minutes"
 "10 MB".ToByteCount();                    // 10485760
 "/users/7/orders/99".ExtractWith("/users/{id}/orders/{orderId}");   // { id: "7", orderId: "99" }
 commands.ClosestMatch("statsu");          // "status" (did you mean?)
+"pendng".ToClosestEnum<Status>();         // Status.Pending; settings.GetClosest("tmeout") works the same way
+names.OrderByNatural();                   // file1, file2, file10 — also StringComparer.Natural
+order.ContentHash();                      // stable SHA-256 of the object graph: an ETag for anything
 latencies.Percentile(95);                 // p95, also Median() and StandardDeviation()
 
 // ── objects ─────────────────────────────────────────────────────────────
@@ -124,7 +139,8 @@ guid.ToShortId();                     // "WVc48X0DMUKeJzajOTX69A"
   CS9260 if they meet the new syntax.
 - **Trimming and Native AOT.** The .NET 10 build is marked trim- and AOT-compatible. The few members that rely on
   reflection over runtime types or on reflection-based `System.Text.Json` (`DeepClone`, `ToJsonString`, `FromJson`,
-  `ToSafeJson`, `CompareProperties`, `AsDictionary`, `FormatWith`, `GetPropertyValue`, ...) carry
+  `ToSafeJson`, `ToCanonicalJson`, `ContentHash`, `CompareProperties`, `ApplyTo`, `AsDictionary`, `FormatWith`,
+  `GetPropertyValue`, ...) carry
   `[RequiresUnreferencedCode]` / `[RequiresDynamicCode]`, so a trimmed or AOT-published app gets a warning exactly
   where it matters. Members that reflect over `typeof(T)` (`ToTable`, `ToCsv`, `ToObject<T>`, ...) annotate `T` with
   `[DynamicallyAccessedMembers]`, so they keep working after trimming.
@@ -202,6 +218,10 @@ guid.ToShortId();                     // "WVc48X0DMUKeJzajOTX69A"
 | `ToBase64` / `FromBase64` | `"Hello".ToBase64()` → `"SGVsbG8="`; `"SGVsbG8=".FromBase64()` → `"Hello"` (UTF-8 or a given `Encoding`) |
 | `ToStream` | `using Stream body = json.ToStream();` (read-only `MemoryStream` at position 0; caller disposes) |
 | `ParseKeyValuePairs` | `"Server=db; Database=app".ParseKeyValuePairs()["database"]` → `"app"` (case-insensitive keys; `(',', ':')` overload for other separators) |
+| `ToBox` | `"Hello\nWorld".ToBox("Greeting")` → `┌─ Greeting ─┐` / `│ Hello      │` / `│ World      │` / `└────────────┘` — a box-drawing frame, title optional |
+| `ToClosestEnum<T>` | `"pendng".ToClosestEnum<Status>()` → `Status.Pending`; matches names or `[Description]` text, ignores case, `null` if nothing is similar enough (optional `minSimilarity`, default 0.5) |
+| `NaturalStringComparer` | `names.OrderBy(n => n, NaturalStringComparer.OrdinalIgnoreCase)` → `file1, file2, file10` (digit runs compare numerically, `null` first, no overflow; also an `IEqualityComparer` for `HashSet`/`Distinct`) |
+| `FromCompactString` | `"1.3M".FromCompactString()` → `1300000`; `"1,250"` → `1250`, `"12 K"` → `12000` (reverse of `ToCompactString`; K, M, B, T, Qa, Qi) |
 
 ### Enumerable Extensions
 
@@ -249,6 +269,15 @@ guid.ToShortId();                     // "WVc48X0DMUKeJzajOTX69A"
 | `MinMax` | `var (low, high) = prices.MinMax();` — one pass; optional `IComparer` |
 | `InRandomOrder` | `questions.InRandomOrder(new Random(seed)).Take(10)` — Fisher–Yates on a copy, deterministic per seed |
 | `WithProgress` | `foreach (var (file, progress) in files.WithProgress()) Console.Write($"{progress}");` → `"3/10 (20%), 1.2s elapsed, ~4.8s left"`; also `Percent`, `Fraction`, `EstimatedRemaining`, `IsLast` |
+| `ToSparkline` | `new[] { 1, 5, 3, 8, 2 }.ToSparkline()` → `"▁▅▃█▂"` — one block per value, scaled between min and max; for `double`, `int`, `long` and `decimal` sequences; `NaN` draws a space |
+| `ToBarChart` | `hits.ToBarChart(h => h.Method, h => h.Count, 20)` or `pairs.ToBarChart()` → `GET   ████████████████████  1,240` / `POST  ██████▋               410` — bars in eighths of a cell, values invariant |
+| `ToHistogram` | `new[] { 1, 2, 2, 3, 8, 9 }.ToHistogram(2, 10)` → `1 – 5  ██████████  4` / `5 – 9  █████       2` — equal-width buckets, max in the last one; for `double`, `int` and `long` |
+| `ToTimeline` | `steps.ToTimeline(s => s.Name, s => s.Start, s => s.End, 20)` → `build    ····█████████·······  1.2s → 3.9s` — a text Gantt chart from `DateTime` or `TimeSpan` (Stopwatch) offsets, times shown as compact offsets from the earliest start |
+| `ToColumns` | `names.ToColumns(80)` — lays strings out in columns like `ls` (filled top to bottom, as many columns as fit, no trailing spaces) |
+| `OrderByNatural` / `OrderByNaturalDescending` | `new[] { "img12.png", "img2.png", "IMG1.png" }.OrderByNatural()` → `IMG1.png, img2.png, img12.png`; by key: `files.OrderByNatural(f => f.Name)` (case-insensitive) |
+| `WithoutOutliers` | `new[] { 10.0, 12, 11, 13, 12, 95 }.WithoutOutliers()` → `10, 12, 11, 13, 12` (Tukey's fences, 1.5·IQR; `double`, `int`, `long`; fewer than 4 values unchanged) |
+| `Mode` | `new[] { 3, 1, 3, 2, 1, 3 }.Mode()` → `3`; `"mississippi".Mode()` → `'s'` (ties: first to reach the count) |
+| `LinearTrend` | `new[] { 2.0, 4, 6, 8 }.LinearTrend()` → `(Slope: 2, Intercept: 2)`; or `points.LinearTrend()` on `(double X, double Y)` tuples |
 
 ### Collection & List Extensions
 
@@ -286,6 +315,8 @@ guid.ToShortId();                     // "WVc48X0DMUKeJzajOTX69A"
 | `Increment` | `hits.Increment(url)` → new count (missing key starts at 0); `totals.Increment(sku, quantity)` — `int` counters only |
 | `RemoveWhere` | `cache.RemoveWhere((key, entry) => entry.ExpiresAt < now)` → number removed |
 | `AddOrUpdate` | `lastSeen.AddOrUpdate(userId, now, (id, previous) => previous > now ? previous : now)` — `ConcurrentDictionary` semantics for plain dictionaries |
+| `GetClosestKey` | `settings.GetClosestKey("tmeout")` → `"timeout"` (did you mean?) — exact key wins without scoring; on `Dictionary`, `IDictionary`, `IReadOnlyDictionary` or any pairs |
+| `GetClosest` | `settings.GetClosest("tmeout")` → the value under `"timeout"`, or `default` if nothing is close enough (optional `minSimilarity`) |
 
 ### Object Extensions
 
@@ -306,6 +337,9 @@ guid.ToShortId();                     // "WVc48X0DMUKeJzajOTX69A"
 | `DeepClone` | `order.DeepClone()` — full copy via System.Text.Json (records, fields, private setters, get-only collections; cycles throw) |
 | `ToSafeJson` | JSON for logs with secrets masked (`Password`, `ApiToken`, `cvv`, `ConnectionString`, ...): `user.ToSafeJson("Salary")` |
 | `Pipe` / `Tap` | `input.Pipe(Parse).Tap(Log).Pipe(Score)` — read calls left to right |
+| `ToCanonicalJson` | `new { Zip = "11183", City = "Amman" }.ToCanonicalJson()` → `{"City":"Amman","Zip":"11183"}` — property names sorted ordinally at every depth, no whitespace; arrays keep order |
+| `ContentHash` | `order.ContentHash()` → 64 lower-case hex chars (SHA-256 of the canonical JSON) — a stable ETag / change detector regardless of property order, runtime type or dictionary implementation |
+| `ApplyTo` | `before.CompareProperties(after).ApplyTo(entity)` — replays changes along dotted paths (`Address.City`), converting to the property type; unknown, read-only or null-parent paths throw `ArgumentException` naming the path |
 
 ### Function Extensions
 
@@ -320,6 +354,8 @@ C# cannot call a method directly on a lambda or method name, so assign it to a d
 | `Once` | `Action init = Initialize; Action ensureInit = init.Once();` — runs once, thread-safe; `Func<T>` variant caches the result (a throwing run retries) |
 | `Negate` | `items.Where(isValid.Negate())` — the opposite predicate |
 | `Compose` | `Func<string, Config> load = parse.Compose(validate);` — `parse` first, then `validate` |
+| `SingleFlight` | `Func<Task<Config>> loadOnce = load.SingleFlight();` — calls that overlap share one run and one task; nothing is cached after it completes (Go's singleflight, the thundering-herd fix). Keyed: `Func<int, Task<User>> fetchOnce = fetch.SingleFlight();` de-duplicates per key |
+| `Latest` | `Func<string, CancellationToken, Task<Product[]>> searchLatest = search.Latest();` — every call cancels the token of the previous in-flight call (linked with the caller's own token); superseded calls see `OperationCanceledException`. Also `Func<CancellationToken, Task<T>>` |
 
 ### IO, Process & Culture Extensions
 
@@ -404,6 +440,7 @@ C# cannot call a method directly on a lambda or method name, so assign it to a d
 | `ToOrdinalWords` | `21.ToOrdinalWords()` → `"twenty-first"`, `100` → `"one hundredth"` |
 | `Digits` / `DigitSum` | `1234.Digits()` → `[1, 2, 3, 4]`, `1234.DigitSum()` → `10` (int and long, sign ignored) |
 | `Rescale` | `0.5.Rescale(0, 1, 0, 100)` → `50`; `celsius.Rescale(0, 100, 32, 212)` → Fahrenheit |
+| `ToFraction` | `0.75.ToFraction()` → `"3/4"`, `1.75` → `"1 3/4"`, `3.14159` → `"3 16/113"`, `3.14159.ToFraction(10)` → `"3 1/7"` (`double` and `decimal`; closest fraction with denominator ≤ 1000 by default) |
 
 ### Random Extensions
 
@@ -443,6 +480,8 @@ Every method is deterministic for a seeded `Random` and none is cryptographic �
 | `Then` | `Config config = await LoadAsync().Then(Parse);` — runs when the task succeeds; async steps flatten (`Then(user => GetOrdersAsync(user))` is a `Task<Order[]>`) |
 | `Catch` | `int count = await CountAsync().Catch<TimeoutException, int>(ex => -1);` — exception type first, then result; on a plain `Task`: `task.Catch<HttpRequestException>(ex => Log(ex))` |
 | `InCompletionOrder` | `foreach (Task<Page> next in urls.Select(FetchAsync).InCompletionOrder()) { Page page = await next; }` — fastest first |
+| `await semaphore` | `using (await _lock) { ... }` — same release-once handle as `LockAsync()` |
+| `await asyncEnumerable` | `List<Order> all = await GetOrdersAsync();` — materializes an `IAsyncEnumerable<T>`; for cancellation use `await foreach (... in stream.WithCancellation(token))` |
 
 ### Exception Extensions
 
@@ -465,6 +504,7 @@ Every method is deterministic for a seeded `Random` and none is cryptographic �
 | `TimeSpan.FromWeeks` (static) | `TimeSpan.FromWeeks(2)` → 14 days |
 | `DateTime.FromUnixTimeSeconds` / `FromUnixTimeMilliseconds` (static) | `DateTime.FromUnixTimeSeconds(1715774400)` → UTC `DateTime` |
 | `IReadOnlyDictionary + IReadOnlyDictionary` (operator) | `Dictionary<string, string> settings = defaults + overrides;` — same as `Merge`, the right side wins |
+| `StringComparer.Natural` / `NaturalIgnoreCase` (static) | `names.OrderBy(n => n, StringComparer.Natural)` — the natural-order comparers, where the built-in ones live |
 
 ### Disposable Extensions
 
