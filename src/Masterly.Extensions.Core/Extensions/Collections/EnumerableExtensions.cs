@@ -1,4 +1,4 @@
-﻿using System.Globalization;
+using System.Globalization;
 using System.Linq;
 using System.Net;
 using System.Reflection;
@@ -9,9 +9,8 @@ namespace System.Collections.Generic;
 
 /// <summary>
 /// Extension methods for <see cref="IEnumerable{T}"/>.
-/// The class name keeps its original spelling so existing static calls keep compiling.
 /// </summary>
-public static partial class EnumerableExtenstions
+public static partial class EnumerableExtensions
 {
     /// <summary>
     /// Produces the set union of the sequence and a single item.

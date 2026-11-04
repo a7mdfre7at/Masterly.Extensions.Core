@@ -101,7 +101,7 @@ guid.ToShortId();                     // "WVc48X0DMUKeJzajOTX69A"
 - **No clock.** Methods that need "now" take it as a parameter, so your code stays testable.
 - **Name clashes.** Method names avoid what .NET itself ships (for example .NET 9's `Index` and .NET 10's `Shuffle`). A few names
   also exist in other libraries: FluentAssertions has `As<T>()`, and System.Interactive (Ix) has `Scan`, `DistinctUntilChanged`
-  and `IsEmpty`. If a call is ambiguous, call the method statically (`EnumerableExtenstions.Scan(...)`) or use a `using` alias.
+  and `IsEmpty`. If a call is ambiguous, call the method statically (`EnumerableExtensions.Scan(...)`) or use a `using` alias.
 
 ## API
 

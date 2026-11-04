@@ -3,7 +3,7 @@ using Masterly.Extensions.Core.Internal;
 
 namespace System.Collections.Generic;
 
-public static partial class EnumerableExtenstions
+public static partial class EnumerableExtensions
 {
     /// <summary>
     /// Filters the sequence only when <paramref name="condition"/> is <c>true</c>.

@@ -5,7 +5,7 @@ using Masterly.Extensions.Core.Internal;
 
 namespace System.Collections.Generic;
 
-public static partial class EnumerableExtenstions
+public static partial class EnumerableExtensions
 {
     private const string CsvLineBreak = "\r\n";
     private const char CsvQuote = '"';

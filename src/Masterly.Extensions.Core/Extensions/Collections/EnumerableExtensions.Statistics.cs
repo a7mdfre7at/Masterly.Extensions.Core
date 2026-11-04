@@ -8,7 +8,7 @@ namespace System.Collections.Generic;
 /// because C# does not convert <c>IEnumerable&lt;int&gt;</c> to <c>IEnumerable&lt;double&gt;</c>.
 /// For a property, project first: <c>orders.Select(o => o.Total).Median()</c>.
 /// </remarks>
-public static partial class EnumerableExtenstions
+public static partial class EnumerableExtensions
 {
     private const double MaxPercentile = 100.0;
 

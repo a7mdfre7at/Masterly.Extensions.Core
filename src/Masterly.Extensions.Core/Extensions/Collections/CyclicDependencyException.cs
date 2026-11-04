@@ -3,7 +3,7 @@ using System.Linq;
 namespace System.Collections.Generic;
 
 /// <summary>
-/// Thrown by <see cref="EnumerableExtenstions.TopologicalSort{T}"/> when the dependencies form a cycle.
+/// Thrown by <see cref="EnumerableExtensions.TopologicalSort{T}"/> when the dependencies form a cycle.
 /// </summary>
 public sealed class CyclicDependencyException : InvalidOperationException
 {

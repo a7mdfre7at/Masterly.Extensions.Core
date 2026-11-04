@@ -19,63 +19,63 @@ static System.Collections.Generic.DictionaryExtensions.Merge<TKey, TValue>(this 
 static System.Collections.Generic.DictionaryExtensions.ToObject<T>(this System.Collections.Generic.IDictionary<string!, object?>! source) -> T!
 static System.Collections.Generic.DictionaryExtensions.ToQueryString(this System.Collections.Generic.IDictionary<string!, object?>! source) -> string!
 static System.Collections.Generic.DictionaryExtensions.TryGetValue<T>(this System.Collections.Generic.IDictionary<string!, object?>! source, string! key, out T value) -> bool
-static System.Collections.Generic.EnumerableExtenstions.AllIn<TSource>(this System.Collections.Generic.IEnumerable<TSource>! source, params TSource[]! target) -> bool
-static System.Collections.Generic.EnumerableExtenstions.AllIn<TSource>(this System.Collections.Generic.IEnumerable<TSource>! source, System.Collections.Generic.IEnumerable<TSource>! target, System.Collections.Generic.IEqualityComparer<TSource>? comparer) -> bool
-static System.Collections.Generic.EnumerableExtenstions.CartesianProduct<T1, T2, TResult>(this System.Collections.Generic.IEnumerable<T1>! source, System.Collections.Generic.IEnumerable<T2>! other, System.Func<T1, T2, TResult>! resultSelector) -> System.Collections.Generic.IEnumerable<TResult>!
-static System.Collections.Generic.EnumerableExtenstions.CartesianProduct<T1, T2>(this System.Collections.Generic.IEnumerable<T1>! source, System.Collections.Generic.IEnumerable<T2>! other) -> System.Collections.Generic.IEnumerable<(T1 First, T2 Second)>!
-static System.Collections.Generic.EnumerableExtenstions.ClosestMatch(this System.Collections.Generic.IEnumerable<string!>! candidates, string! input) -> string?
-static System.Collections.Generic.EnumerableExtenstions.ClosestMatch(this System.Collections.Generic.IEnumerable<string!>! candidates, string! input, double minSimilarity) -> string?
-static System.Collections.Generic.EnumerableExtenstions.ContainsAll<T>(this System.Collections.Generic.IEnumerable<T>! source, params T[]! target) -> bool
-static System.Collections.Generic.EnumerableExtenstions.ContainsAll<T>(this System.Collections.Generic.IEnumerable<T>! source, System.Collections.Generic.IEnumerable<T>! target, System.Collections.Generic.IEqualityComparer<T>? comparer) -> bool
-static System.Collections.Generic.EnumerableExtenstions.DiffWith<T, TKey>(this System.Collections.Generic.IEnumerable<T>! oldItems, System.Collections.Generic.IEnumerable<T>! newItems, System.Func<T, TKey>! keySelector, System.Collections.Generic.IEqualityComparer<T>? valueComparer = null, System.Collections.Generic.IEqualityComparer<TKey>? keyComparer = null) -> System.Collections.Generic.CollectionDiff<T>!
-static System.Collections.Generic.EnumerableExtenstions.DistinctUntilChanged<T, TKey>(this System.Collections.Generic.IEnumerable<T>! source, System.Func<T, TKey>! keySelector, System.Collections.Generic.IEqualityComparer<TKey>? comparer = null) -> System.Collections.Generic.IEnumerable<T>!
-static System.Collections.Generic.EnumerableExtenstions.DistinctUntilChanged<T>(this System.Collections.Generic.IEnumerable<T>! source) -> System.Collections.Generic.IEnumerable<T>!
-static System.Collections.Generic.EnumerableExtenstions.GroupAdjacent<T, TKey>(this System.Collections.Generic.IEnumerable<T>! source, System.Func<T, TKey>! keySelector) -> System.Collections.Generic.IEnumerable<(TKey Key, System.Collections.Generic.IReadOnlyList<T>! Items)>!
-static System.Collections.Generic.EnumerableExtenstions.IsEmpty<TSource>(this System.Collections.Generic.IEnumerable<TSource>! source) -> bool
-static System.Collections.Generic.EnumerableExtenstions.MatchAll<TSource>(this System.Collections.Generic.IEnumerable<TSource>! source, params TSource[]! target) -> bool
-static System.Collections.Generic.EnumerableExtenstions.MatchAll<TSource>(this System.Collections.Generic.IEnumerable<TSource>! source, System.Collections.Generic.IEnumerable<TSource>! target, System.Collections.Generic.IEqualityComparer<TSource>? comparer) -> bool
-static System.Collections.Generic.EnumerableExtenstions.MatchAny<TSource>(this System.Collections.Generic.IEnumerable<TSource>! source, params TSource[]! target) -> bool
-static System.Collections.Generic.EnumerableExtenstions.MatchAny<TSource>(this System.Collections.Generic.IEnumerable<TSource>! source, System.Collections.Generic.IEnumerable<TSource>! target, System.Collections.Generic.IEqualityComparer<TSource>? comparer) -> bool
-static System.Collections.Generic.EnumerableExtenstions.Median(this System.Collections.Generic.IEnumerable<decimal>! source) -> decimal
-static System.Collections.Generic.EnumerableExtenstions.Median(this System.Collections.Generic.IEnumerable<double>! source) -> double
-static System.Collections.Generic.EnumerableExtenstions.Median(this System.Collections.Generic.IEnumerable<int>! source) -> double
-static System.Collections.Generic.EnumerableExtenstions.Median(this System.Collections.Generic.IEnumerable<long>! source) -> double
-static System.Collections.Generic.EnumerableExtenstions.Pairwise<T, TResult>(this System.Collections.Generic.IEnumerable<T>! source, System.Func<T, T, TResult>! resultSelector) -> System.Collections.Generic.IEnumerable<TResult>!
-static System.Collections.Generic.EnumerableExtenstions.Pairwise<T>(this System.Collections.Generic.IEnumerable<T>! source) -> System.Collections.Generic.IEnumerable<(T Previous, T Current)>!
-static System.Collections.Generic.EnumerableExtenstions.Partition<T>(this System.Collections.Generic.IEnumerable<T>! source, System.Func<T, bool>! predicate) -> (System.Collections.Generic.IReadOnlyList<T>! Matched, System.Collections.Generic.IReadOnlyList<T>! Unmatched)
-static System.Collections.Generic.EnumerableExtenstions.Percentile(this System.Collections.Generic.IEnumerable<decimal>! source, double percentile) -> decimal
-static System.Collections.Generic.EnumerableExtenstions.Percentile(this System.Collections.Generic.IEnumerable<double>! source, double percentile) -> double
-static System.Collections.Generic.EnumerableExtenstions.Percentile(this System.Collections.Generic.IEnumerable<int>! source, double percentile) -> double
-static System.Collections.Generic.EnumerableExtenstions.Percentile(this System.Collections.Generic.IEnumerable<long>! source, double percentile) -> double
-static System.Collections.Generic.EnumerableExtenstions.RecursiveJoin<TSource, TKey, TResult>(this System.Collections.Generic.IEnumerable<TSource>! source, System.Func<TSource, TKey>! parentKeySelector, System.Func<TSource, TKey>! childKeySelector, System.Func<TSource, int, int, System.Collections.Generic.IEnumerable<TResult>!, TResult>! resultSelector) -> System.Collections.Generic.IEnumerable<TResult>!
-static System.Collections.Generic.EnumerableExtenstions.RecursiveJoin<TSource, TKey, TResult>(this System.Collections.Generic.IEnumerable<TSource>! source, System.Func<TSource, TKey>! parentKeySelector, System.Func<TSource, TKey>! childKeySelector, System.Func<TSource, int, int, System.Collections.Generic.IEnumerable<TResult>!, TResult>! resultSelector, System.Collections.Generic.IComparer<TKey>? comparer) -> System.Collections.Generic.IEnumerable<TResult>!
-static System.Collections.Generic.EnumerableExtenstions.RecursiveJoin<TSource, TKey, TResult>(this System.Collections.Generic.IEnumerable<TSource>! source, System.Func<TSource, TKey>! parentKeySelector, System.Func<TSource, TKey>! childKeySelector, System.Func<TSource, int, System.Collections.Generic.IEnumerable<TResult>!, TResult>! resultSelector) -> System.Collections.Generic.IEnumerable<TResult>!
-static System.Collections.Generic.EnumerableExtenstions.RecursiveJoin<TSource, TKey, TResult>(this System.Collections.Generic.IEnumerable<TSource>! source, System.Func<TSource, TKey>! parentKeySelector, System.Func<TSource, TKey>! childKeySelector, System.Func<TSource, int, System.Collections.Generic.IEnumerable<TResult>!, TResult>! resultSelector, System.Collections.Generic.IComparer<TKey>? comparer) -> System.Collections.Generic.IEnumerable<TResult>!
-static System.Collections.Generic.EnumerableExtenstions.RecursiveJoin<TSource, TKey, TResult>(this System.Collections.Generic.IEnumerable<TSource>! source, System.Func<TSource, TKey>! parentKeySelector, System.Func<TSource, TKey>! childKeySelector, System.Func<TSource, System.Collections.Generic.IEnumerable<TResult>!, TResult>! resultSelector) -> System.Collections.Generic.IEnumerable<TResult>!
-static System.Collections.Generic.EnumerableExtenstions.RecursiveJoin<TSource, TKey, TResult>(this System.Collections.Generic.IEnumerable<TSource>! source, System.Func<TSource, TKey>! parentKeySelector, System.Func<TSource, TKey>! childKeySelector, System.Func<TSource, System.Collections.Generic.IEnumerable<TResult>!, TResult>! resultSelector, System.Collections.Generic.IComparer<TKey>? comparer) -> System.Collections.Generic.IEnumerable<TResult>!
-static System.Collections.Generic.EnumerableExtenstions.RecursiveSelect<TSource, TResult>(this System.Collections.Generic.IEnumerable<TSource>! source, System.Func<TSource, System.Collections.Generic.IEnumerable<TSource>?>! childSelector, System.Func<TSource, int, int, TResult>! selector) -> System.Collections.Generic.IEnumerable<TResult>!
-static System.Collections.Generic.EnumerableExtenstions.RecursiveSelect<TSource, TResult>(this System.Collections.Generic.IEnumerable<TSource>! source, System.Func<TSource, System.Collections.Generic.IEnumerable<TSource>?>! childSelector, System.Func<TSource, int, TResult>! selector) -> System.Collections.Generic.IEnumerable<TResult>!
-static System.Collections.Generic.EnumerableExtenstions.RecursiveSelect<TSource, TResult>(this System.Collections.Generic.IEnumerable<TSource>! source, System.Func<TSource, System.Collections.Generic.IEnumerable<TSource>?>! childSelector, System.Func<TSource, TResult>! selector) -> System.Collections.Generic.IEnumerable<TResult>!
-static System.Collections.Generic.EnumerableExtenstions.RecursiveSelect<TSource>(this System.Collections.Generic.IEnumerable<TSource>! source, System.Func<TSource, System.Collections.Generic.IEnumerable<TSource>?>! childSelector) -> System.Collections.Generic.IEnumerable<TSource>!
-static System.Collections.Generic.EnumerableExtenstions.Scan<T>(this System.Collections.Generic.IEnumerable<T>! source, System.Func<T, T, T>! accumulator) -> System.Collections.Generic.IEnumerable<T>!
-static System.Collections.Generic.EnumerableExtenstions.Scan<TSource, TAccumulate>(this System.Collections.Generic.IEnumerable<TSource>! source, TAccumulate seed, System.Func<TAccumulate, TSource, TAccumulate>! accumulator) -> System.Collections.Generic.IEnumerable<TAccumulate>!
-static System.Collections.Generic.EnumerableExtenstions.SelectAsync<TSource, TResult>(this System.Collections.Generic.IEnumerable<TSource>! source, System.Func<TSource, System.Threading.CancellationToken, System.Threading.Tasks.Task<TResult>!>! selector, int maxConcurrency, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<TResult[]!>!
-static System.Collections.Generic.EnumerableExtenstions.SelectAsync<TSource, TResult>(this System.Collections.Generic.IEnumerable<TSource>! source, System.Func<TSource, System.Threading.Tasks.Task<TResult>!>! selector, int maxConcurrency) -> System.Threading.Tasks.Task<TResult[]!>!
-static System.Collections.Generic.EnumerableExtenstions.Split<TSource>(this TSource[]! source, int size) -> System.Collections.Generic.IEnumerable<System.Collections.Generic.IEnumerable<TSource>!>!
-static System.Collections.Generic.EnumerableExtenstions.StandardDeviation(this System.Collections.Generic.IEnumerable<decimal>! source) -> double
-static System.Collections.Generic.EnumerableExtenstions.StandardDeviation(this System.Collections.Generic.IEnumerable<double>! source) -> double
-static System.Collections.Generic.EnumerableExtenstions.StandardDeviation(this System.Collections.Generic.IEnumerable<int>! source) -> double
-static System.Collections.Generic.EnumerableExtenstions.StandardDeviation(this System.Collections.Generic.IEnumerable<long>! source) -> double
-static System.Collections.Generic.EnumerableExtenstions.ToCsv<T>(this System.Collections.Generic.IEnumerable<T>! source, char separator = ',', bool protectFormulas = true) -> string!
-static System.Collections.Generic.EnumerableExtenstions.ToHtmlTable<TSource>(this System.Collections.Generic.IEnumerable<TSource>! source) -> string!
-static System.Collections.Generic.EnumerableExtenstions.ToMarkdownTable<T>(this System.Collections.Generic.IEnumerable<T>! source) -> string!
-static System.Collections.Generic.EnumerableExtenstions.TopologicalSort<T>(this System.Collections.Generic.IEnumerable<T>! source, System.Func<T, System.Collections.Generic.IEnumerable<T>?>! dependenciesSelector, System.Collections.Generic.IEqualityComparer<T>? comparer = null) -> System.Collections.Generic.IReadOnlyList<T>!
-static System.Collections.Generic.EnumerableExtenstions.ToTable<T>(this System.Collections.Generic.IEnumerable<T>! source) -> string!
-static System.Collections.Generic.EnumerableExtenstions.ToTreeString<T>(this System.Collections.Generic.IEnumerable<T>! roots, System.Func<T, System.Collections.Generic.IEnumerable<T>?>! childrenSelector, System.Func<T, string?>! labelSelector) -> string!
-static System.Collections.Generic.EnumerableExtenstions.ToTreeString<T>(this T root, System.Func<T, System.Collections.Generic.IEnumerable<T>?>! childrenSelector, System.Func<T, string?>! labelSelector) -> string!
-static System.Collections.Generic.EnumerableExtenstions.Union<TSource>(this System.Collections.Generic.IEnumerable<TSource>! source, TSource item) -> System.Collections.Generic.IEnumerable<TSource>!
-static System.Collections.Generic.EnumerableExtenstions.WhereIf<T>(this System.Collections.Generic.IEnumerable<T>! source, bool condition, System.Func<T, bool>! predicate) -> System.Collections.Generic.IEnumerable<T>!
-static System.Collections.Generic.EnumerableExtenstions.Window<T>(this System.Collections.Generic.IEnumerable<T>! source, int size) -> System.Collections.Generic.IEnumerable<System.Collections.Generic.IReadOnlyList<T>!>!
+static System.Collections.Generic.EnumerableExtensions.AllIn<TSource>(this System.Collections.Generic.IEnumerable<TSource>! source, params TSource[]! target) -> bool
+static System.Collections.Generic.EnumerableExtensions.AllIn<TSource>(this System.Collections.Generic.IEnumerable<TSource>! source, System.Collections.Generic.IEnumerable<TSource>! target, System.Collections.Generic.IEqualityComparer<TSource>? comparer) -> bool
+static System.Collections.Generic.EnumerableExtensions.CartesianProduct<T1, T2, TResult>(this System.Collections.Generic.IEnumerable<T1>! source, System.Collections.Generic.IEnumerable<T2>! other, System.Func<T1, T2, TResult>! resultSelector) -> System.Collections.Generic.IEnumerable<TResult>!
+static System.Collections.Generic.EnumerableExtensions.CartesianProduct<T1, T2>(this System.Collections.Generic.IEnumerable<T1>! source, System.Collections.Generic.IEnumerable<T2>! other) -> System.Collections.Generic.IEnumerable<(T1 First, T2 Second)>!
+static System.Collections.Generic.EnumerableExtensions.ClosestMatch(this System.Collections.Generic.IEnumerable<string!>! candidates, string! input) -> string?
+static System.Collections.Generic.EnumerableExtensions.ClosestMatch(this System.Collections.Generic.IEnumerable<string!>! candidates, string! input, double minSimilarity) -> string?
+static System.Collections.Generic.EnumerableExtensions.ContainsAll<T>(this System.Collections.Generic.IEnumerable<T>! source, params T[]! target) -> bool
+static System.Collections.Generic.EnumerableExtensions.ContainsAll<T>(this System.Collections.Generic.IEnumerable<T>! source, System.Collections.Generic.IEnumerable<T>! target, System.Collections.Generic.IEqualityComparer<T>? comparer) -> bool
+static System.Collections.Generic.EnumerableExtensions.DiffWith<T, TKey>(this System.Collections.Generic.IEnumerable<T>! oldItems, System.Collections.Generic.IEnumerable<T>! newItems, System.Func<T, TKey>! keySelector, System.Collections.Generic.IEqualityComparer<T>? valueComparer = null, System.Collections.Generic.IEqualityComparer<TKey>? keyComparer = null) -> System.Collections.Generic.CollectionDiff<T>!
+static System.Collections.Generic.EnumerableExtensions.DistinctUntilChanged<T, TKey>(this System.Collections.Generic.IEnumerable<T>! source, System.Func<T, TKey>! keySelector, System.Collections.Generic.IEqualityComparer<TKey>? comparer = null) -> System.Collections.Generic.IEnumerable<T>!
+static System.Collections.Generic.EnumerableExtensions.DistinctUntilChanged<T>(this System.Collections.Generic.IEnumerable<T>! source) -> System.Collections.Generic.IEnumerable<T>!
+static System.Collections.Generic.EnumerableExtensions.GroupAdjacent<T, TKey>(this System.Collections.Generic.IEnumerable<T>! source, System.Func<T, TKey>! keySelector) -> System.Collections.Generic.IEnumerable<(TKey Key, System.Collections.Generic.IReadOnlyList<T>! Items)>!
+static System.Collections.Generic.EnumerableExtensions.IsEmpty<TSource>(this System.Collections.Generic.IEnumerable<TSource>! source) -> bool
+static System.Collections.Generic.EnumerableExtensions.MatchAll<TSource>(this System.Collections.Generic.IEnumerable<TSource>! source, params TSource[]! target) -> bool
+static System.Collections.Generic.EnumerableExtensions.MatchAll<TSource>(this System.Collections.Generic.IEnumerable<TSource>! source, System.Collections.Generic.IEnumerable<TSource>! target, System.Collections.Generic.IEqualityComparer<TSource>? comparer) -> bool
+static System.Collections.Generic.EnumerableExtensions.MatchAny<TSource>(this System.Collections.Generic.IEnumerable<TSource>! source, params TSource[]! target) -> bool
+static System.Collections.Generic.EnumerableExtensions.MatchAny<TSource>(this System.Collections.Generic.IEnumerable<TSource>! source, System.Collections.Generic.IEnumerable<TSource>! target, System.Collections.Generic.IEqualityComparer<TSource>? comparer) -> bool
+static System.Collections.Generic.EnumerableExtensions.Median(this System.Collections.Generic.IEnumerable<decimal>! source) -> decimal
+static System.Collections.Generic.EnumerableExtensions.Median(this System.Collections.Generic.IEnumerable<double>! source) -> double
+static System.Collections.Generic.EnumerableExtensions.Median(this System.Collections.Generic.IEnumerable<int>! source) -> double
+static System.Collections.Generic.EnumerableExtensions.Median(this System.Collections.Generic.IEnumerable<long>! source) -> double
+static System.Collections.Generic.EnumerableExtensions.Pairwise<T, TResult>(this System.Collections.Generic.IEnumerable<T>! source, System.Func<T, T, TResult>! resultSelector) -> System.Collections.Generic.IEnumerable<TResult>!
+static System.Collections.Generic.EnumerableExtensions.Pairwise<T>(this System.Collections.Generic.IEnumerable<T>! source) -> System.Collections.Generic.IEnumerable<(T Previous, T Current)>!
+static System.Collections.Generic.EnumerableExtensions.Partition<T>(this System.Collections.Generic.IEnumerable<T>! source, System.Func<T, bool>! predicate) -> (System.Collections.Generic.IReadOnlyList<T>! Matched, System.Collections.Generic.IReadOnlyList<T>! Unmatched)
+static System.Collections.Generic.EnumerableExtensions.Percentile(this System.Collections.Generic.IEnumerable<decimal>! source, double percentile) -> decimal
+static System.Collections.Generic.EnumerableExtensions.Percentile(this System.Collections.Generic.IEnumerable<double>! source, double percentile) -> double
+static System.Collections.Generic.EnumerableExtensions.Percentile(this System.Collections.Generic.IEnumerable<int>! source, double percentile) -> double
+static System.Collections.Generic.EnumerableExtensions.Percentile(this System.Collections.Generic.IEnumerable<long>! source, double percentile) -> double
+static System.Collections.Generic.EnumerableExtensions.RecursiveJoin<TSource, TKey, TResult>(this System.Collections.Generic.IEnumerable<TSource>! source, System.Func<TSource, TKey>! parentKeySelector, System.Func<TSource, TKey>! childKeySelector, System.Func<TSource, int, int, System.Collections.Generic.IEnumerable<TResult>!, TResult>! resultSelector) -> System.Collections.Generic.IEnumerable<TResult>!
+static System.Collections.Generic.EnumerableExtensions.RecursiveJoin<TSource, TKey, TResult>(this System.Collections.Generic.IEnumerable<TSource>! source, System.Func<TSource, TKey>! parentKeySelector, System.Func<TSource, TKey>! childKeySelector, System.Func<TSource, int, int, System.Collections.Generic.IEnumerable<TResult>!, TResult>! resultSelector, System.Collections.Generic.IComparer<TKey>? comparer) -> System.Collections.Generic.IEnumerable<TResult>!
+static System.Collections.Generic.EnumerableExtensions.RecursiveJoin<TSource, TKey, TResult>(this System.Collections.Generic.IEnumerable<TSource>! source, System.Func<TSource, TKey>! parentKeySelector, System.Func<TSource, TKey>! childKeySelector, System.Func<TSource, int, System.Collections.Generic.IEnumerable<TResult>!, TResult>! resultSelector) -> System.Collections.Generic.IEnumerable<TResult>!
+static System.Collections.Generic.EnumerableExtensions.RecursiveJoin<TSource, TKey, TResult>(this System.Collections.Generic.IEnumerable<TSource>! source, System.Func<TSource, TKey>! parentKeySelector, System.Func<TSource, TKey>! childKeySelector, System.Func<TSource, int, System.Collections.Generic.IEnumerable<TResult>!, TResult>! resultSelector, System.Collections.Generic.IComparer<TKey>? comparer) -> System.Collections.Generic.IEnumerable<TResult>!
+static System.Collections.Generic.EnumerableExtensions.RecursiveJoin<TSource, TKey, TResult>(this System.Collections.Generic.IEnumerable<TSource>! source, System.Func<TSource, TKey>! parentKeySelector, System.Func<TSource, TKey>! childKeySelector, System.Func<TSource, System.Collections.Generic.IEnumerable<TResult>!, TResult>! resultSelector) -> System.Collections.Generic.IEnumerable<TResult>!
+static System.Collections.Generic.EnumerableExtensions.RecursiveJoin<TSource, TKey, TResult>(this System.Collections.Generic.IEnumerable<TSource>! source, System.Func<TSource, TKey>! parentKeySelector, System.Func<TSource, TKey>! childKeySelector, System.Func<TSource, System.Collections.Generic.IEnumerable<TResult>!, TResult>! resultSelector, System.Collections.Generic.IComparer<TKey>? comparer) -> System.Collections.Generic.IEnumerable<TResult>!
+static System.Collections.Generic.EnumerableExtensions.RecursiveSelect<TSource, TResult>(this System.Collections.Generic.IEnumerable<TSource>! source, System.Func<TSource, System.Collections.Generic.IEnumerable<TSource>?>! childSelector, System.Func<TSource, int, int, TResult>! selector) -> System.Collections.Generic.IEnumerable<TResult>!
+static System.Collections.Generic.EnumerableExtensions.RecursiveSelect<TSource, TResult>(this System.Collections.Generic.IEnumerable<TSource>! source, System.Func<TSource, System.Collections.Generic.IEnumerable<TSource>?>! childSelector, System.Func<TSource, int, TResult>! selector) -> System.Collections.Generic.IEnumerable<TResult>!
+static System.Collections.Generic.EnumerableExtensions.RecursiveSelect<TSource, TResult>(this System.Collections.Generic.IEnumerable<TSource>! source, System.Func<TSource, System.Collections.Generic.IEnumerable<TSource>?>! childSelector, System.Func<TSource, TResult>! selector) -> System.Collections.Generic.IEnumerable<TResult>!
+static System.Collections.Generic.EnumerableExtensions.RecursiveSelect<TSource>(this System.Collections.Generic.IEnumerable<TSource>! source, System.Func<TSource, System.Collections.Generic.IEnumerable<TSource>?>! childSelector) -> System.Collections.Generic.IEnumerable<TSource>!
+static System.Collections.Generic.EnumerableExtensions.Scan<T>(this System.Collections.Generic.IEnumerable<T>! source, System.Func<T, T, T>! accumulator) -> System.Collections.Generic.IEnumerable<T>!
+static System.Collections.Generic.EnumerableExtensions.Scan<TSource, TAccumulate>(this System.Collections.Generic.IEnumerable<TSource>! source, TAccumulate seed, System.Func<TAccumulate, TSource, TAccumulate>! accumulator) -> System.Collections.Generic.IEnumerable<TAccumulate>!
+static System.Collections.Generic.EnumerableExtensions.SelectAsync<TSource, TResult>(this System.Collections.Generic.IEnumerable<TSource>! source, System.Func<TSource, System.Threading.CancellationToken, System.Threading.Tasks.Task<TResult>!>! selector, int maxConcurrency, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<TResult[]!>!
+static System.Collections.Generic.EnumerableExtensions.SelectAsync<TSource, TResult>(this System.Collections.Generic.IEnumerable<TSource>! source, System.Func<TSource, System.Threading.Tasks.Task<TResult>!>! selector, int maxConcurrency) -> System.Threading.Tasks.Task<TResult[]!>!
+static System.Collections.Generic.EnumerableExtensions.Split<TSource>(this TSource[]! source, int size) -> System.Collections.Generic.IEnumerable<System.Collections.Generic.IEnumerable<TSource>!>!
+static System.Collections.Generic.EnumerableExtensions.StandardDeviation(this System.Collections.Generic.IEnumerable<decimal>! source) -> double
+static System.Collections.Generic.EnumerableExtensions.StandardDeviation(this System.Collections.Generic.IEnumerable<double>! source) -> double
+static System.Collections.Generic.EnumerableExtensions.StandardDeviation(this System.Collections.Generic.IEnumerable<int>! source) -> double
+static System.Collections.Generic.EnumerableExtensions.StandardDeviation(this System.Collections.Generic.IEnumerable<long>! source) -> double
+static System.Collections.Generic.EnumerableExtensions.ToCsv<T>(this System.Collections.Generic.IEnumerable<T>! source, char separator = ',', bool protectFormulas = true) -> string!
+static System.Collections.Generic.EnumerableExtensions.ToHtmlTable<TSource>(this System.Collections.Generic.IEnumerable<TSource>! source) -> string!
+static System.Collections.Generic.EnumerableExtensions.ToMarkdownTable<T>(this System.Collections.Generic.IEnumerable<T>! source) -> string!
+static System.Collections.Generic.EnumerableExtensions.TopologicalSort<T>(this System.Collections.Generic.IEnumerable<T>! source, System.Func<T, System.Collections.Generic.IEnumerable<T>?>! dependenciesSelector, System.Collections.Generic.IEqualityComparer<T>? comparer = null) -> System.Collections.Generic.IReadOnlyList<T>!
+static System.Collections.Generic.EnumerableExtensions.ToTable<T>(this System.Collections.Generic.IEnumerable<T>! source) -> string!
+static System.Collections.Generic.EnumerableExtensions.ToTreeString<T>(this System.Collections.Generic.IEnumerable<T>! roots, System.Func<T, System.Collections.Generic.IEnumerable<T>?>! childrenSelector, System.Func<T, string?>! labelSelector) -> string!
+static System.Collections.Generic.EnumerableExtensions.ToTreeString<T>(this T root, System.Func<T, System.Collections.Generic.IEnumerable<T>?>! childrenSelector, System.Func<T, string?>! labelSelector) -> string!
+static System.Collections.Generic.EnumerableExtensions.Union<TSource>(this System.Collections.Generic.IEnumerable<TSource>! source, TSource item) -> System.Collections.Generic.IEnumerable<TSource>!
+static System.Collections.Generic.EnumerableExtensions.WhereIf<T>(this System.Collections.Generic.IEnumerable<T>! source, bool condition, System.Func<T, bool>! predicate) -> System.Collections.Generic.IEnumerable<T>!
+static System.Collections.Generic.EnumerableExtensions.Window<T>(this System.Collections.Generic.IEnumerable<T>! source, int size) -> System.Collections.Generic.IEnumerable<System.Collections.Generic.IReadOnlyList<T>!>!
 static System.Collections.Generic.ListExtensions.AddFirst<T>(this System.Collections.Generic.IList<T>! source, T item) -> void
 static System.Collections.Generic.ListExtensions.AddLast<T>(this System.Collections.Generic.IList<T>! source, T item) -> void
 static System.Collections.Generic.ListExtensions.Deconstruct<T>(this System.Collections.Generic.IList<T>! source, out T first, out T second) -> void
@@ -171,84 +171,84 @@ static System.RangeExtensions.Where(this System.Range range, System.Func<int, bo
 static System.Reflection.ObjectExtensions.GetPropertyValue(this object! target, string! propertyName) -> object?
 static System.Reflection.ObjectExtensions.GetPropertyValue<T>(this object! target, string! propertyName) -> T?
 static System.Reflection.ObjectExtensions.SetPropertyValue(this object! target, object? value, string! propertyName) -> void
-static System.StringExtentions.Between(this string! str, string! start, string! end, System.StringComparison comparisonType = System.StringComparison.Ordinal) -> string?
-static System.StringExtentions.Compress(this string! text) -> string!
-static System.StringExtentions.Contains(this string? str, params string![]! toCheck) -> bool
-static System.StringExtentions.ContainsAny(this string? str, System.StringComparison comparison, params string![]! toCheck) -> bool
-static System.StringExtentions.ContainsIgnoreCase(this string? str, params string![]! toCheck) -> bool
-static System.StringExtentions.ContainsIgnoreCase(this string? str, string! toCheck) -> bool
-static System.StringExtentions.ContainsIgnoreCase(this string? str, System.StringComparison comp, params string![]! toCheck) -> bool
-static System.StringExtentions.ContainsIgnoreCase(this string? str, System.StringComparison comp, string! toCheck) -> bool
-static System.StringExtentions.Decompress(this string! compressed, long maxDecompressedBytes = 67108864) -> string!
-static System.StringExtentions.EndsWith(this string? str, params string![]! toCheck) -> bool
-static System.StringExtentions.EndsWithIgnoreCase(this string? str, params string![]! toCheck) -> bool
-static System.StringExtentions.EndsWithIgnoreCase(this string? str, string! toCheck) -> bool
-static System.StringExtentions.EnsureEndsWith(this string! str, char c, System.StringComparison comparisonType = System.StringComparison.Ordinal) -> string!
-static System.StringExtentions.EnsureStartsWith(this string! str, char c, System.StringComparison comparisonType = System.StringComparison.Ordinal) -> string!
-static System.StringExtentions.EqualsIgnoreCase(this string? str, string? toCheck) -> bool
-static System.StringExtentions.ExtractEmails(this string! text) -> System.Collections.Generic.IReadOnlyList<string!>!
-static System.StringExtentions.ExtractUrls(this string! text) -> System.Collections.Generic.IReadOnlyList<string!>!
-static System.StringExtentions.ExtractWith(this string! text, string! template) -> System.Collections.Generic.IReadOnlyDictionary<string!, string!>?
-static System.StringExtentions.FirstCharToUpper(this string! input) -> string!
-static System.StringExtentions.FormatWith(this string! template, object! source, System.IFormatProvider? provider = null) -> string!
-static System.StringExtentions.FromJson<T>(this string! json, System.Text.Json.JsonSerializerOptions? options = null) -> T?
-static System.StringExtentions.FromRoman(this string! roman) -> int
-static System.StringExtentions.FromShortId(this string! shortId) -> System.Guid
-static System.StringExtentions.GetBytes(this string! str) -> byte[]!
-static System.StringExtentions.GetBytes(this string! str, System.Text.Encoding! encoding) -> byte[]!
-static System.StringExtentions.IsBase64(this string? base64String) -> bool
-static System.StringExtentions.IsNullOrEmpty(this string? str) -> bool
-static System.StringExtentions.IsNullOrWhiteSpace(this string? str) -> bool
-static System.StringExtentions.IsValidCreditCard(this string? number) -> bool
-static System.StringExtentions.Left(this string! str, int len) -> string!
-static System.StringExtentions.LevenshteinDistance(this string! str, string! other, bool ignoreCase = false) -> int
-static System.StringExtentions.Mask(this string! str, int keepStart = 0, int keepEnd = 4, char maskChar = '*') -> string!
-static System.StringExtentions.MaskEmail(this string! email, char maskChar = '*') -> string!
-static System.StringExtentions.NormalizeLineEndings(this string! str) -> string!
-static System.StringExtentions.NthIndexOf(this string! str, char c, int n) -> int
-static System.StringExtentions.Pluralize(this string! word) -> string!
-static System.StringExtentions.ReadingTime(this string! text) -> System.TimeSpan
-static System.StringExtentions.ReadingTime(this string! text, int wordsPerMinute) -> System.TimeSpan
-static System.StringExtentions.RemoveDiacritics(this string! str) -> string!
-static System.StringExtentions.RemovePostFix(this string? str, params string![]! postFixes) -> string?
-static System.StringExtentions.RemovePostFix(this string? str, System.StringComparison comparisonType, params string![]! postFixes) -> string?
-static System.StringExtentions.RemovePreFix(this string? str, params string![]! preFixes) -> string?
-static System.StringExtentions.RemovePreFix(this string? str, System.StringComparison comparisonType, params string![]! preFixes) -> string?
-static System.StringExtentions.ReplaceFirst(this string! str, string! search, string? replace, System.StringComparison comparisonType = System.StringComparison.Ordinal) -> string!
-static System.StringExtentions.ReverseText(this string! text) -> string!
-static System.StringExtentions.Right(this string! str, int len) -> string!
-static System.StringExtentions.Similarity(this string! str, string! other, bool ignoreCase = false) -> double
-static System.StringExtentions.Split(this string! str, string! separator) -> string![]!
-static System.StringExtentions.Split(this string! str, string! separator, System.StringSplitOptions options) -> string![]!
-static System.StringExtentions.SplitToLines(this string! str) -> string![]!
-static System.StringExtentions.SplitToLines(this string! str, System.StringSplitOptions options) -> string![]!
-static System.StringExtentions.SplitWords(this string! str) -> string![]!
-static System.StringExtentions.StartsWith(this string? str, params string![]! toCheck) -> bool
-static System.StringExtentions.StartsWithIgnoreCase(this string? str, params string![]! toCheck) -> bool
-static System.StringExtentions.StartsWithIgnoreCase(this string? str, string! toCheck) -> bool
-static System.StringExtentions.ToByteCount(this string! text) -> long
-static System.StringExtentions.ToCamelCase(this string? str, bool useCurrentCulture = false) -> string?
-static System.StringExtentions.ToCamelCase(this string? str, bool useCurrentCulture, bool handleAbbreviations) -> string?
-static System.StringExtentions.ToConstantCase(this string? str, bool useCurrentCulture = false) -> string?
-static System.StringExtentions.ToEnum<T>(this string! value) -> T
-static System.StringExtentions.ToEnum<T>(this string! value, bool ignoreCase) -> T
-static System.StringExtentions.ToKebabCase(this string? str, bool useCurrentCulture = false) -> string?
-static System.StringExtentions.ToMd5(this string! str) -> string!
-static System.StringExtentions.ToPascalCase(this string? str, bool useCurrentCulture = false) -> string?
-static System.StringExtentions.ToQuantity(this string! word, int count) -> string!
-static System.StringExtentions.ToSentenceCase(this string? str, bool useCurrentCulture = false) -> string?
-static System.StringExtentions.ToSha256(this string! str) -> string!
-static System.StringExtentions.ToSlug(this string! str, int? maxLength = null) -> string!
-static System.StringExtentions.ToSnakeCase(this string? str, bool useCurrentCulture = false) -> string?
-static System.StringExtentions.ToTimeSpan(this string! text) -> System.TimeSpan
-static System.StringExtentions.ToTitleCase(this string? str, bool useCurrentCulture = false) -> string?
-static System.StringExtentions.ToTrainCase(this string? str, bool useCurrentCulture = false) -> string?
-static System.StringExtentions.Truncate(this string? str, int maxLength) -> string?
-static System.StringExtentions.TruncateFromBeginning(this string? str, int maxLength) -> string?
-static System.StringExtentions.TruncateWithPostfix(this string? str, int maxLength) -> string?
-static System.StringExtentions.TruncateWithPostfix(this string? str, int maxLength, string! postfix) -> string?
-static System.StringExtentions.WordCount(this string! text) -> int
-static System.StringExtentions.Wrap(this string! text, int width) -> string!
+static System.StringExtensions.Between(this string! str, string! start, string! end, System.StringComparison comparisonType = System.StringComparison.Ordinal) -> string?
+static System.StringExtensions.Compress(this string! text) -> string!
+static System.StringExtensions.Contains(this string? str, params string![]! toCheck) -> bool
+static System.StringExtensions.ContainsAny(this string? str, System.StringComparison comparison, params string![]! toCheck) -> bool
+static System.StringExtensions.ContainsIgnoreCase(this string? str, params string![]! toCheck) -> bool
+static System.StringExtensions.ContainsIgnoreCase(this string? str, string! toCheck) -> bool
+static System.StringExtensions.ContainsIgnoreCase(this string? str, System.StringComparison comp, params string![]! toCheck) -> bool
+static System.StringExtensions.ContainsIgnoreCase(this string? str, System.StringComparison comp, string! toCheck) -> bool
+static System.StringExtensions.Decompress(this string! compressed, long maxDecompressedBytes = 67108864) -> string!
+static System.StringExtensions.EndsWith(this string? str, params string![]! toCheck) -> bool
+static System.StringExtensions.EndsWithIgnoreCase(this string? str, params string![]! toCheck) -> bool
+static System.StringExtensions.EndsWithIgnoreCase(this string? str, string! toCheck) -> bool
+static System.StringExtensions.EnsureEndsWith(this string! str, char c, System.StringComparison comparisonType = System.StringComparison.Ordinal) -> string!
+static System.StringExtensions.EnsureStartsWith(this string! str, char c, System.StringComparison comparisonType = System.StringComparison.Ordinal) -> string!
+static System.StringExtensions.EqualsIgnoreCase(this string? str, string? toCheck) -> bool
+static System.StringExtensions.ExtractEmails(this string! text) -> System.Collections.Generic.IReadOnlyList<string!>!
+static System.StringExtensions.ExtractUrls(this string! text) -> System.Collections.Generic.IReadOnlyList<string!>!
+static System.StringExtensions.ExtractWith(this string! text, string! template) -> System.Collections.Generic.IReadOnlyDictionary<string!, string!>?
+static System.StringExtensions.FirstCharToUpper(this string! input) -> string!
+static System.StringExtensions.FormatWith(this string! template, object! source, System.IFormatProvider? provider = null) -> string!
+static System.StringExtensions.FromJson<T>(this string! json, System.Text.Json.JsonSerializerOptions? options = null) -> T?
+static System.StringExtensions.FromRoman(this string! roman) -> int
+static System.StringExtensions.FromShortId(this string! shortId) -> System.Guid
+static System.StringExtensions.GetBytes(this string! str) -> byte[]!
+static System.StringExtensions.GetBytes(this string! str, System.Text.Encoding! encoding) -> byte[]!
+static System.StringExtensions.IsBase64(this string? base64String) -> bool
+static System.StringExtensions.IsNullOrEmpty(this string? str) -> bool
+static System.StringExtensions.IsNullOrWhiteSpace(this string? str) -> bool
+static System.StringExtensions.IsValidCreditCard(this string? number) -> bool
+static System.StringExtensions.Left(this string! str, int len) -> string!
+static System.StringExtensions.LevenshteinDistance(this string! str, string! other, bool ignoreCase = false) -> int
+static System.StringExtensions.Mask(this string! str, int keepStart = 0, int keepEnd = 4, char maskChar = '*') -> string!
+static System.StringExtensions.MaskEmail(this string! email, char maskChar = '*') -> string!
+static System.StringExtensions.NormalizeLineEndings(this string! str) -> string!
+static System.StringExtensions.NthIndexOf(this string! str, char c, int n) -> int
+static System.StringExtensions.Pluralize(this string! word) -> string!
+static System.StringExtensions.ReadingTime(this string! text) -> System.TimeSpan
+static System.StringExtensions.ReadingTime(this string! text, int wordsPerMinute) -> System.TimeSpan
+static System.StringExtensions.RemoveDiacritics(this string! str) -> string!
+static System.StringExtensions.RemovePostFix(this string? str, params string![]! postFixes) -> string?
+static System.StringExtensions.RemovePostFix(this string? str, System.StringComparison comparisonType, params string![]! postFixes) -> string?
+static System.StringExtensions.RemovePreFix(this string? str, params string![]! preFixes) -> string?
+static System.StringExtensions.RemovePreFix(this string? str, System.StringComparison comparisonType, params string![]! preFixes) -> string?
+static System.StringExtensions.ReplaceFirst(this string! str, string! search, string? replace, System.StringComparison comparisonType = System.StringComparison.Ordinal) -> string!
+static System.StringExtensions.ReverseText(this string! text) -> string!
+static System.StringExtensions.Right(this string! str, int len) -> string!
+static System.StringExtensions.Similarity(this string! str, string! other, bool ignoreCase = false) -> double
+static System.StringExtensions.Split(this string! str, string! separator) -> string![]!
+static System.StringExtensions.Split(this string! str, string! separator, System.StringSplitOptions options) -> string![]!
+static System.StringExtensions.SplitToLines(this string! str) -> string![]!
+static System.StringExtensions.SplitToLines(this string! str, System.StringSplitOptions options) -> string![]!
+static System.StringExtensions.SplitWords(this string! str) -> string![]!
+static System.StringExtensions.StartsWith(this string? str, params string![]! toCheck) -> bool
+static System.StringExtensions.StartsWithIgnoreCase(this string? str, params string![]! toCheck) -> bool
+static System.StringExtensions.StartsWithIgnoreCase(this string? str, string! toCheck) -> bool
+static System.StringExtensions.ToByteCount(this string! text) -> long
+static System.StringExtensions.ToCamelCase(this string? str, bool useCurrentCulture = false) -> string?
+static System.StringExtensions.ToCamelCase(this string? str, bool useCurrentCulture, bool handleAbbreviations) -> string?
+static System.StringExtensions.ToConstantCase(this string? str, bool useCurrentCulture = false) -> string?
+static System.StringExtensions.ToEnum<T>(this string! value) -> T
+static System.StringExtensions.ToEnum<T>(this string! value, bool ignoreCase) -> T
+static System.StringExtensions.ToKebabCase(this string? str, bool useCurrentCulture = false) -> string?
+static System.StringExtensions.ToMd5(this string! str) -> string!
+static System.StringExtensions.ToPascalCase(this string? str, bool useCurrentCulture = false) -> string?
+static System.StringExtensions.ToQuantity(this string! word, int count) -> string!
+static System.StringExtensions.ToSentenceCase(this string? str, bool useCurrentCulture = false) -> string?
+static System.StringExtensions.ToSha256(this string! str) -> string!
+static System.StringExtensions.ToSlug(this string! str, int? maxLength = null) -> string!
+static System.StringExtensions.ToSnakeCase(this string? str, bool useCurrentCulture = false) -> string?
+static System.StringExtensions.ToTimeSpan(this string! text) -> System.TimeSpan
+static System.StringExtensions.ToTitleCase(this string? str, bool useCurrentCulture = false) -> string?
+static System.StringExtensions.ToTrainCase(this string? str, bool useCurrentCulture = false) -> string?
+static System.StringExtensions.Truncate(this string? str, int maxLength) -> string?
+static System.StringExtensions.TruncateFromBeginning(this string? str, int maxLength) -> string?
+static System.StringExtensions.TruncateWithPostfix(this string? str, int maxLength) -> string?
+static System.StringExtensions.TruncateWithPostfix(this string? str, int maxLength, string! postfix) -> string?
+static System.StringExtensions.WordCount(this string! text) -> int
+static System.StringExtensions.Wrap(this string! text, int width) -> string!
 static System.Threading.SemaphoreSlimExtensions.Lock(this System.Threading.SemaphoreSlim! semaphore, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.IDisposable!
 static System.Threading.SemaphoreSlimExtensions.LockAsync(this System.Threading.SemaphoreSlim! semaphore, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<System.IDisposable!>!
 static System.Threading.Tasks.AsyncExtensions.FirstSuccessful<T>(this System.Collections.Generic.IEnumerable<System.Threading.Tasks.Task<T>!>! tasks) -> System.Threading.Tasks.Task<T>!
@@ -312,7 +312,7 @@ System.Collections.Generic.CyclicDependencyException
 System.Collections.Generic.CyclicDependencyException.Cycle.get -> System.Collections.Generic.IReadOnlyList<object!>!
 System.Collections.Generic.CyclicDependencyException.CyclicDependencyException(System.Collections.Generic.IReadOnlyList<object!>! cycle) -> void
 System.Collections.Generic.DictionaryExtensions
-System.Collections.Generic.EnumerableExtenstions
+System.Collections.Generic.EnumerableExtensions
 System.Collections.Generic.ListExtensions
 System.Collections.Specialized.NameValueCollectionExtensions
 System.ComparableExtensions
@@ -338,7 +338,7 @@ System.RangeExtensions.RangeEnumerator.Current.get -> int
 System.RangeExtensions.RangeEnumerator.MoveNext() -> bool
 System.RangeExtensions.RangeEnumerator.RangeEnumerator() -> void
 System.Reflection.ObjectExtensions
-System.StringExtentions
+System.StringExtensions
 System.Threading.SemaphoreSlimExtensions
 System.Threading.Tasks.AsyncExtensions
 System.Threading.Tasks.AwaitableExtensions

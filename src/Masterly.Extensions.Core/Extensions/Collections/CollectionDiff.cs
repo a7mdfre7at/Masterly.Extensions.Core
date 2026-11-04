@@ -3,7 +3,7 @@ using Masterly.Extensions.Core.Internal;
 namespace System.Collections.Generic;
 
 /// <summary>
-/// The result of <see cref="EnumerableExtenstions.DiffWith{T, TKey}"/>: how a collection changed between two versions.
+/// The result of <see cref="EnumerableExtensions.DiffWith{T, TKey}"/>: how a collection changed between two versions.
 /// </summary>
 /// <typeparam name="T">The item type.</typeparam>
 public sealed class CollectionDiff<T>

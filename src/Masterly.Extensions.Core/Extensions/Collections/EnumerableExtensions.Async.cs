@@ -5,7 +5,7 @@ using Masterly.Extensions.Core.Internal;
 
 namespace System.Collections.Generic;
 
-public static partial class EnumerableExtenstions
+public static partial class EnumerableExtensions
 {
     /// <summary>
     /// Runs an async operation for every item with at most <paramref name="maxConcurrency"/> running at once,

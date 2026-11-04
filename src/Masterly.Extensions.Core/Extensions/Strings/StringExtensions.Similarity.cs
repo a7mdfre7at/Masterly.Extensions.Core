@@ -2,7 +2,7 @@ using Masterly.Extensions.Core.Internal;
 
 namespace System;
 
-public static partial class StringExtentions
+public static partial class StringExtensions
 {
     /// <summary>
     /// Counts the single-character edits (insert, delete, replace) needed to turn one string into the other.

@@ -3,7 +3,7 @@ using Masterly.Extensions.Core.Internal;
 
 namespace System.Collections.Generic;
 
-public static partial class EnumerableExtenstions
+public static partial class EnumerableExtensions
 {
     private const double DefaultMinSimilarity = 0.5;
 
@@ -118,7 +118,7 @@ public static partial class EnumerableExtenstions
 
     /// <summary>
     /// Finds the candidate most similar to <paramref name="input"/> (case-insensitive), for
-    /// "did you mean ...?" messages. Uses <see cref="StringExtentions.Similarity"/>.
+    /// "did you mean ...?" messages. Uses <see cref="StringExtensions.Similarity"/>.
     /// </summary>
     /// <example><c>commands.ClosestMatch("statsu")</c> returns <c>"status"</c>.</example>
     /// <param name="candidates">The known values.</param>

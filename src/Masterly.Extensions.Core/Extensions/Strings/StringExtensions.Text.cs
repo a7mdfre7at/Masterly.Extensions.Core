@@ -8,7 +8,7 @@ using Masterly.Extensions.Core.Internal;
 
 namespace System;
 
-public static partial class StringExtentions
+public static partial class StringExtensions
 {
     private const int DefaultWordsPerMinute = 200;
     private const long DefaultMaxDecompressedBytes = 64L * 1024 * 1024;

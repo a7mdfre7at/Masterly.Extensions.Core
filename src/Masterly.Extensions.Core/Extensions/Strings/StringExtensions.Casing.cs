@@ -10,7 +10,7 @@ namespace System;
 /// at separators (space, '_', '-', '.', ...), at a lower-to-upper change ("myValue"), at the end of an
 /// acronym ("HTTPResponse" → "HTTP", "Response") and at an upper-case letter after a digit ("v2Beta").
 /// </remarks>
-public static partial class StringExtentions
+public static partial class StringExtensions
 {
     /// <summary>
     /// Splits PascalCase, camelCase, snake_case, kebab-case or plain text into its words.

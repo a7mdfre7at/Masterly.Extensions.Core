@@ -3,7 +3,7 @@ using Masterly.Extensions.Core.Internal;
 
 namespace System;
 
-public static partial class StringExtentions
+public static partial class StringExtensions
 {
     private const int MinCardDigits = 12;
     private const int MaxCardDigits = 19;

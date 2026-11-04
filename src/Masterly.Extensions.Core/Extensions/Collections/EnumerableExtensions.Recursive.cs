@@ -9,7 +9,7 @@ namespace System.Collections.Generic;
 /// parent. An item is a root when its parent key matches no item; a <c>null</c> parent key is fine.
 /// Result selectors receive the item, its index among its siblings, its depth (roots are 0) and its children.
 /// </remarks>
-public static partial class EnumerableExtenstions
+public static partial class EnumerableExtensions
 {
     /// <summary>
     /// Builds a tree from a flat list of items that point to their parent.

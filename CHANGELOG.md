@@ -99,7 +99,7 @@ Most code keeps compiling. These are the changes that can affect you:
 
 ### Project
 
-- Source reorganized into topic folders (`Strings`, `Collections`, `Objects`, `Types`, `Numbers`, `Time`, `Tasks`, `Exceptions`). Public class names did not change, including the historically misspelled `StringExtentions` and `EnumerableExtenstions`.
+- Source reorganized into topic folders (`Strings`, `Collections`, `Objects`, `Types`, `Numbers`, `Time`, `Tasks`, `Exceptions`). The misspelled 1.x class names `StringExtentions` and `EnumerableExtenstions` are now `StringExtensions` and `EnumerableExtensions` (see **Upgrading from 1.x**).
 - Nullable reference types, XML docs on every public member, SourceLink, deterministic builds and symbol packages (`.snupkg`).
 - Strict build: warnings are errors and code style is enforced (`.editorconfig`).
 - Central package management (`Directory.Packages.props`) and a repository `nuget.config` pinned to nuget.org.

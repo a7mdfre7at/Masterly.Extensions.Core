@@ -1,4 +1,4 @@
-﻿using System.Diagnostics.CodeAnalysis;
+using System.Diagnostics.CodeAnalysis;
 using Masterly.Extensions.Core.Internal;
 
 namespace System;
@@ -10,9 +10,8 @@ namespace System;
 /// Null handling: predicates (Contains*, StartsWith*, EndsWith*, ...) return <c>false</c> when the
 /// string itself is <c>null</c>, and throw <see cref="ArgumentNullException"/> when a value to look
 /// for is <c>null</c>. Comparisons are ordinal unless a <see cref="StringComparison"/> is passed.
-/// The class name keeps its original spelling so existing static calls keep compiling.
 /// </remarks>
-public static partial class StringExtentions
+public static partial class StringExtensions
 {
     /// <summary>
     /// Checks whether the string contains <paramref name="toCheck"/>, ignoring case (ordinal).

@@ -373,7 +373,7 @@ public sealed class StringManipulationTests
     public void Split_WhenSeparatorIsString_ShouldSplitOnWholeSeparator()
     {
         // Act (static call: string has its own instance Split(string) that would win otherwise)
-        string[] result = StringExtentions.Split("a::b::c", "::");
+        string[] result = StringExtensions.Split("a::b::c", "::");
 
         // Assert
         result.Should().Equal("a", "b", "c");
@@ -383,7 +383,7 @@ public sealed class StringManipulationTests
     public void Split_WhenOptionsRemoveEmptyEntries_ShouldDropEmptyParts()
     {
         // Act
-        string[] result = StringExtentions.Split("a::::b", "::", StringSplitOptions.RemoveEmptyEntries);
+        string[] result = StringExtensions.Split("a::::b", "::", StringSplitOptions.RemoveEmptyEntries);
 
         // Assert
         result.Should().Equal("a", "b");
@@ -393,7 +393,7 @@ public sealed class StringManipulationTests
     public void Split_WhenInputIsNullAndOptionsGiven_ShouldThrowArgumentNullException()
     {
         // Act
-        Action act = () => StringExtentions.Split(null!, "::", StringSplitOptions.None);
+        Action act = () => StringExtensions.Split(null!, "::", StringSplitOptions.None);
 
         // Assert
         act.Should().Throw<ArgumentNullException>().WithParameterName("str");
@@ -403,7 +403,7 @@ public sealed class StringManipulationTests
     public void Split_WhenInputIsNull_ShouldThrowArgumentNullException()
     {
         // Act
-        Action act = () => StringExtentions.Split(null!, "::");
+        Action act = () => StringExtensions.Split(null!, "::");
 
         // Assert
         act.Should().Throw<ArgumentNullException>().WithParameterName("str");
