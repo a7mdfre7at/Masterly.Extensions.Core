@@ -66,6 +66,53 @@ public static class AwaitableExtensions
         return Task.WhenAll(tasks).GetAwaiter();
     }
 
+    /// <summary>
+    /// Awaits a <see cref="WaitHandle"/> without blocking a thread: <c>await readyEvent;</c>. Works with handles that
+    /// have no thread affinity, such as <see cref="ManualResetEvent"/>, <see cref="AutoResetEvent"/> and
+    /// <see cref="Semaphore"/>. Waiting on an <see cref="AutoResetEvent"/> or a <see cref="Semaphore"/> consumes the
+    /// signal or a count. Uses
+    /// <see cref="ThreadPool.RegisterWaitForSingleObject(WaitHandle, WaitOrTimerCallback, object, int, bool)"/>,
+    /// and the registration is always unregistered once the handle is signaled.
+    /// A <see cref="Mutex"/> is rejected: it would be acquired by a thread-pool thread, so the awaiting code could
+    /// never release it. For async mutual exclusion use <see cref="SemaphoreSlim"/>, for example
+    /// <c>using (await semaphore.LockAsync()) { ... }</c>.
+    /// </summary>
+    /// <param name="handle">The handle to wait for.</param>
+    /// <returns>An awaiter that completes when the handle is signaled.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="handle"/> is <c>null</c>.</exception>
+    /// <exception cref="ArgumentException"><paramref name="handle"/> is a <see cref="Mutex"/>.</exception>
+    public static TaskAwaiter GetAwaiter(this WaitHandle handle)
+    {
+        Check.NotNull(handle);
+        if (handle is Mutex)
+        {
+            throw new ArgumentException(
+                "A Mutex cannot be awaited: a thread-pool thread would own it and the caller could never release it. "
+                + "Use SemaphoreSlim (for example 'using (await semaphore.LockAsync())') for async mutual exclusion.",
+                nameof(handle));
+        }
+
+        TaskCompletionSource<bool> completion =
+            new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
+        RegisteredWaitHandle registration = ThreadPool.RegisterWaitForSingleObject(
+            handle,
+            static (state, _) => (state as TaskCompletionSource<bool>)?.TrySetResult(true),
+            completion,
+            Timeout.Infinite,
+            executeOnlyOnce: true);
+
+        // Attached after the registration exists, so it is unregistered even when the handle was already signaled
+        // (the continuation then runs at once).
+        _ = completion.Task.ContinueWith(
+            static (_, state) => UnregisterWait(state as RegisteredWaitHandle),
+            registration,
+            CancellationToken.None,
+            TaskContinuationOptions.ExecuteSynchronously,
+            TaskScheduler.Default);
+
+        return ((Task)completion.Task).GetAwaiter();
+    }
+
     private static Task WhenCancelled(CancellationToken cancellationToken)
     {
         if (cancellationToken.IsCancellationRequested)
@@ -80,5 +127,10 @@ public static class AwaitableExtensions
             completion);
 
         return completion.Task;
+    }
+
+    private static void UnregisterWait(RegisteredWaitHandle? registration)
+    {
+        registration?.Unregister(null);
     }
 }

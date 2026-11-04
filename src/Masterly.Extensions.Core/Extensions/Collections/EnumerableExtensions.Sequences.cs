@@ -14,6 +14,26 @@ public static partial class EnumerableExtenstions
     private static readonly char[] CsvCharactersNeedingQuotes = { CsvQuote, '\r', '\n' };
 
     /// <summary>
+    /// Produces an endless sequence: the seed, then <paramref name="next"/> applied again and again.
+    /// Combine with <c>Take</c> or <c>TakeWhile</c>.
+    /// </summary>
+    /// <example>
+    /// <c>1.Iterate(x => x * 2).Take(5)</c> yields 1, 2, 4, 8, 16;
+    /// <c>start.Iterate(d => d.AddMonths(1)).TakeWhile(d => d &lt;= end)</c> walks month by month.
+    /// </example>
+    /// <typeparam name="T">The value type.</typeparam>
+    /// <param name="seed">The first value.</param>
+    /// <param name="next">Computes the next value from the current one.</param>
+    /// <returns>The infinite sequence, computed lazily.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="next"/> is <c>null</c>.</exception>
+    public static IEnumerable<T> Iterate<T>(this T seed, Func<T, T> next)
+    {
+        Check.NotNull(next);
+
+        return IterateIterator(seed, next);
+    }
+
+    /// <summary>
     /// Returns every intermediate result of an accumulation — running totals, running maximums, ...
     /// </summary>
     /// <example><c>new[] { 1, 2, 3, 4 }.Scan((sum, x) => sum + x)</c> yields 1, 3, 6, 10.</example>
@@ -209,6 +229,16 @@ public static partial class EnumerableExtenstions
 
         string escapedQuotes = text.Replace(CsvQuote.ToString(), $"{CsvQuote}{CsvQuote}");
         return $"{CsvQuote}{escapedQuotes}{CsvQuote}";
+    }
+
+    private static IEnumerable<T> IterateIterator<T>(T seed, Func<T, T> next)
+    {
+        T current = seed;
+        while (true)
+        {
+            yield return current;
+            current = next(current);
+        }
     }
 
     private static IEnumerable<T> ScanIterator<T>(IEnumerable<T> source, Func<T, T, T> accumulator)

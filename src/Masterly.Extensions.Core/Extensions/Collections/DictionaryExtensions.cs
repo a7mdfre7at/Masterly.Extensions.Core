@@ -46,16 +46,31 @@ public static class DictionaryExtensions
 
     /// <summary>
     /// Builds a URL query string such as <c>a=1&amp;b=x%20y</c>. Keys and values are percent-encoded,
-    /// numbers use the invariant culture, and dates use ISO 8601.
+    /// numbers use the invariant culture, <c>DateTime</c> / <c>DateTimeOffset</c> use the ISO 8601 round-trip
+    /// format, <c>DateOnly</c> is written as <c>yyyy-MM-dd</c> and <c>TimeOnly</c> as <c>HH:mm:ss.FFFFFFF</c>.
+    /// A <c>null</c> value is written as an empty value (<c>key=</c>). A collection value repeats the key
+    /// (<c>ids=1&amp;ids=2</c>) and skips <c>null</c> items.
+    /// <para>
+    /// Values must be simple values or collections of simple values. <c>IFormattable</c> values use the invariant
+    /// culture; any other value is written with its <c>ToString()</c>, which may depend on the current culture, and
+    /// is not flattened (a <c>byte[]</c> is a collection, so each byte repeats the key).
+    /// For nested objects use <c>object.ToQueryString()</c>, which writes <c>Address.City=...</c>.
+    /// </para>
     /// </summary>
     /// <param name="source">The parameters.</param>
     /// <returns>The query string without a leading '?'. Empty for an empty dictionary.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="source"/> is <c>null</c>.</exception>
+    /// <exception cref="ArgumentException">
+    /// A collection value contains an item that is itself a collection (other than a string);
+    /// the message names the key.
+    /// </exception>
     public static string ToQueryString(this IDictionary<string, object?> source)
     {
         Check.NotNull(source);
 
-        return string.Join("&", source.Select(entry => QueryStringFormatter.Pair(entry.Key, entry.Value)));
+        return string.Join(
+            "&",
+            source.SelectMany(entry => QueryStringFormatter.Pairs(entry.Key, entry.Value, nameof(source))));
     }
 
     /// <summary>

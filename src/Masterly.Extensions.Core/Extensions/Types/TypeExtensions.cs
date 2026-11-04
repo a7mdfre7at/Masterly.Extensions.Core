@@ -127,6 +127,21 @@ public static class TypeExtensions
             || NewerBclTypes.IsSimpleValue(underlyingType));
     }
 
+    /// <summary>
+    /// Gets the type name as you would write it in C#, for logs and error messages:
+    /// <c>Dictionary&lt;string, List&lt;int&gt;&gt;</c> instead of <c>Dictionary`2</c>, <c>int?</c>, <c>string[]</c>,
+    /// <c>(int, string)</c>, and <c>Outer.Inner</c> for nested types.
+    /// </summary>
+    /// <param name="type">The type.</param>
+    /// <returns>The readable name, without namespaces.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="type"/> is <c>null</c>.</exception>
+    public static string GetFriendlyName(this Type type)
+    {
+        Check.NotNull(type);
+
+        return FriendlyTypeName.Of(type);
+    }
+
     private static bool HasInterfaceThatMapsToGenericTypeDefinition(Type givenType, Type genericType)
     {
         return givenType.GetInterfaces()
