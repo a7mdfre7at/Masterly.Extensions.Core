@@ -34,6 +34,11 @@ internal static class TextPatterns
         RegexOptions.CultureInvariant | RegexOptions.IgnoreCase,
         MatchTimeout);
 
+    private static readonly Regex CompactNumberPattern = new Regex(
+        @"^\s*(?<value>[-+]?(\d{1,3}(,\d{3})+|\d+)(\.\d+)?)\s*(?<suffix>[a-z]*)\s*$",
+        RegexOptions.CultureInvariant | RegexOptions.IgnoreCase,
+        MatchTimeout);
+
     public static IReadOnlyList<string> ExtractEmails(string text)
     {
         return EmailPattern.Matches(text).Cast<Match>().Select(match => match.Value).ToList();
@@ -49,6 +54,11 @@ internal static class TextPatterns
     public static Match MatchByteSize(string text)
     {
         return ByteSizePattern.Match(text);
+    }
+
+    public static Match MatchCompactNumber(string text)
+    {
+        return CompactNumberPattern.Match(text);
     }
 
     /// <summary>

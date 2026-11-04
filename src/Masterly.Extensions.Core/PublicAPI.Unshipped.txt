@@ -47,6 +47,25 @@ static System.StringExtensions.ToClosestEnum<T>(this string? text) -> T?
 static System.StringExtensions.ToClosestEnum<T>(this string? text, double minSimilarity) -> T?
 static System.Threading.Tasks.AwaitableExtensions.GetAwaiter(this System.Threading.SemaphoreSlim! semaphore) -> System.Runtime.CompilerServices.TaskAwaiter<System.IDisposable!>
 static System.Threading.Tasks.AwaitableExtensions.GetAwaiter<T>(this System.Collections.Generic.IAsyncEnumerable<T>! source) -> System.Runtime.CompilerServices.TaskAwaiter<System.Collections.Generic.List<T>!>
+static System.Collections.Generic.EnumerableExtensions.LinearTrend(this System.Collections.Generic.IEnumerable<(double X, double Y)>! points) -> (double Slope, double Intercept)
+static System.Collections.Generic.EnumerableExtensions.LinearTrend(this System.Collections.Generic.IEnumerable<double>! source) -> (double Slope, double Intercept)
+static System.Collections.Generic.EnumerableExtensions.Mode<T>(this System.Collections.Generic.IEnumerable<T>! source) -> T
+static System.Collections.Generic.EnumerableExtensions.OrderByNatural(this System.Collections.Generic.IEnumerable<string!>! source) -> System.Linq.IOrderedEnumerable<string!>!
+static System.Collections.Generic.EnumerableExtensions.OrderByNatural<T>(this System.Collections.Generic.IEnumerable<T>! source, System.Func<T, string?>! keySelector) -> System.Linq.IOrderedEnumerable<T>!
+static System.Collections.Generic.EnumerableExtensions.OrderByNaturalDescending(this System.Collections.Generic.IEnumerable<string!>! source) -> System.Linq.IOrderedEnumerable<string!>!
+static System.Collections.Generic.EnumerableExtensions.OrderByNaturalDescending<T>(this System.Collections.Generic.IEnumerable<T>! source, System.Func<T, string?>! keySelector) -> System.Linq.IOrderedEnumerable<T>!
+static System.Collections.Generic.EnumerableExtensions.WithoutOutliers(this System.Collections.Generic.IEnumerable<double>! source) -> System.Collections.Generic.IEnumerable<double>!
+static System.Collections.Generic.EnumerableExtensions.WithoutOutliers(this System.Collections.Generic.IEnumerable<int>! source) -> System.Collections.Generic.IEnumerable<int>!
+static System.Collections.Generic.EnumerableExtensions.WithoutOutliers(this System.Collections.Generic.IEnumerable<long>! source) -> System.Collections.Generic.IEnumerable<long>!
+static System.NaturalStringComparer.Ordinal.get -> System.NaturalStringComparer!
+static System.NaturalStringComparer.OrdinalIgnoreCase.get -> System.NaturalStringComparer!
+static System.NumberExtensions.ToFraction(this decimal value) -> string!
+static System.NumberExtensions.ToFraction(this decimal value, int maxDenominator) -> string!
+static System.NumberExtensions.ToFraction(this double value) -> string!
+static System.NumberExtensions.ToFraction(this double value, int maxDenominator) -> string!
+static System.StringComparerExtensions.extension(System.StringComparer!).Natural.get -> System.NaturalStringComparer!
+static System.StringComparerExtensions.extension(System.StringComparer!).NaturalIgnoreCase.get -> System.NaturalStringComparer!
+static System.StringExtensions.FromCompactString(this string! text) -> long
 System.Collections.Generic.CollectionInitializerExtensions
 System.Collections.Generic.DictionaryExtensions.extension<TKey, TValue>(System.Collections.Generic.IReadOnlyDictionary<TKey, TValue>!)
 System.Collections.Generic.EnumerationProgress
@@ -550,6 +569,10 @@ System.Globalization.CultureInfoExtensions
 System.GuidExtensions
 System.IO.TextReaderExtensions
 System.Linq.QueryableExtensions
+System.NaturalStringComparer
+System.NaturalStringComparer.Compare(string? x, string? y) -> int
+System.NaturalStringComparer.Equals(string? x, string? y) -> bool
+System.NaturalStringComparer.GetHashCode(string? obj) -> int
 System.NumberExtensions
 System.ObjectExtensions
 System.PropertyChange
@@ -565,6 +588,8 @@ System.RangeExtensions.RangeEnumerator.MoveNext() -> bool
 System.RangeExtensions.RangeEnumerator.RangeEnumerator() -> void
 System.Reflection.MemberInfoExtensions
 System.Reflection.ObjectExtensions
+System.StringComparerExtensions
+System.StringComparerExtensions.extension(System.StringComparer!)
 System.StringExtensions
 System.StringExtensions.extension(string?)
 System.StringExtensions.extension(string?).IsBlank.get -> bool

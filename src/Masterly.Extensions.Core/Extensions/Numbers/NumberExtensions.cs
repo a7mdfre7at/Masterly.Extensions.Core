@@ -18,7 +18,7 @@ public static partial class NumberExtensions
     private const int MaxDecimals = 15;
     private const int GroupSize = 1000;
     private static readonly string[] SizeUnits = { "B", "KB", "MB", "GB", "TB", "PB", "EB" };
-    private static readonly string[] CompactSuffixes = { string.Empty, "K", "M", "B", "T", "Qa", "Qi" };
+    internal static readonly string[] CompactSuffixes = { string.Empty, "K", "M", "B", "T", "Qa", "Qi" };
 
     private static readonly string[] SmallNumberWords =
     {
