@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Linq;
 using FluentAssertions;
 using Xunit;
@@ -307,5 +308,352 @@ public sealed class NumberExtensionsTests
 
         // Assert
         result.Should().Be("1.5K");
+    }
+
+    [Theory]
+    [InlineData("19.97", "0.05", "19.95")]
+    [InlineData("19.975", "0.05", "20.00")]
+    [InlineData("19.974", "0.05", "19.95")]
+    [InlineData("17", "5", "15")]
+    [InlineData("17.5", "5", "20")]
+    [InlineData("12.5", "5", "15")]
+    [InlineData("-17", "5", "-15")]
+    [InlineData("-17.5", "5", "-20")]
+    [InlineData("-19.97", "0.05", "-19.95")]
+    [InlineData("0", "0.25", "0")]
+    [InlineData("7", "6", "6")]
+    [InlineData("9", "6", "12")]
+    [InlineData("2.5", "1", "3")]
+    [InlineData("-2.5", "1", "-3")]
+    [InlineData("1.4", "1", "1")]
+    public void RoundToDecimal_WhenCalled_ShouldRoundToTheNearestMultipleWithHalvesAwayFromZero(
+        string value,
+        string step,
+        string expected)
+    {
+        // Arrange
+        decimal number = decimal.Parse(value, CultureInfo.InvariantCulture);
+        decimal multiple = decimal.Parse(step, CultureInfo.InvariantCulture);
+
+        // Act
+        decimal result = number.RoundTo(multiple);
+
+        // Assert
+        result.Should().Be(decimal.Parse(expected, CultureInfo.InvariantCulture));
+    }
+
+    [Theory]
+    [InlineData("2.5")]
+    [InlineData("3.5")]
+    [InlineData("-0.5")]
+    [InlineData("10.49")]
+    public void RoundToDecimal_WhenStepIsOne_ShouldMatchMathRoundAwayFromZero(string value)
+    {
+        // Arrange
+        decimal number = decimal.Parse(value, CultureInfo.InvariantCulture);
+
+        // Act
+        decimal result = number.RoundTo(1m);
+
+        // Assert
+        result.Should().Be(Math.Round(number, MidpointRounding.AwayFromZero));
+    }
+
+    [Theory]
+    [InlineData("0")]
+    [InlineData("-0.05")]
+    public void RoundToDecimal_WhenStepIsNotPositive_ShouldThrowArgumentOutOfRangeException(string step)
+    {
+        // Arrange
+        decimal multiple = decimal.Parse(step, CultureInfo.InvariantCulture);
+
+        // Act
+        Action act = () => 10m.RoundTo(multiple);
+
+        // Assert
+        act.Should().Throw<ArgumentOutOfRangeException>().WithParameterName("step");
+    }
+
+    [Theory]
+    [InlineData("10000000000000000000000000000", "0.01", "10000000000000000000000000000")]
+    [InlineData("79228162514264337593543950335", "1", "79228162514264337593543950335")]
+    [InlineData("79228162514264337593543950335", "100", "79228162514264337593543950300")]
+    [InlineData("-79228162514264337593543950335", "100", "-79228162514264337593543950300")]
+    [InlineData("79228162514264337593543950335", "0.01", "79228162514264337593543950335")]
+    public void RoundToDecimal_WhenValueIsNearTheDecimalRangeAndResultFits_ShouldNotOverflow(
+        string value,
+        string step,
+        string expected)
+    {
+        // Arrange
+        decimal number = decimal.Parse(value, CultureInfo.InvariantCulture);
+        decimal multiple = decimal.Parse(step, CultureInfo.InvariantCulture);
+
+        // Act
+        decimal result = number.RoundTo(multiple);
+
+        // Assert
+        result.Should().Be(decimal.Parse(expected, CultureInfo.InvariantCulture));
+    }
+
+    [Theory]
+    [InlineData("400304354124696751496930287.2", "0.125", "400304354124696751496930287.25")]
+    [InlineData("3020594274097831996091931779.4", "0.25", "3020594274097831996091931779.5")]
+    [InlineData("7922816251426433759354395033.4", "0.25", "7922816251426433759354395033.5")]
+    [InlineData("7520711665616400979415353977.3", "5", "7520711665616400979415353975")]
+    [InlineData("995946444340508655390741525.8", "0.42", "995946444340508655390741525.6")]
+    [InlineData("11.8", "2.0321874762775939267310716195", "12.193124857665563560386429717")]
+    [InlineData("77.53", "0.4170250971378106197528431285", "77.566668067632775274028821901")]
+    public void RoundToDecimal_WhenTheExactMultipleNeedsAllTheDecimalDigits_ShouldReturnItExactly(
+        string value,
+        string step,
+        string expected)
+    {
+        // Arrange
+        decimal number = decimal.Parse(value, CultureInfo.InvariantCulture);
+        decimal multiple = decimal.Parse(step, CultureInfo.InvariantCulture);
+
+        // Act
+        decimal result = number.RoundTo(multiple);
+
+        // Assert
+        result.Should().Be(decimal.Parse(expected, CultureInfo.InvariantCulture));
+        (result % multiple).Should().Be(0m);
+    }
+
+    [Theory]
+    [InlineData("19.974", "0.05", "19.95")]
+    [InlineData("19.975", "0.05", "20.00")]
+    [InlineData("10.49", "1", "10")]
+    [InlineData("-17.5", "5", "-20")]
+    public void RoundToDecimal_WhenValueHasMoreDecimalsThanTheStep_ShouldHaveTheStepsDecimals(
+        string value,
+        string step,
+        string expected)
+    {
+        // Arrange
+        decimal number = decimal.Parse(value, CultureInfo.InvariantCulture);
+        decimal multiple = decimal.Parse(step, CultureInfo.InvariantCulture);
+
+        // Act
+        decimal result = number.RoundTo(multiple);
+
+        // Assert
+        result.ToString(CultureInfo.InvariantCulture).Should().Be(expected);
+    }
+
+    [Theory]
+    [InlineData("79228162514264337593543950335")]
+    [InlineData("-79228162514264337593543950335")]
+    public void RoundToDecimal_WhenNearestMultipleIsOutsideTheDecimalRange_ShouldThrowOverflowException(string value)
+    {
+        // Arrange
+        decimal number = decimal.Parse(value, CultureInfo.InvariantCulture);
+
+        // Act
+        Action act = () => number.RoundTo(10m);
+
+        // Assert
+        act.Should().Throw<OverflowException>();
+    }
+
+    [Theory]
+    [InlineData(17, 5, 15)]
+    [InlineData(18, 5, 20)]
+    [InlineData(15, 10, 20)]
+    [InlineData(-15, 10, -20)]
+    [InlineData(-14, 10, -10)]
+    [InlineData(7, 6, 6)]
+    [InlineData(9, 6, 12)]
+    [InlineData(0, 6, 0)]
+    [InlineData(3, int.MaxValue, 0)]
+    [InlineData(2147483644, 10, 2147483640)]
+    [InlineData(int.MaxValue, 1, int.MaxValue)]
+    [InlineData(int.MinValue, 16, int.MinValue)]
+    public void RoundToInt_WhenCalled_ShouldRoundToTheNearestMultipleWithHalvesAwayFromZero(
+        int value,
+        int step,
+        int expected)
+    {
+        // Act
+        int result = value.RoundTo(step);
+
+        // Assert
+        result.Should().Be(expected);
+    }
+
+    [Theory]
+    [InlineData(0)]
+    [InlineData(-6)]
+    public void RoundToInt_WhenStepIsNotPositive_ShouldThrowArgumentOutOfRangeException(int step)
+    {
+        // Act
+        Action act = () => 10.RoundTo(step);
+
+        // Assert
+        act.Should().Throw<ArgumentOutOfRangeException>().WithParameterName("step");
+    }
+
+    [Theory]
+    [InlineData(int.MaxValue)]
+    [InlineData(int.MinValue)]
+    public void RoundToInt_WhenNearestMultipleIsOutsideTheIntRange_ShouldThrowOverflowException(int value)
+    {
+        // Act
+        Action act = () => value.RoundTo(10);
+
+        // Assert
+        act.Should().Throw<OverflowException>();
+    }
+
+    [Theory]
+    [InlineData(1_234_567L, 1000L, 1_235_000L)]
+    [InlineData(1_234_499L, 1000L, 1_234_000L)]
+    [InlineData(-1_500L, 1000L, -2_000L)]
+    [InlineData(4_000_000_000L, 3L, 3_999_999_999L)]
+    [InlineData(long.MaxValue, 1L, long.MaxValue)]
+    [InlineData(long.MinValue, 2L, long.MinValue)]
+    [InlineData(long.MinValue, long.MaxValue, -long.MaxValue)]
+    public void RoundToLong_WhenCalled_ShouldRoundToTheNearestMultipleWithHalvesAwayFromZero(
+        long value,
+        long step,
+        long expected)
+    {
+        // Act
+        long result = value.RoundTo(step);
+
+        // Assert
+        result.Should().Be(expected);
+    }
+
+    [Theory]
+    [InlineData(0L)]
+    [InlineData(-1000L)]
+    public void RoundToLong_WhenStepIsNotPositive_ShouldThrowArgumentOutOfRangeException(long step)
+    {
+        // Act
+        Action act = () => 10L.RoundTo(step);
+
+        // Assert
+        act.Should().Throw<ArgumentOutOfRangeException>().WithParameterName("step");
+    }
+
+    [Theory]
+    [InlineData(long.MaxValue)]
+    [InlineData(long.MinValue)]
+    public void RoundToLong_WhenNearestMultipleIsOutsideTheLongRange_ShouldThrowOverflowException(long value)
+    {
+        // Act
+        Action act = () => value.RoundTo(10L);
+
+        // Assert
+        act.Should().Throw<OverflowException>();
+    }
+
+    [Theory]
+    [InlineData(19.97, 0.05, 19.95)]
+    [InlineData(17.0, 5.0, 15.0)]
+    [InlineData(17.5, 5.0, 20.0)]
+    [InlineData(-17.5, 5.0, -20.0)]
+    [InlineData(52.0, 15.0, 45.0)]
+    [InlineData(53.0, 15.0, 60.0)]
+    [InlineData(0.26, 0.25, 0.25)]
+    public void RoundToDouble_WhenCalled_ShouldRoundToTheNearestMultiple(double value, double step, double expected)
+    {
+        // Act
+        double result = value.RoundTo(step);
+
+        // Assert
+        result.Should().BeApproximately(expected, 1e-9);
+    }
+
+    [Theory]
+    [InlineData(double.MaxValue, 0.5, double.MaxValue)]
+    [InlineData(1E+308, 0.5, 1E+308)]
+    [InlineData(-1E+308, 0.5, -1E+308)]
+    [InlineData(double.MaxValue, 3.0, double.MaxValue)]
+    [InlineData(1E+300, 1E-10, 1E+300)]
+    public void RoundToDouble_WhenValueDividedByStepOverflows_ShouldReturnTheFiniteNearestMultiple(
+        double value,
+        double step,
+        double expected)
+    {
+        // Act
+        double result = value.RoundTo(step);
+
+        // Assert
+        result.Should().Be(expected);
+    }
+
+    [Theory]
+    [InlineData(1.0, 1.0)]
+    [InlineData(-2.5, -2.5)]
+    [InlineData(4.9406564584124654E-324, 4.9406564584124654E-324)]
+    public void RoundToDouble_WhenStepIsEpsilon_ShouldReturnTheValueUnchanged(double value, double expected)
+    {
+        // Act
+        double result = value.RoundTo(double.Epsilon);
+
+        // Assert
+        result.Should().Be(expected);
+    }
+
+    [Fact]
+    public void RoundToDouble_WhenStepIsEpsilonAndValueIsHalfwayBetweenTwoMultiples_ShouldRoundAwayFromZero()
+    {
+        // Arrange
+        double step = double.Epsilon * 2;
+
+        // Act
+        double result = double.Epsilon.RoundTo(step);
+
+        // Assert
+        result.Should().Be(step);
+    }
+
+    [Theory]
+    [InlineData(double.MaxValue, double.PositiveInfinity)]
+    [InlineData(1.6E+308, double.PositiveInfinity)]
+    [InlineData(-1.6E+308, double.NegativeInfinity)]
+    public void RoundToDouble_WhenNearestMultipleIsBeyondTheDoubleRange_ShouldReturnInfinity(
+        double value,
+        double expected)
+    {
+        // Arrange
+        double step = 1E+308;
+
+        // Act
+        double result = value.RoundTo(step);
+
+        // Assert
+        result.Should().Be(expected);
+    }
+
+    [Theory]
+    [InlineData(double.NaN)]
+    [InlineData(double.PositiveInfinity)]
+    [InlineData(double.NegativeInfinity)]
+    public void RoundToDouble_WhenValueIsNotFinite_ShouldReturnTheValue(double value)
+    {
+        // Act
+        double result = value.RoundTo(0.5);
+
+        // Assert
+        result.Should().Be(value);
+    }
+
+    [Theory]
+    [InlineData(0.0)]
+    [InlineData(-1.0)]
+    [InlineData(double.NaN)]
+    [InlineData(double.PositiveInfinity)]
+    [InlineData(double.NegativeInfinity)]
+    public void RoundToDouble_WhenStepIsNotAPositiveNumber_ShouldThrowArgumentOutOfRangeException(double step)
+    {
+        // Act
+        Action act = () => 10.0.RoundTo(step);
+
+        // Assert
+        act.Should().Throw<ArgumentOutOfRangeException>().WithParameterName("step");
     }
 }

@@ -652,6 +652,124 @@ public sealed class EnumerableSequencesTests
         act.Should().Throw<ArgumentNullException>().WithParameterName("source");
     }
 
+    [Fact]
+    public void Iterate_WhenDoublingFromOne_ShouldYieldPowersOfTwo()
+    {
+        // Act
+        IEnumerable<int> result = 1.Iterate(number => number * 2).Take(5);
+
+        // Assert
+        result.Should().Equal(1, 2, 4, 8, 16);
+    }
+
+    [Fact]
+    public void Iterate_WhenTakingOne_ShouldYieldOnlyTheSeedWithoutCallingNext()
+    {
+        // Arrange
+        int calls = 0;
+        Func<int, int> next = number =>
+        {
+            calls++;
+            return number + 1;
+        };
+
+        // Act
+        List<int> result = 10.Iterate(next).Take(1).ToList();
+
+        // Assert
+        result.Should().Equal(10);
+        calls.Should().Be(0);
+    }
+
+    [Fact]
+    public void Iterate_WhenCombinedWithTakeWhile_ShouldStopAtTheCondition()
+    {
+        // Act
+        IEnumerable<int> result = 1.Iterate(number => number * 3).TakeWhile(number => number < 100);
+
+        // Assert
+        result.Should().Equal(1, 3, 9, 27, 81);
+    }
+
+    [Fact]
+    public void Iterate_WhenWalkingMonths_ShouldYieldEveryMonthUpToTheEnd()
+    {
+        // Arrange
+        DateTime start = new DateTime(2024, 1, 31);
+        DateTime end = new DateTime(2024, 5, 1);
+
+        // Act
+        IEnumerable<DateTime> result = start.Iterate(date => date.AddMonths(1)).TakeWhile(date => date <= end);
+
+        // Assert
+        result.Should().Equal(
+            new DateTime(2024, 1, 31),
+            new DateTime(2024, 2, 29),
+            new DateTime(2024, 3, 29),
+            new DateTime(2024, 4, 29));
+    }
+
+    [Fact]
+    public void Iterate_WhenNotEnumerated_ShouldNotCallNext()
+    {
+        // Arrange
+        int calls = 0;
+        Func<int, int> next = number =>
+        {
+            calls++;
+            return number;
+        };
+
+        // Act
+        IEnumerable<int> result = 0.Iterate(next);
+
+        // Assert
+        result.Should().NotBeNull();
+        calls.Should().Be(0);
+    }
+
+    [Fact]
+    public void Iterate_WhenTakingFive_ShouldCallNextFourTimes()
+    {
+        // Arrange
+        int calls = 0;
+        Func<int, int> next = number =>
+        {
+            calls++;
+            return number + 1;
+        };
+
+        // Act
+        List<int> result = 0.Iterate(next).Take(5).ToList();
+
+        // Assert
+        result.Should().Equal(0, 1, 2, 3, 4);
+        calls.Should().Be(4);
+    }
+
+    [Fact]
+    public void Iterate_WhenSeedIsAReference_ShouldAllowNullValues()
+    {
+        // Act
+        IEnumerable<string?> result = "a".Iterate<string?>(_ => null).Take(3);
+
+        // Assert
+        result.Should().Equal("a", null, null);
+    }
+
+    [Fact]
+    public void Iterate_WhenNextIsNull_ShouldThrowArgumentNullException()
+    {
+        // Arrange
+        Func<int, int> next = null!;
+
+        // Act
+        Action act = () => 1.Iterate(next);
+
+        // Assert
+        act.Should().Throw<ArgumentNullException>().WithParameterName("next");
+    }
+
     private sealed record CsvPerson(string? Name, int Age);
 
     private sealed record CsvMeasurement(decimal Price, double Ratio, DateTime TakenAt);

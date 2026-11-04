@@ -1,10 +1,27 @@
 using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
+using System.Globalization;
 using FluentAssertions;
 using Xunit;
 
 namespace Masterly.Extensions.Core.UnitTests.Collections;
+
+/// <summary>A value that is not <see cref="IFormattable"/> and formats itself with the current culture.</summary>
+internal sealed class CultureSensitiveAmount
+{
+    private readonly decimal _amount;
+
+    public CultureSensitiveAmount(decimal amount)
+    {
+        _amount = amount;
+    }
+
+    public override string ToString()
+    {
+        return _amount.ToString(CultureInfo.CurrentCulture);
+    }
+}
 
 internal sealed class Settings
 {
@@ -200,6 +217,110 @@ public sealed class DictionaryExtensionsTests
 
         // Assert
         result.Should().Be("active=true&missing=&day=Friday&my%20key=v");
+    }
+
+    [Fact]
+    public void ToQueryString_WhenValueIsDateOnly_ShouldUseIso8601Date()
+    {
+        // Arrange
+        Dictionary<string, object?> source = new Dictionary<string, object?> { ["d"] = new DateOnly(2026, 11, 4) };
+
+        // Act
+        string result = source.ToQueryString();
+
+        // Assert
+        result.Should().Be("d=2026-11-04");
+    }
+
+    [Fact]
+    public void ToQueryString_WhenValueIsTimeOnly_ShouldKeepSecondsAndFraction()
+    {
+        // Arrange
+        Dictionary<string, object?> source = new Dictionary<string, object?> { ["t"] = new TimeOnly(14, 30, 45, 123) };
+
+        // Act
+        string result = source.ToQueryString();
+
+        // Assert
+        result.Should().Be("t=14%3A30%3A45.123");
+    }
+
+    [Fact]
+    public void ToQueryString_WhenTimeOnlyHasNoSecondsOrFraction_ShouldWriteZeroSecondsWithoutFraction()
+    {
+        // Arrange
+        Dictionary<string, object?> source = new Dictionary<string, object?> { ["t"] = new TimeOnly(14, 30) };
+
+        // Act
+        string result = source.ToQueryString();
+
+        // Assert
+        result.Should().Be("t=14%3A30%3A00");
+    }
+
+    [Fact]
+    public void ToQueryString_WhenValueIsACollection_ShouldRepeatTheKeyAndSkipNullItems()
+    {
+        // Arrange
+        Dictionary<string, object?> source = new Dictionary<string, object?>
+        {
+            ["ids"] = new int?[] { 1, null, 2 },
+        };
+
+        // Act
+        string result = source.ToQueryString();
+
+        // Assert
+        result.Should().Be("ids=1&ids=2");
+    }
+
+    [Fact]
+    public void ToQueryString_WhenCollectionValueContainsACollection_ShouldThrowArgumentExceptionNamingTheKey()
+    {
+        // Arrange
+        Dictionary<string, object?> source = new Dictionary<string, object?>
+        {
+            ["matrix"] = new List<int[]> { new[] { 1, 2 } },
+        };
+
+        // Act
+        Action act = () => source.ToQueryString();
+
+        // Assert
+        act.Should().Throw<ArgumentException>().WithParameterName("source").WithMessage("*'matrix'*");
+    }
+
+    [Fact]
+    public void ToQueryString_WhenCollectionValueContainsStrings_ShouldNotTreatThemAsNestedCollections()
+    {
+        // Arrange
+        Dictionary<string, object?> source = new Dictionary<string, object?>
+        {
+            ["tags"] = new List<string> { "a b", "c" },
+        };
+
+        // Act
+        string result = source.ToQueryString();
+
+        // Assert
+        result.Should().Be("tags=a%20b&tags=c");
+    }
+
+    [Fact]
+    public void ToQueryString_WhenValueIsNotFormattable_ShouldUseItsToStringInTheCurrentCulture()
+    {
+        // Arrange
+        using CultureScope culture = new CultureScope("de-DE");
+        Dictionary<string, object?> source = new Dictionary<string, object?>
+        {
+            ["amount"] = new CultureSensitiveAmount(1.5m),
+        };
+
+        // Act
+        string result = source.ToQueryString();
+
+        // Assert
+        result.Should().Be("amount=1%2C5");
     }
 
     [Fact]

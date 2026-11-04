@@ -21,6 +21,36 @@ public static partial class StringExtensions
     };
 
     /// <summary>
+    /// Parses the text into <typeparamref name="T"/>, returning <c>null</c> instead of throwing when it can't.
+    /// Works for numbers, bool, Guid, DateTime, DateTimeOffset, TimeSpan, char, enums (by name or number,
+    /// case-insensitive; numbers must be defined members, or a valid combination for [Flags]) and any value type
+    /// with a <see cref="System.ComponentModel.TypeConverter"/>. Uses the invariant culture: '.' is the decimal
+    /// separator and thousands separators are rejected (<c>"1,5"</c> returns <c>null</c>, not 15).
+    /// Surrounding white space is ignored.
+    /// <para>
+    /// Integers accept only decimal digits with an optional leading sign (no hex, no trailing sign);
+    /// <see cref="decimal"/> does not accept a trailing sign or an exponent. Non-[Flags] enums accept a single name
+    /// or number only.
+    /// </para>
+    /// <para>
+    /// <see cref="DateTime"/>: text with an offset or 'Z' returns a UTC value (<see cref="DateTimeKind.Utc"/>);
+    /// text without an offset returns <see cref="DateTimeKind.Unspecified"/>. <see cref="DateTimeOffset"/>: text
+    /// without an offset is read as UTC (+00:00). Results never depend on the server's time zone.
+    /// </para>
+    /// </summary>
+    /// <example>
+    /// <c>int? age = "42".TryParse&lt;int&gt;();</c> — <c>int pageSize = query["size"].TryParse&lt;int&gt;() ?? 20;</c>
+    /// </example>
+    /// <typeparam name="T">The value type to parse into.</typeparam>
+    /// <param name="text">The text. <c>null</c>, empty or white space returns <c>null</c>.</param>
+    /// <returns>The parsed value, or <c>null</c>.</returns>
+    public static T? TryParse<T>(this string? text)
+        where T : struct
+    {
+        return SafeParser.TryParse<T>(text);
+    }
+
+    /// <summary>
     /// Parses a human duration: "1d 2h 30m", "90s", "500ms", "1.5 hours", "2 weeks",
     /// "1 day, 2 hours and 30 minutes", "-5m". Units: ms, s, m, h, d, w and their long forms.
     /// Reads the output of <c>TimeSpan.ToHumanString()</c> back.
@@ -68,38 +98,36 @@ public static partial class StringExtensions
 
     /// <summary>
     /// Reads values out of text using a template — the reverse of <c>FormatWith</c>.
+    /// <para>
+    /// The template is literal text and <c>{name}</c> placeholders. Literal text must match exactly (ordinal, so
+    /// case-sensitive); when the template starts or ends with literal text, the text must start or end with it.
+    /// In between, each placeholder captures at least one character and ends at the first occurrence of the literal
+    /// text that follows it; the last placeholder takes everything up to the template's closing literal text (or to
+    /// the end of the text), line breaks included. Matching is a single forward scan with no backtracking, so
+    /// hostile text cannot make it slow.
+    /// </para>
     /// </summary>
     /// <example>
     /// <c>"/users/7/orders/99".ExtractWith("/users/{id}/orders/{orderId}")</c> returns
-    /// <c>{ ["id"] = "7", ["orderId"] = "99" }</c>.
+    /// <c>{ ["id"] = "7", ["orderId"] = "99" }</c>; <c>"files/a.b.txt".ExtractWith("files/{name}.{ext}")</c>
+    /// returns <c>{ ["name"] = "a", ["ext"] = "b.txt" }</c>.
     /// </example>
     /// <param name="text">The text to read.</param>
-    /// <param name="template">The template. Placeholders are <c>{name}</c> (letters, digits, '_'); the rest must match exactly.</param>
+    /// <param name="template">
+    /// The template. Placeholder names are ASCII letters, digits and '_', not starting with a digit.
+    /// </param>
     /// <returns>The values by placeholder name, or <c>null</c> when the text does not fit the template.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="text"/> or <paramref name="template"/> is <c>null</c>.</exception>
-    /// <exception cref="FormatException">The template has an unclosed, invalid or repeated placeholder.</exception>
+    /// <exception cref="FormatException">
+    /// The template has an unclosed, invalid or repeated placeholder, or two placeholders with no literal text
+    /// between them (such as <c>"{a}{b}"</c>).
+    /// </exception>
     public static IReadOnlyDictionary<string, string>? ExtractWith(this string text, string template)
     {
         Check.NotNull(text);
         Check.NotNull(template);
 
-        Regex pattern = TextPatterns.BuildTemplateRegex(template);
-        Match match = pattern.Match(text);
-        if (!match.Success)
-        {
-            return null;
-        }
-
-        Dictionary<string, string> values = new Dictionary<string, string>(StringComparer.Ordinal);
-        foreach (string name in pattern.GetGroupNames())
-        {
-            if (!int.TryParse(name, NumberStyles.None, CultureInfo.InvariantCulture, out int _))
-            {
-                values[name] = match.Groups[name].Value;
-            }
-        }
-
-        return values;
+        return TemplateMatcher.Match(text, template);
     }
 
     /// <summary>

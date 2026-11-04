@@ -1,6 +1,7 @@
 using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Threading;
+using System.Threading.Tasks;
 using Masterly.Extensions.Core.Internal;
 
 namespace System;
@@ -54,6 +55,67 @@ public static partial class FunctionExtensions
         ConcurrentDictionary<(T1, T2), MemoCell<TResult>> cache = new ConcurrentDictionary<(T1, T2), MemoCell<TResult>>();
 
         return (first, second) => GetOrCompute(cache, (first, second), key => function(key.Item1, key.Item2));
+    }
+
+    /// <summary>
+    /// Caches an async function per argument, forever. Concurrent callers for the same argument share one call,
+    /// and a call that fails is not cached, so the next call retries.
+    /// A call that never completes blocks its argument for as long as the returned delegate lives: every later
+    /// caller for that argument waits on it. Put a timeout inside the function so a hung call fails and is retried,
+    /// for example <c>x => LoadAsync(x).WithTimeout(10.Seconds())</c>.
+    /// </summary>
+    /// <typeparam name="T">The argument type. <c>null</c> is a valid argument.</typeparam>
+    /// <typeparam name="TResult">The result type.</typeparam>
+    /// <param name="function">The async function to cache.</param>
+    /// <returns>The caching function. The cache lives as long as the returned delegate.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="function"/> is <c>null</c>.</exception>
+    public static Func<T, Task<TResult>> MemoizeAsync<T, TResult>(this Func<T, Task<TResult>> function)
+    {
+        return function.MemoizeAsync(Timeout.InfiniteTimeSpan);
+    }
+
+    /// <summary>
+    /// Caches an async function per argument for <paramref name="timeToLive"/> — a small in-process cache for
+    /// configuration, lookups or slow API calls. Concurrent callers for the same argument share one call, and a
+    /// call that fails (or throws before returning its task) is not cached, so the next call retries.
+    /// The time-to-live counts from when a call completes successfully: a call still in flight never expires,
+    /// so callers keep sharing it even when it runs longer than <paramref name="timeToLive"/>. A call that never
+    /// completes therefore blocks its argument for as long as the returned delegate lives: every later caller for
+    /// that argument waits on it, and neither the time-to-live nor the sweep removes it. Put a timeout inside the
+    /// function so a hung call fails and is retried, for example <c>x => LoadAsync(x).WithTimeout(10.Seconds())</c>.
+    /// Expired results are dropped when their argument is requested again, and also swept during calls
+    /// (at most once per time-to-live, checked every 64 calls), so arguments that are never requested again do
+    /// not keep their results in memory. No timer runs in the background. The cache has no size limit: every
+    /// distinct argument requested within one time-to-live is held until it expires.
+    /// </summary>
+    /// <example>
+    /// <code>
+    /// Func&lt;string, Task&lt;Config&gt;&gt; load = LoadConfigAsync;
+    /// Func&lt;string, Task&lt;Config&gt;&gt; cachedLoad = load.MemoizeAsync(5.Minutes());
+    /// </code>
+    /// </example>
+    /// <typeparam name="T">The argument type. <c>null</c> is a valid argument.</typeparam>
+    /// <typeparam name="TResult">The result type.</typeparam>
+    /// <param name="function">The async function to cache.</param>
+    /// <param name="timeToLive">
+    /// How long a result stays cached after its call completes, or <see cref="Timeout.InfiniteTimeSpan"/>.
+    /// A value so large that it cannot be added to the elapsed time (such as <see cref="TimeSpan.MaxValue"/>)
+    /// behaves as infinite.
+    /// </param>
+    /// <returns>The caching function. The cache lives as long as the returned delegate.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="function"/> is <c>null</c>.</exception>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="timeToLive"/> is zero or negative (and not infinite).</exception>
+    public static Func<T, Task<TResult>> MemoizeAsync<T, TResult>(
+        this Func<T, Task<TResult>> function,
+        TimeSpan timeToLive)
+    {
+        Check.NotNull(function);
+        if (timeToLive <= TimeSpan.Zero && timeToLive != Timeout.InfiniteTimeSpan)
+        {
+            throw new ArgumentOutOfRangeException(nameof(timeToLive), timeToLive, "The time to live must be positive.");
+        }
+
+        return new AsyncCache<T, TResult>(function, timeToLive).GetAsync;
     }
 
     // MemoCell makes concurrent first calls for the same key share one computation.

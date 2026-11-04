@@ -10,6 +10,9 @@ namespace System.Threading.Tasks;
 /// </summary>
 public static partial class AsyncExtensions
 {
+    // The longest wait Task.Delay accepts on every target framework.
+    private static readonly TimeSpan MaxFallbackTimeout = TimeSpan.FromMilliseconds(int.MaxValue);
+
     /// <summary>
     /// Waits for the task, but fails with <see cref="TimeoutException"/> if it takes longer than <paramref name="timeout"/>.
     /// The task itself keeps running; only the wait is abandoned.
@@ -189,9 +192,13 @@ public static partial class AsyncExtensions
     /// <typeparam name="T">The result type.</typeparam>
     /// <param name="task">The task.</param>
     /// <param name="fallback">The value to use when the task fails or is too slow.</param>
-    /// <param name="timeout">The maximum wait.</param>
+    /// <param name="timeout">The maximum wait, or <see cref="Timeout.InfiniteTimeSpan"/>.</param>
     /// <returns>The task's result, or <paramref name="fallback"/>.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="task"/> is <c>null</c>.</exception>
+    /// <exception cref="ArgumentOutOfRangeException">
+    /// <paramref name="timeout"/> is negative (other than <see cref="Timeout.InfiniteTimeSpan"/>) or longer than
+    /// <see cref="int.MaxValue"/> milliseconds (about 24.8 days). Thrown at once, never turned into the fallback.
+    /// </exception>
     public static Task<T> WithFallback<T>(this Task<T> task, T fallback, TimeSpan timeout)
     {
         return task.WithFallback(fallback, timeout, null);
@@ -210,11 +217,69 @@ public static partial class AsyncExtensions
     /// <param name="onFallback">Receives the failure (a <see cref="TimeoutException"/> on timeout); may be <c>null</c>.</param>
     /// <returns>The task's result, or <paramref name="fallback"/>.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="task"/> is <c>null</c>.</exception>
+    /// <exception cref="ArgumentOutOfRangeException">
+    /// <paramref name="timeout"/> is negative (other than <see cref="Timeout.InfiniteTimeSpan"/>) or longer than
+    /// <see cref="int.MaxValue"/> milliseconds (about 24.8 days). Thrown at once, never turned into the fallback.
+    /// </exception>
     public static Task<T> WithFallback<T>(this Task<T> task, T fallback, TimeSpan timeout, Action<Exception>? onFallback)
     {
         Check.NotNull(task);
+        if ((timeout < TimeSpan.Zero && timeout != Timeout.InfiniteTimeSpan) || timeout > MaxFallbackTimeout)
+        {
+            throw new ArgumentOutOfRangeException(
+                nameof(timeout),
+                timeout,
+                "The timeout must be between zero and int.MaxValue milliseconds, or Timeout.InfiniteTimeSpan.");
+        }
 
         return WithFallbackCoreAsync(task, fallback, timeout, onFallback);
+    }
+
+    /// <summary>
+    /// Waits for every task and reports how each one ended, without throwing — like JavaScript's
+    /// <c>Promise.allSettled</c>. Use it when some failures are acceptable, such as a batch of uploads.
+    /// </summary>
+    /// <example>
+    /// <code>
+    /// IReadOnlyList&lt;TaskOutcome&lt;string&gt;&gt; outcomes = await files.Select(UploadAsync).WhenAllSettled();
+    /// int failed = outcomes.Count(o => !o.IsSuccess);
+    /// </code>
+    /// </example>
+    /// <typeparam name="T">The result type.</typeparam>
+    /// <param name="tasks">The tasks. Enumerated once.</param>
+    /// <returns>One outcome per task, in the same order.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="tasks"/> is <c>null</c>.</exception>
+    /// <exception cref="ArgumentException"><paramref name="tasks"/> contains <c>null</c>.</exception>
+    public static Task<IReadOnlyList<TaskOutcome<T>>> WhenAllSettled<T>(this IEnumerable<Task<T>> tasks)
+    {
+        Check.NotNull(tasks);
+
+        List<Task<T>> list = tasks.ToList();
+        if (list.Any(task => task is null))
+        {
+            throw new ArgumentException("The sequence contains a null task.", nameof(tasks));
+        }
+
+        return WhenAllSettledCoreAsync(list);
+    }
+
+    private static async Task<IReadOnlyList<TaskOutcome<T>>> WhenAllSettledCoreAsync<T>(List<Task<T>> tasks)
+    {
+        List<TaskOutcome<T>> outcomes = new List<TaskOutcome<T>>(tasks.Count);
+        foreach (Task<T> task in tasks)
+        {
+            try
+            {
+                outcomes.Add(TaskOutcome<T>.Success(await task.ConfigureAwait(false)));
+            }
+            catch (Exception exception)
+            {
+                // Reported, not swallowed: the exception is returned in the outcome.
+                outcomes.Add(TaskOutcome<T>.Failure(exception));
+            }
+        }
+
+        return outcomes;
     }
 
     private static async Task<T> FirstSuccessfulCoreAsync<T>(List<Task<T>> pending)
