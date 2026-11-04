@@ -59,6 +59,14 @@ var (report, elapsed) = await BuildReportAsync().Timed();                       
 byte[] file = await mirrors.Select(DownloadAsync).FirstSuccessful();                  // fastest healthy mirror
 decimal price = await GetPriceAsync().WithFallback(0m, 2.Seconds());                  // never hang the page
 
+// ── C# 14 extension members: properties, statics and operators on BCL types
+if (name.IsBlank) { }                                                // a property on string
+string rule = "-" * 40;                                              // an operator on string
+Dictionary<string, string> settings = defaults + overrides;          // merge; the right side wins
+string id = Guid.NewShortId();                                       // a static member on Guid
+TimeSpan fortnight = TimeSpan.FromWeeks(2);                          // the factory TimeSpan lacks
+DateTime moment = DateTime.FromUnixTimeSeconds(1715774400);          // like DateTimeOffset has
+
 // ── see your data ───────────────────────────────────────────────────────
 Console.WriteLine(people.ToTable());      // ┌───────┬─────┐
                                           // │ Name  │ Age │
@@ -108,6 +116,11 @@ guid.ToShortId();                     // "WVc48X0DMUKeJzajOTX69A"
 - **Null handling.** Invalid arguments throw `ArgumentNullException` / `ArgumentOutOfRangeException` with the parameter name. String predicates such as `ContainsIgnoreCase` return `false` for a `null` string instead of throwing. Every signature carries nullable annotations.
 - **Culture.** Comparisons are ordinal and formatting is invariant unless a method takes a culture or comparison option.
 - **No clock.** Methods that need "now" take it as a parameter, so your code stays testable.
+- **C# 14 extension members.** A few members are extension *properties*, *static members* and *operators*
+  (`text.IsBlank`, `Guid.NewShortId()`, `defaults + overrides`). They compile to ordinary static methods, so the
+  library runs on any supported runtime, but the property/static/operator syntax needs a C# 14 compiler (the .NET 10
+  SDK, or Visual Studio 2026). Older compilers keep every classic `x.Method()` extension and report a clear
+  CS9260 if they meet the new syntax.
 - **Trimming and Native AOT.** The .NET 10 build is marked trim- and AOT-compatible. The few members that rely on
   reflection over runtime types or on reflection-based `System.Text.Json` (`DeepClone`, `ToJsonString`, `FromJson`,
   `ToSafeJson`, `CompareProperties`, `AsDictionary`, `FormatWith`, `GetPropertyValue`, ...) carry
@@ -438,6 +451,18 @@ Every method is deterministic for a seeded `Random` and none is cryptographic �
 | `GetRootCause` | `ex.GetRootCause()` → the innermost exception (follows the first branch of an `AggregateException`) |
 | `GetAllExceptions` | `ex.GetAllExceptions()` → the exception and every inner one, outermost first, every `AggregateException` branch |
 | `Rethrow` | `failure.Rethrow();` — throws a stored exception with its original stack trace (`[DoesNotReturn]`) |
+
+### C# 14 Extension Members
+
+| Member | Example |
+|--------|---------|
+| `string.IsBlank` (property) | `if (name.IsBlank)` — `null`, empty or white space |
+| `string * int` (operator) | `"-" * 40` → a 40-character rule; `"ab" * 3` → `"ababab"` |
+| `Guid.IsEmpty` (property) | `if (order.Id.IsEmpty)` |
+| `Guid.NewShortId()` (static) | `string id = Guid.NewShortId();` → 22-character URL-safe id |
+| `TimeSpan.FromWeeks` (static) | `TimeSpan.FromWeeks(2)` → 14 days |
+| `DateTime.FromUnixTimeSeconds` / `FromUnixTimeMilliseconds` (static) | `DateTime.FromUnixTimeSeconds(1715774400)` → UTC `DateTime` |
+| `IReadOnlyDictionary + IReadOnlyDictionary` (operator) | `Dictionary<string, string> settings = defaults + overrides;` — same as `Merge`, the right side wins |
 
 ### Disposable Extensions
 
