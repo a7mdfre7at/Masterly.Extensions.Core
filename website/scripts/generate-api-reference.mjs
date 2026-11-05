@@ -857,7 +857,8 @@ function xmlToMarkdown(xml) {
     )
     .join('')
     .replace(/\s+/g, ' ')
-    .replace(/\s+([.,;:])/g, '$1')
+    // Drop the space left before sentence punctuation by removed tags, but not in ".NET" or "{ ... }".
+    .replace(/\s+([.,;:])(?=\s|$)/g, '$1')
     .trim();
 }
 
