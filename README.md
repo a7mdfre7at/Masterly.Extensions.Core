@@ -549,10 +549,6 @@ Every method is deterministic for a seeded `Random` and none is cryptographic �
 | `AsDisposable` | `Action restore = () => Console.Title = old; using (restore.AsDisposable()) { ... }` — runs the action once on dispose, thread-safe |
 | `DisposeAll` | `new IDisposable?[] { reader, transaction, connection }.DisposeAll();` — disposes every item even if one throws; one failure is rethrown, several become an `AggregateException` |
 
-## Roadmap
-
-Planned work, declined ideas (with the reasons) and language-level limits are tracked in [ROADMAP.md](ROADMAP.md).
-
 ## Building from source
 
 ```bash

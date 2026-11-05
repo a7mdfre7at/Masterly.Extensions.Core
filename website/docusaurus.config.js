@@ -11,7 +11,6 @@ import {themes as prismThemes} from 'prism-react-renderer';
 const repositoryUrl = 'https://github.com/a7mdfre7at/Masterly.Extensions.Core';
 const nugetUrl = 'https://www.nuget.org/packages/Masterly.Extensions.Core';
 const changelogUrl = `${repositoryUrl}/blob/master/CHANGELOG.md`;
-const roadmapUrl = `${repositoryUrl}/blob/master/ROADMAP.md`;
 const socialImageUrl = 'img/social-card.png';
 
 // The package version has one source of truth: <Version> in the library project file.
@@ -229,7 +228,6 @@ const config = {
               {label: 'API reference', to: '/docs/api-reference'},
               {label: 'Upgrading from 1.x', to: '/docs/upgrading-from-1x'},
               {label: 'Changelog', href: changelogUrl},
-              {label: 'Roadmap', href: roadmapUrl},
             ],
           },
           {
