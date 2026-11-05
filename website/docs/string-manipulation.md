@@ -228,15 +228,15 @@ string yearMonth = date.Left(secondDash);  // → "2026-11"
 `Split(separator)` and `Split(separator, options)` split the string on a whole string separator, such as `"::"`.
 
 ```csharp title="Splitting a list of SKUs"
-string[] skus = StringExtensions.Split("SKU-1::SKU-2::SKU-3", "::");
+string[] skus = "SKU-1::SKU-2::SKU-3".Split("::");
 // → ["SKU-1", "SKU-2", "SKU-3"]
 
-string[] noEmpty = StringExtensions.Split("SKU-1::::SKU-2", "::", StringSplitOptions.RemoveEmptyEntries);
+string[] noEmpty = "SKU-1::::SKU-2".Split("::", StringSplitOptions.RemoveEmptyEntries);
 // → ["SKU-1", "SKU-2"]
 ```
 
 :::info
-.NET Standard 2.1 and .NET Core 2.0 and later give `string` its own instance method `Split(string separator, StringSplitOptions options)`. C# always prefers an instance method over an extension method, so `"a::b".Split("::")` calls the built-in method. The result is the same. The static call `StringExtensions.Split(...)` reaches this extension, which throws `ArgumentNullException` (parameter `str`) for a `null` input instead of `NullReferenceException`.
+.NET Standard 2.1 and .NET Core 2.0 and later give `string` its own instance method `Split(string separator, StringSplitOptions options)`. C# always prefers an instance method over an extension method, so the calls above bind to the built-in method. The result is the same. Only the static call `StringExtensions.Split(text, "::")` reaches this extension, which throws `ArgumentNullException` (parameter `str`) for a `null` input instead of `NullReferenceException`.
 :::
 
 ### SplitToLines {#splittolines}
@@ -408,7 +408,7 @@ string onlySpaces = "   ".NormalizeWhitespace();      // → ""
 string paragraphs = "a\n\n\nb".NormalizeWhitespace(); // → "a b"
 ```
 
-Whitespace is anything `char.IsWhiteSpace` accepts, so a non-breaking space (` `) also becomes a normal space. A `null` text throws `ArgumentNullException`.
+Whitespace is anything `char.IsWhiteSpace` accepts, so a non-breaking space (`'\u00A0'`) also becomes a normal space. A `null` text throws `ArgumentNullException`.
 
 ### Repeat {#repeat}
 

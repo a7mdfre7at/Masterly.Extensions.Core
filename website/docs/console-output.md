@@ -94,8 +94,9 @@ Cells are formatted with the **current culture**, unlike the charts and `ToCsv` 
 `1499.5m` shows as `1499,5` and a `DateTime` uses the German date format. Set `CultureInfo.CurrentCulture` if you
 need a fixed format.
 
-A `null` *item* in the sequence (as opposed to a `null` property value) is not skipped: reading its properties throws
-`TargetException`. Filter nulls out first.
+A `null` *item* in the sequence (as opposed to a `null` property value) is not skipped. For a type with properties,
+reading them throws `TargetException`, so filter nulls out first. In the single `Value` column of simple values, a
+`null` item shows as an empty cell.
 :::
 
 ### ToMarkdownTable {#tomarkdowntable}
@@ -158,6 +159,9 @@ string html = users.ToHtmlTable();
 - A `null` value becomes an empty `<td></td>`.
 - An empty sequence gives the header and an empty body:
   `<table><thead><tr><th>Name</th><th>Email</th></tr></thead><tbody></tbody></table>`.
+- Unlike `ToTable` and `ToMarkdownTable`, there is no single `Value` column for simple values: the columns are
+  always the properties of `T`, so `new[] { 1, 22 }.ToHtmlTable()` gives
+  `<table><thead><tr></tr></thead><tbody><tr></tr><tr></tr></tbody></table>`.
 - Values use the **current culture**, like [`ToTable`](#totable). A `null` item throws `TargetException`.
 - A `null` source throws `ArgumentNullException`.
 
@@ -577,7 +581,9 @@ INV-001,"Smith, John","He said ""ship it""",1234.5,2024-05-17T10:30:00.0000000,t
 INV-002,"=HYPERLINK(""http://evil"")",-5 discount,-3,2024-01-02T03:04:05.0000000Z,false
 ```
 
-- `ToCsv` uses the same properties as the tables: public, readable, non-indexer properties of `T`.
+- `ToCsv` reads the public, readable, non-indexer properties of `T`. Unlike `ToTable` and `ToMarkdownTable`, it has
+  no single `Value` column for simple values, so use it with a type that has properties: `new[] { 1, 22 }.ToCsv()`
+  gives only empty lines.
 - A `null` source throws `ArgumentNullException`. A `null` item in the sequence throws `TargetException`.
 
 :::note[Trimming and Native AOT]

@@ -168,7 +168,7 @@ bool rated = rating.IsIn(1, 2, 3, 4, 5);                               // → fa
 ```
 
 - The item may be `null`. It matches a `null` in the list.
-- Equality uses `EqualityComparer<T>.Default`, so strings compare ordinally and case-sensitively: `"Pending".IsIn("pending")` returns `false`.
+- The `params` overload uses `EqualityComparer<T>.Default`, so strings compare ordinally and case-sensitively: `"Pending".IsIn("pending")` returns `false`. The sequence overload uses the collection's own `Contains`, so a `HashSet<T>` built with a comparer follows that comparer: `"pending".IsIn(new HashSet<string>(StringComparer.OrdinalIgnoreCase) { "Pending" })` returns `true`.
 - A `null` list throws `ArgumentNullException`: parameter `list` for the `params` overload, `items` for the sequence overload.
 
 ### `If` {#if}
@@ -177,6 +177,7 @@ bool rated = rating.IsIn(1, 2, 3, 4, 5);                               // → fa
 
 ```csharp title="Optional steps in a query"
 IQueryable<Order> orders = db.Orders
+    .AsQueryable()
     .If(onlyOpen, q => q.Where(o => o.Status == OrderStatus.Pending))
     .If(sortByTotal, q => q.OrderBy(o => o.Total));
 
@@ -191,6 +192,7 @@ List<string> recipients = new List<string> { "billing@example.com" }
 
 - With a `Func<T, T>`, the result is the function's return value when the condition is `true`, and the original object otherwise.
 - With an `Action<T>`, the result is always the same object.
+- `T` is the receiver's static type, so call `AsQueryable()` on an EF Core `DbSet<Order>` first, as above. Without it, `q => q.Where(...)` returns an `IQueryable<Order>`, not a `DbSet<Order>`, so the call binds to the `Action<T>` overload and the filter is silently dropped.
 - A `null` delegate throws `ArgumentNullException` (parameter `func` or `action`), even when the condition is `false`.
 
 :::warning[Value types and `Action<T>`]
@@ -293,7 +295,7 @@ string readable = Uri.UnescapeDataString(lineQuery);
 // → "Page=1&Items[0].Name=pen&Items[0].Quantity=2&Items[1].Name=ink&Items[1].Quantity=1"
 ```
 
-"Simple" means a type that [`IsComplex()`](./types-and-reflection.md#iscomplex) reports as not complex: primitives, enums, `string`, `decimal`, `DateTime`, `DateTimeOffset`, `TimeSpan`, `Guid`, `Uri` and their nullable forms, plus `DateOnly`, `TimeOnly`, `Half` and `Int128` on runtimes that have them. A `Dictionary` property is a collection of key/value objects, so it comes out as `Map[0].Key=k&Map[0].Value=1` (brackets encoded).
+"Simple" means a type that [`IsComplex()`](./types-and-reflection.md#iscomplex) reports as not complex: primitives, enums, `string`, `decimal`, `DateTime`, `DateTimeOffset`, `TimeSpan`, `Guid`, `Uri` and their nullable forms, plus `DateOnly`, `TimeOnly`, `Half`, `Int128` and `UInt128` on runtimes that have them. A `Dictionary` property is a collection of key/value objects, so it comes out as `Map[0].Key=k&Map[0].Value=1` (brackets encoded).
 
 #### Joining collection values {#collection-separator}
 

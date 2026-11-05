@@ -195,7 +195,7 @@ await overdueInvoices.Select(invoice => _mailer.SendReminderAsync(invoice));
 
 - An empty sequence completes at once. For `Task<T>` it returns an empty array.
 - `null` throws `ArgumentNullException` with `ParamName` `"tasks"`.
-- If a task fails, the await throws that task's exception (with several failures, the first one, as `Task.WhenAll` does). It still waits for every task to finish first.
+- If a task fails, the await throws that task's exception. With several failures it throws the one `Task.WhenAll` reports first: for `Task<T>` the first failed task in sequence order; for plain `Task` on .NET 10, the task that failed first in time. It still waits for every task to finish first.
 - The sequence is enumerated once. A lazy `Select` starts its tasks at that moment, all of them at the same time.
 
 :::tip
@@ -228,7 +228,7 @@ await (_audit.WriteAsync(entry), _events.PublishAsync(orderPlaced));
 
 - The tasks start when the tuple expression is evaluated, before the await. That is what makes them run concurrently. Do not use a tuple when one call needs the result of another.
 - A `null` task throws `ArgumentNullException` with `ParamName` `"tasks"`.
-- If a task fails, the await throws its exception. With several failures, it is the exception of the first failed task in tuple order.
+- If a task fails, the await throws its exception, after every task has finished. With several failures it throws the one `Task.WhenAll` reports first, which on .NET 10 is the task that failed first in time, not necessarily the first in tuple order.
 - For more than five tasks, use [a sequence of tasks](#await-a-sequence-of-tasks).
 
 ### await lazyTask {#await-lazy-task}

@@ -196,7 +196,8 @@ string[] names = result.Select(u => u.Name).ToArray();  // → ["Ahmad", "Lina"]
 There is a second overload on `IQueryable<T>` (in `System.Linq`). It takes an `Expression<Func<T, bool>>`, so Entity Framework and other LINQ providers still translate the filter to SQL.
 
 ```csharp title="Optional filters on an Entity Framework query"
-// db is an Entity Framework DbContext; customerId and onlyOpen come from the request.
+// db is an Entity Framework DbContext whose Order entity has CustomerId and Status;
+// customerId and onlyOpen come from the request.
 IQueryable<Order> query = db.Orders
     .WhereIf(customerId is not null, o => o.CustomerId == customerId)
     .WhereIf(onlyOpen, o => o.Status == "Open");

@@ -389,5 +389,5 @@ More detail is on the [Trimming and AOT](./trimming-and-aot.md) page.
 
 - [Encoding and validation](./encoding-and-validation.md): SHA-256, HMAC signatures and the other text validators.
 - [Objects](./objects.md): `ToQueryString` and other helpers that work on whole objects.
-- [Compare, clone and map](./compare-clone-map.md): `DeepClone`, `CompareProperties` and `MapTo`, which also build on `System.Text.Json`.
+- [Compare, clone and map](./compare-clone-map.md): `DeepClone` (which also builds on `System.Text.Json`), `CompareProperties` and `MapTo`.
 - [Trimming and AOT](./trimming-and-aot.md): which methods need reflection and what to use instead.

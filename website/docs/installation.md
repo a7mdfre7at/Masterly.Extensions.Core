@@ -124,7 +124,7 @@ Dictionary<string, string> settings = defaults + overrides;
 // → { ["theme"] = "dark", ["lang"] = "en" }
 ```
 
-These members also compile to static methods, so the library still runs on every supported runtime. Only the *syntax* needs a C# 14 compiler: the .NET 10 SDK or Visual Studio 2026. An older compiler reports a "feature is not available" error when it meets the new syntax: CS9260 on C# 13, CS9202 on C# 12. Every classic extension method keeps working.
+These members also compile to static methods, so the library still runs on every supported runtime. Only the *syntax* needs a C# 14 compiler: the .NET 10 SDK or Visual Studio 2026. With an older language version, the compiler reports a "feature is not available" error when it meets the new syntax: CS9260 on C# 13, CS9202 on C# 12, CS9058 on C# 11, CS8936 on C# 10, CS8773 on C# 9 and CS8400 on C# 8. Every classic extension method keeps working.
 
 The default language version depends on the target framework, not on the SDK. A `net10.0` project gets C# 14 by default. A project that targets an older framework gets an older default, even when you build it with the .NET 10 SDK. To use the member syntax there, raise the language version:
 
@@ -143,10 +143,10 @@ If you cannot use C# 14, each of these members has a classic equivalent:
 
 ```csharp title="ClassicEquivalents.cs"
 string? customerName = "   ";
-bool missing = string.IsNullOrWhiteSpace(customerName); // instead of customerName.IsBlank → true
+bool missing = customerName.IsNullOrWhiteSpace();       // instead of customerName.IsBlank → true
 string rule = "-".Repeat(40);                           // instead of "-" * 40
 string orderId = Guid.NewGuid().ToShortId();            // instead of Guid.NewShortId()
-TimeSpan trialPeriod = TimeSpan.FromDays(14);           // instead of TimeSpan.FromWeeks(2)
+TimeSpan trialPeriod = 2.Weeks();                       // instead of TimeSpan.FromWeeks(2)
 
 Dictionary<string, string> defaults = new Dictionary<string, string> { ["theme"] = "light", ["lang"] = "en" };
 Dictionary<string, string> overrides = new Dictionary<string, string> { ["theme"] = "dark" };
@@ -192,7 +192,7 @@ The other namespaces are the ones you already import to name the type:
 
 ## Resolving name clashes {#resolving-name-clashes}
 
-Method names avoid what .NET itself ships, for example .NET 9's `Index` and .NET 10's `Shuffle`. A few names do exist in other popular libraries:
+Method names avoid clashing with the LINQ methods .NET itself ships, for example .NET 9's `Index` and .NET 10's `Shuffle`. A few names do exist in other popular libraries:
 
 | Library | Names that can clash |
 |---------|----------------------|
@@ -229,6 +229,10 @@ using FluentAssertions;
 using SystemObjectExtensions = System.ObjectExtensions;
 
 object value = new Dog();
+
+// Ambiguous when FluentAssertions is also imported:
+// Animal animal = value.As<Animal>();
+
 Animal animal = SystemObjectExtensions.As<Animal>(value);   // → the same instance, typed as Animal
 ```
 
@@ -251,7 +255,7 @@ string? routeName = "getHTTPResponse".ToKebabCase();         // → "get-http-re
 string pattern = "ab" * 3;                                   // → "ababab" (needs C# 14)
 ```
 
-If the first line compiles but the second fails with CS9260 or CS9202, your project uses a language version older than C# 14. See [Compiler requirements](#compiler-requirements).
+If the first line compiles but the second fails with a "Feature 'extensions' is not available in C# N" error (CS9260 on C# 13, CS9202 on C# 12, and so on), your project uses a language version older than C# 14. See [Compiler requirements](#compiler-requirements).
 
 ## See also
 

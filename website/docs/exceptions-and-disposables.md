@@ -224,7 +224,7 @@ failure?.Rethrow();
 
 The thrown exception is the same instance that was stored, and its stack trace still contains the frames where it was first thrown. .NET appends the location of the rethrow after a `--- End of stack trace from previous location ---` line.
 
-- The method is marked `[DoesNotReturn]`, so the compiler treats code after `failure.Rethrow();` as unreachable.
+- The method is marked `[DoesNotReturn]`, so nullable analysis treats code after `failure.Rethrow();` as unreachable and reports no null warnings there. It does not change the return-path check: a method that returns a value still needs a `return` or `throw` after the call (otherwise CS0161).
 - On .NET 5 and later it calls `ExceptionDispatchInfo.Throw`. The netstandard2.1 build calls `ExceptionDispatchInfo.Capture(exception).Throw()`. The behavior is the same.
 - `exception` being `null` throws `ArgumentNullException`.
 

@@ -30,9 +30,9 @@ It targets `netstandard2.1`, so it runs on every .NET Core 3.0+ and .NET 5+ app.
 C# binds `await`, `foreach`, deconstruction and LINQ query syntax to methods by name, and an extension method with the right name counts. The library uses this so that tuples of tasks, ranges, arrays and durations work with those keywords. The rest are plain methods with clear names.
 
 ```csharp title="TasteOfTheLibrary.cs"
-var (user, orders) = await (GetUserAsync(id), GetOrdersAsync(id)); // concurrent
+(User user, List<Order> orders) = await (GetUserAsync(id), GetOrdersAsync(id)); // concurrent
 await 2.Seconds();                                                 // a 2-second delay
-var (name, domain) = "ahmad@example.com".Split('@');               // → "ahmad", "example.com"
+(string name, string domain) = "ahmad@example.com".Split('@');     // → "ahmad", "example.com"
 int[] squares = (from i in 0..10 where i % 2 == 0 select i * i).ToArray();
                                                                    // → [0, 4, 16, 36, 64]
 string route = "getHTTPResponse".ToKebabCase();                    // → "get-http-response"
@@ -58,8 +58,10 @@ Each extension class is declared in the namespace of the type it extends: `Syste
 string slug = "Héllo, Wörld! 2024".ToSlug(); // → "hello-world-2024"
 ```
 
+With `InvariantGlobalization` enabled (the default for Native AOT console apps), the accents are kept: `"héllo-wörld-2024"`. See [RemoveDiacritics](./string-casing.md#removediacritics).
+
 :::note
-A few reflection helpers live in `System.Reflection`: `GetPropertyValue`, `SetPropertyValue`, and the `GetAttribute<T>` / `GetAttributes<T>` / `HasAttribute<T>` family. Add `using System.Reflection;` if your file does not have it. See [Types and reflection](./types-and-reflection.md).
+A few reflection helpers live in `System.Reflection`: `GetPropertyValue`, `SetPropertyValue`, and the `GetAttribute<T>` / `GetAttributes<T>` / `HasAttribute<T>` family on `MemberInfo`. Add `using System.Reflection;` if your file does not have it. See [Types and reflection](./types-and-reflection.md).
 :::
 
 The library also avoids method names that .NET itself ships, such as `Chunk`, `DistinctBy`, `Index`, `CountBy` and `Shuffle`. A few names exist in other libraries: FluentAssertions has `As<T>()`, and System.Interactive has `Scan`, `DistinctUntilChanged` and `IsEmpty`. If a call becomes ambiguous, call the method statically, for example `EnumerableExtensions.Scan(prices, (sum, p) => sum + p)`, or use a `using` alias.
@@ -73,7 +75,7 @@ The package has no third-party dependencies. The .NET 10 build uses only the bas
 The rules for `null` are the same everywhere:
 
 - An invalid argument throws `ArgumentNullException` or `ArgumentOutOfRangeException`, and the exception's `ParamName` is the name of the parameter.
-- String predicates (`ContainsIgnoreCase`, `StartsWithIgnoreCase`, `EqualsIgnoreCase`, ...) return `false` for a `null` string instead of throwing.
+- String predicates (`ContainsIgnoreCase`, `StartsWithIgnoreCase`, `EndsWithIgnoreCase`, ...) return `false` for a `null` string instead of throwing.
 - Every signature carries nullable annotations, so the compiler tells you when a method can return `null`.
 
 ```csharp title="NullHandling.cs"

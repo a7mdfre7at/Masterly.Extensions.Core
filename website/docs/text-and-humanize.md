@@ -224,11 +224,11 @@ A `true` result means the number is well-formed. It does not mean the card exist
 - `ArgumentNullException` when the receiver is `null` (parameter `roman`).
 :::
 
-The reverse, `int.ToRoman()`, is on the [Numbers](./numbers.md) page.
+The reverse, `ToRoman()` on an `int` (`2024.ToRoman()`), is on the [Numbers](./numbers.md) page.
 
 ### FromShortId {#fromshortid}
 
-`FromShortId()` turns a 22-character short id back into the `Guid` it came from. Short ids come from `Guid.ToShortId()`, which writes a `Guid` as URL-safe Base64 (letters, digits, `-` and `_`). Use the pair when you want shorter ids in URLs but still store a `Guid`.
+`FromShortId()` turns a 22-character short id back into the `Guid` it came from. Short ids come from `ToShortId()` on a `Guid` (`orderId.ToShortId()`), which writes a `Guid` as URL-safe Base64 (letters, digits, `-` and `_`). Use the pair when you want shorter ids in URLs but still store a `Guid`.
 
 ```csharp title="Round-tripping an order id"
 Guid orderId = Guid.NewGuid();

@@ -9,13 +9,13 @@ await 2.Seconds();                                                     // await 
 using (await _lock.LockAsync()) { }                                    // async lock
 var squares = from i in 0..10 where i % 2 == 0 select i * i;           // LINQ on ranges
 var (name, domain) = email.Split('@');                                 // deconstruct arrays
-foreach (var (status, orders) in orders.GroupBy(o => o.Status)) { }    // deconstruct groupings
+foreach (var (status, group) in orders.GroupBy(o => o.Status)) { }     // deconstruct groupings
 Stack<int> stack = new Stack<int> { 1, 2, 3 };                         // collection initializers everywhere
 await foreach (long tick in 5.Seconds()) { }                           // a periodic timer
 Config c = await LoadAsync().Then(Parse).Catch<ParseException, Config>(ex => Config.Default);
 Func<Task<Config>> loadOnce = load.SingleFlight();                     // concurrent callers share one call
 Console.WriteLine(latencies.ToSparkline());                            // ▁▅▃█▂
-Console.WriteLine(hits.ToBarChart(h => h.Method, h => h.Count));       // GET  ████████  1,240
+Console.WriteLine(hits.ToBarChart(h => h.Method, h => h.Count, 20));   // GET   ████████████████████  1,240
 if (name.IsBlank) { }                                                  // C# 14 extension property
 Dictionary<string, string> settings = defaults + overrides;            // C# 14 extension operator
 string[] bodies = await urls.SelectAsync(FetchAsync, maxConcurrency: 4);

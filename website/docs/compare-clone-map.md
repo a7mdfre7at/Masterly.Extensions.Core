@@ -21,7 +21,7 @@ All methods live in the `System` namespace, so you do not need a `using` directi
 | [`UpdateFrom`](#updatefrom) | Copies matching properties onto an existing object, skipping `null` values by default (PATCH). |
 
 :::info[Reflection and trimming]
-All six members use reflection, and `DeepClone` uses reflection-based System.Text.Json. They carry `[RequiresUnreferencedCode]`, and `DeepClone`, `MapTo` and `UpdateFrom` also carry `[RequiresDynamicCode]`. See [Trimming and AOT](./trimming-and-aot.md) before you use them in a trimmed or Native AOT app.
+The five methods use reflection (`PropertyChange` itself does not), and `DeepClone` uses reflection-based System.Text.Json. They carry `[RequiresUnreferencedCode]`, and `DeepClone`, `MapTo` and `UpdateFrom` also carry `[RequiresDynamicCode]`. See [Trimming and AOT](./trimming-and-aot.md) before you use them in a trimmed or Native AOT app.
 :::
 
 ## Compare and replay {#compare-and-replay}
@@ -286,7 +286,8 @@ Errors:
 | `source` is `null` | `ArgumentNullException` (`ParamName` `"source"`) |
 | `source` is a collection and `TDestination` is a collection type | `ArgumentException` |
 | A value cannot be converted, `null` into a non-nullable value type, an object into a simple or collection property | `InvalidCastException`, naming the property |
-| No parameterless constructor on a nested type, unsupported collection type, different dictionary type, nesting deeper than 16 levels | `InvalidOperationException`, naming the property |
+| No parameterless constructor on a nested type, unsupported collection type, different dictionary type | `InvalidOperationException`, naming the property |
+| Nesting deeper than 16 levels | `InvalidOperationException` ("Mapping is nested deeper than 16 levels; the objects probably contain a cycle.") |
 | Your own getter, setter, constructor or `Add` method throws | your exception, unchanged (not wrapped in `TargetInvocationException`) |
 
 ### UpdateFrom {#updatefrom}

@@ -90,8 +90,9 @@ double anyCase = "HELLO".Similarity("hello", ignoreCase: true);  // → 1.0
 - The default threshold is `0.5`. A candidate that scores **exactly** `0.5` still counts as a match.
 - Every method has an overload that takes `double minSimilarity`. It must be between `0.0` and `1.0`, or the
   method throws `ArgumentOutOfRangeException` (`ParamName` is `"minSimilarity"`).
-- When two candidates have the same best score, the earliest one wins: the first in the sequence, the first
-  declared enum member, the first dictionary entry.
+- When two candidates have the same best score, the earliest one wins: the first in the sequence, the enum member
+  that `Enum.GetValues` lists first (sorted by unsigned value, so the first declared one under default numbering),
+  the first dictionary entry.
 - No match returns `null` (or `default` for `GetClosest`). The methods never throw for "no match".
 
 ### ClosestMatch {#closestmatch}
@@ -159,7 +160,7 @@ OrderStatus? loose = "actv".ToClosestEnum<OrderStatus>(0.5);               // �
 OrderStatus? strict = "actv".ToClosestEnum<OrderStatus>(0.9);              // → null
 ```
 
-```csharp title="Ties go to the member declared first"
+```csharp title="Ties go to the member that Enum.GetValues lists first"
 DayOfWeek? day = "Sonday".ToClosestEnum<DayOfWeek>();  // → DayOfWeek.Sunday  (one edit from Sunday and Monday)
 ```
 
@@ -302,7 +303,7 @@ Unknown command 'xyz'. Run 'help' to list the commands.
 --format tabel is read as Table
 ```
 
-`commands.Contains(input)` is LINQ's ordinal, case-sensitive check, so `"Status"` is not run directly. The
+`commands.Contains(input)` is an ordinal, case-sensitive check, so `"Status"` is not run directly. The
 suggestion still finds `"status"` because `ClosestMatch` ignores case. If commands should be case-insensitive,
 call `commands.Contains(input, StringComparer.OrdinalIgnoreCase)` instead.
 

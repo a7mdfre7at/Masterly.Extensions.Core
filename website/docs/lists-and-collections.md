@@ -5,7 +5,7 @@ description: "Null-or-empty checks, add-if-missing, bulk remove, positional inse
 sidebar_label: "Lists and Collections"
 ---
 
-These helpers change a collection in place. They work on the interfaces `ICollection<T>` and `IList<T>`, so you can use them on `List<T>`, arrays, `Collection<T>`, `ObservableCollection<T>`, `HashSet<T>` and your own types. Use them when you would otherwise write an `IndexOf` / `Insert` / `RemoveAt` dance by hand.
+These helpers change a collection in place. They work on the interfaces `ICollection<T>` and `IList<T>`, so you can use them on `List<T>`, arrays, `Collection<T>`, `ObservableCollection<T>`, `HashSet<T>` and your own types. Use them when you would otherwise write an `IndexOf` / `Insert` / `RemoveAt` dance by hand. Arrays are fixed-size: on an array, the methods that add, insert, move or remove items throw `NotSupportedException`, while `IsNullOrEmpty`, `FindIndex`, `ReplaceOne`, `ReplaceWhile` and `Deconstruct` work.
 
 ## At a glance
 
@@ -45,7 +45,7 @@ IList<OrderLine> removedLines = basket.RemoveAll(line => line.Quantity == 0); //
 int removedLineCount = removedLines.Count;                                    // → 1
 ```
 
-The extensions are most useful on types that lack these methods: `Collection<T>`, `ObservableCollection<T>`, arrays, `HashSet<T>`, or any variable typed as `IList<T>` / `ICollection<T>`.
+The extensions are most useful on types that lack these methods: `Collection<T>`, `ObservableCollection<T>`, `HashSet<T>` (`RemoveAll` only), arrays (`FindIndex` only), or any variable typed as `IList<T>` / `ICollection<T>`.
 
 The examples on this page use these types:
 

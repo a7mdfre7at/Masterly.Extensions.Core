@@ -5,7 +5,7 @@ description: "Extension properties, static members and operators on string, Guid
 sidebar_label: "C# 14 Extension Members"
 ---
 
-C# 14 lets a library add properties, static members and operators to types it does not own. Masterly.Extensions.Core uses this for a few members that read better that way: `name.IsBlank`, `"-" * 40`, `Guid.NewShortId()`, `TimeSpan.FromWeeks(2)` and `defaults + overrides`. Each one has a classic extension method that does the same work, so you only need them if your compiler supports C# 14.
+C# 14 lets a library add properties, static members and operators to types it does not own. Masterly.Extensions.Core uses this for a few members that read better that way: `name.IsBlank`, `"-" * 40`, `Guid.NewShortId()`, `TimeSpan.FromWeeks(2)` and `defaults + overrides`. Each one has a classic equivalent that does the same work (usually an extension method, see [What older compilers see](#what-older-compilers-see)), so you only need them if your compiler supports C# 14.
 
 ## At a glance {#at-a-glance}
 
@@ -78,9 +78,9 @@ An older SDK does not know the syntax at all, so it does not find the members. E
 
 ### What older compilers see {#what-older-compilers-see}
 
-An older compiler sees each member as a plain public static method on the extension class. You can call that method directly, or use the classic extension method that does the same work:
+An older compiler sees each member as a plain public static method on the extension class. You can call that method directly, or use the classic equivalent that does the same work:
 
-| C# 14 member | Classic extension (any C# version) | Implementation method |
+| C# 14 member | Classic equivalent (any C# version) | Implementation method |
 |--------------|------------------------------------|-----------------------|
 | `text.IsBlank` | `text.IsNullOrWhiteSpace()` | `StringExtensions.get_IsBlank(text)` |
 | `text * count` | `text.Repeat(count)` | `StringExtensions.op_Multiply(text, count)` |

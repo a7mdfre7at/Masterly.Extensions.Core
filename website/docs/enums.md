@@ -73,7 +73,7 @@ string named = (Permissions.Read | Permissions.Write).GetDescription();  // → 
 string none = Permissions.None.GetDescription();                         // → "None"
 ```
 
-Values that are not made of declared members fall back to the number, the same text `Enum.ToString()` gives:
+Values that are not made of declared members fall back to the text `Enum.ToString()` gives, which for these values is the number:
 
 ```csharp title="Undefined values"
 string unknownStatus = ((OrderStatus)99).GetDescription();  // → "99"
@@ -81,7 +81,7 @@ string unknownFlag = ((Permissions)8).GetDescription();     // → "8"
 ```
 
 - A `null` receiver (for example an `Enum` variable that holds `null`) throws `ArgumentNullException` with the parameter name `value`.
-- Only an exact match is described as a list. If any set bit has no single-bit member, or the enum has no `[Flags]` attribute, you get the numeric text.
+- Only a value made entirely of single-bit members is described part by part. Otherwise (a set bit has no single-bit member, or the enum has no `[Flags]` attribute) you get the `Enum.ToString()` text: the number when some bit has no member at all, but in a `[Flags]` enum a list of member names, without their `[Description]` text, when a multi-bit or negative member covers the remaining bits.
 - The description text is returned as written. Nothing is translated or re-cased.
 
 :::note
@@ -154,8 +154,8 @@ IReadOnlyList<Permissions> empty = Permissions.None.GetFlags();      // → []
 - Only single-bit members are returned. Named combinations such as `ReadWrite` and the zero member (`None`) are never in the list.
 - The members come back in order of their numeric value, whatever order you combined them in.
 - Bits that have no declared member are ignored.
-- If two members are declared with the same single-bit value (aliases), that bit appears once per alias, and `GetDescription` repeats its text the same way.
-- It works for signed enums with negative members and for `ulong` enums with the top bit set.
+- If two members are declared with the same single-bit value (aliases), that bit appears once per alias. `GetDescription` repeats it the same way, but every copy uses the one name that `ToString()` picks for that value, so a `[Description]` on the other alias can be ignored.
+- It works for signed enums with negative members and for `ulong` enums with the top bit set. A negative member of an `sbyte`, `short` or `int` enum is never returned, not even the sign bit (such as a member set to `int.MinValue`), so for a combination that includes one, `GetDescription` falls back to the `Enum.ToString()` names and ignores their `[Description]` text, and `IsDefined` returns `false`. A `long` enum is the exception: a member equal to `long.MinValue` is returned, and it comes last. Use a `uint`, `long` or `ulong` enum when you need the top bit as a flag.
 
 ### `IsDefined<T>` {#isdefined}
 
@@ -259,7 +259,7 @@ bool isValid = granted.IsDefined();                                          // 
 To go from text to an enum, use the string extensions:
 
 - [`ToEnum<T>`](./string-parsing.md#toenum) parses a name or number with `Enum.Parse` and throws on failure.
-- [`TryParse<T>`](./string-parsing.md#tryparse) returns `null` instead of throwing and accepts defined members only.
+- [`TryParse<T>`](./string-parsing.md#tryparse) returns `null` instead of throwing and accepts declared members (and combinations of them for `[Flags]` enums) only, ignoring case.
 - [`ToClosestEnum<T>`](./fuzzy-and-natural.md#toclosestenum) finds the member whose name or `[Description]` text is closest to a typo, ignoring case.
 
 ```csharp title="From text to OrderStatus"

@@ -127,13 +127,13 @@ bool isRoot = typeof(Order).IsAssignableTo<AggregateRoot>();   // → true
 bool boxes = typeof(int).IsAssignableTo<object>();             // → true
 bool unrelated = typeof(string).IsAssignableTo<int>();         // → false
 
-bool narrowing = System.TypeExtensions.IsAssignableTo(typeof(object), typeof(string));  // → false
+bool narrowing = typeof(object).IsAssignableTo(typeof(string));   // → false
 ```
 
 Both forms throw `ArgumentNullException` when `type` is `null`. The second also throws when `targetType` is `null` (parameter name `targetType`).
 
 :::info
-.NET 5 and later have a built-in instance method `Type.IsAssignableTo(Type?)`. On those runtimes `type.IsAssignableTo(typeof(X))` binds to the built-in method, which returns `false` for a `null` target instead of throwing. For non-null arguments the results are the same. Call `System.TypeExtensions.IsAssignableTo(type, targetType)` as a static method if you want the null checks. Keep the `System.` prefix: `System.Reflection` has a `TypeExtensions` class of its own, so the short name does not compile in a file with `using System.Reflection;`. The generic form `IsAssignableTo<TTarget>()` has no built-in twin, so it always uses this library.
+.NET 5 and later have a built-in instance method `Type.IsAssignableTo(Type?)`. When you target .NET 5 or later, `type.IsAssignableTo(typeof(X))` binds to the built-in method, which returns `false` for a `null` target instead of throwing. For non-null arguments the results are the same. Call `System.TypeExtensions.IsAssignableTo(type, targetType)` as a static method if you want the null checks. Keep the `System.` prefix: `System.Reflection` has a `TypeExtensions` class of its own, so the short name does not compile in a file with `using System.Reflection;`. The generic form `IsAssignableTo<TTarget>()` has no built-in twin, so it always uses this library.
 :::
 
 ### IsAssignableToGenericType {#isassignabletogenerictype}
@@ -229,7 +229,7 @@ bool definition = typeof(Nullable<>).IsNullableValueType();   // → false
 ```
 
 :::note
-Nullable reference type annotations (`string?`) exist only at compile time and leave no trace on the `Type`, so `typeof(string?)` is the same `typeof(string)`.
+Nullable reference type annotations (`string?`) exist only at compile time and leave no trace on the `Type`: a `string?` property's `PropertyType` is `typeof(string)` (and `typeof(string?)` does not compile).
 :::
 
 ### UnwrapNullable {#unwrapnullable}

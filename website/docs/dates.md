@@ -375,7 +375,7 @@ DateTime lastWednesday = orderedAt.Previous(DayOfWeek.Wednesday); // â†’ 2024-05
 Both cross month and year boundaries: `new DateTime(2024, 1, 1).Previous(DayOfWeek.Friday)` returns 2023-12-29.
 
 :::tip["This Friday, or today if today is Friday"]
-Step back one day first: `date.Date.AddDays(-1).Next(DayOfWeek.Friday)`. On a Friday this returns the same day; on any other day it returns the coming Friday. Add `.Date` when you want midnight instead of the original time of day.
+Step back one day first: `date.Date.AddDays(-1).Next(DayOfWeek.Friday)`. On a Friday this returns the same day; on any other day it returns the coming Friday. The `.Date` makes the result midnight; leave it out to keep the original time of day.
 :::
 
 ### NthWeekdayOfMonth {#nthweekdayofmonth}
@@ -535,6 +535,6 @@ DateTime c = new DateTime(2024, 5, 15, 10, 15, 0).CeilingTo(15.Minutes());  // â
 ## See also {#see-also}
 
 - [Durations](./durations.md): `5.Minutes()`, `Before` / `After`, human-readable durations and `TimeSpan` rounding.
-- [foreach and deconstruction](./foreach-and-deconstruction.md#datetime-deconstruct): `var (year, month, day) = date;`.
+- [foreach and deconstruction](./foreach-and-deconstruction.md#datetime-deconstruct): `(int year, int month, int day) = date;`.
 - [Extension members](./extension-members.md): the C# 14 static `DateTime.FromUnixTimeSeconds`.
 - [Conventions](./conventions.md#no-system-clock): argument checks, invariant formatting and why nothing reads the clock.

@@ -7,7 +7,7 @@ sidebar_label: "Dictionaries"
 
 These methods cover the dictionary code you write over and over: read a key that may be missing, create a value on first use, count things, remove entries by a condition, combine two dictionaries, and turn a dictionary into an object or a URL query string. Reach for them when you would otherwise write a `TryGetValue` / `if` / assign block by hand.
 
-The methods live in the `System.Collections.Generic` namespace (and `System.Collections.Specialized` for `NameValueCollection`), so you do not need an extra `using` directive.
+The methods live in the `System.Collections.Generic` namespace, so you do not need an extra `using` directive. The exception is the `ToQueryString` for a `NameValueCollection` or string pairs, which lives in `System.Collections.Specialized` (see [below](#namevaluecollection-toquerystring)).
 
 ## At a glance
 
@@ -258,7 +258,7 @@ Values become keys, so two keys with the same value, or a `null` value, throw `A
 
 ### `ToObject<T>` {#toobject}
 
-`ToObject<T>()` creates a `T` with its parameterless constructor and copies each entry of an `IDictionary<string, object?>` to the public writable property with the same name. Values are converted to the property type when needed: `"42"` to `int`, `"Monday"` to `DayOfWeek`, `"7"` to `int?`, a GUID string to `Guid`. Use it to map form fields, configuration rows or loosely typed payloads to a class.
+`ToObject<T>()` creates a `T` with its parameterless constructor and copies each entry of an `IDictionary<string, object?>` to the public property with the same name, if it has a setter. Values are converted to the property type when needed: `"42"` to `int`, `"Monday"` to `DayOfWeek`, `"7"` to `int?`, a GUID string to `Guid`. Use it to map form fields, configuration rows or loosely typed payloads to a class.
 
 ```csharp title="Map form fields to a class"
 public sealed class CustomerForm
@@ -289,7 +289,7 @@ CustomerForm form = fields.ToObject<CustomerForm>();
 ```
 
 - Keys match property names exactly and case-sensitively: `"age"` does not set `Age`.
-- Keys with no matching public writable property (`"CsrfToken"` above, or a read-only property) are ignored. An empty dictionary gives a `T` with default property values.
+- Keys with no matching public property (`"CsrfToken"` above), or whose property has no setter, are ignored. A property with a `private` or `init` setter is still set. An empty dictionary gives a `T` with default property values.
 - Text is parsed with the invariant culture.
 - A value that cannot be converted throws `InvalidCastException`, for example `null` for an `int` property or an arbitrary object for an `int`. Text in the wrong format, such as `"abc"` for an `int`, throws `FormatException`.
 
@@ -370,6 +370,8 @@ string queryString = filters.ToQueryString();
 ```
 
 ```csharp title="Query string from string pairs"
+using System.Collections.Specialized;
+
 Dictionary<string, string?> search = new Dictionary<string, string?>
 {
     ["name"] = "John Doe",
@@ -392,7 +394,10 @@ string fromPairs = ids.ToQueryString();
 
 - An empty collection returns `""`.
 - The values are already strings, so no number or date formatting happens. Use the [dictionary overload](#dictionary-toquerystring) when your values are numbers, dates or collections.
-- `NameValueCollection` lives in `System.Collections.Specialized`. The `using` you add for the type also brings the extension into scope.
+
+:::warning[Add `using System.Collections.Specialized;`]
+Both overloads live in `System.Collections.Specialized`, which implicit usings do not import. The `using` you add for `NameValueCollection` also brings them into scope, but for a `Dictionary<string, string?>` or a list of pairs you must add it yourself. Without it, `search.ToQueryString()` still compiles: it binds to [`object.ToQueryString()`](./objects.md#toquerystring) and writes the dictionary's own properties (`Count=3&Capacity=3&Keys=name&...`).
+:::
 
 ## See also
 

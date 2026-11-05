@@ -132,7 +132,7 @@ The null and range checks are the same as for the [`IEnumerable` overload](#topa
 | `PageSize` | `int` | The maximum number of items per page. |
 | `TotalCount` | `int` | The number of items across all pages. |
 | `TotalPages` | `int` | `TotalCount / PageSize`, rounded up. `0` when there are no items. |
-| `HasPrevious` | `bool` | `PageNumber > 1` and there is at least one item. |
+| `HasPrevious` | `bool` | `PageNumber > 1` and `TotalCount > 0`. |
 | `HasNext` | `bool` | `PageNumber < TotalPages`. |
 
 ```csharp title="Totals and navigation"
@@ -179,7 +179,7 @@ You can build a page yourself with the public constructor `Page<T>(IReadOnlyList
 | `age, name desc` | By `Age`, then by `Name` descending. |
 | `address.city` | By a nested property. |
 
-- Clauses are separated by commas. Empty clauses (`",age,, -name,"`) are skipped.
+- Clauses are separated by commas. Empty clauses (`",age,, -name,"`) are skipped, but a clause of only spaces (`"age, , name"`) is rejected.
 - A clause is a property name, then an optional direction, separated by spaces or tabs. Leading and trailing spaces are ignored.
 - Property names and directions are case-insensitive (`NAME DESCENDING` works). When two properties differ only by case, the exact-case match wins.
 - `null`, `""` or white space leaves the order unchanged: the method returns the same source instance.
@@ -227,7 +227,7 @@ IQueryable<Customer> query = _db.Customers.SortBy("age desc, name");
 
 **What can be sorted.** Only public, readable, non-indexer instance properties whose type is comparable: numbers, enums, `string`, dates and times (including `DateOnly` and `TimeOnly`), `TimeSpan`, `Guid`, any type that implements `IComparable` or `IComparable<T>` for itself (also through a base type), and the nullable forms of these. Methods (`ToString`), indexers (`Item`), non-public and write-only properties are rejected. So are navigation objects and collections: `"address"` fails, `"address.city"` works. A property typed `object` is accepted, and its values must be comparable with each other when the sort runs.
 
-**Null values.** A `null` key sorts first in ascending order and last in descending order. This holds for nullable properties (an `int? Score` sorts as `[null, 1, 2]`) and for a `null` navigation in a nested path. On `IQueryable<T>` the path is guarded (`item.Address == null ? null : item.Address.City`), and EF Core translates the guard.
+**Null values.** In memory, a `null` key sorts first in ascending order and last in descending order. This holds for nullable properties (an `int? Score` sorts as `[null, 1, 2]`) and for a `null` navigation in a nested path. On `IQueryable<T>` the path is guarded (`item.Address == null ? null : item.Address.City`), and EF Core translates the guard. The database then orders the `NULL` values by its own rule: SQL Server and SQLite put them first in ascending order, PostgreSQL and Oracle put them last.
 
 ```csharp title="A null navigation sorts first"
 public sealed record Location(string City);
@@ -294,7 +294,7 @@ Because the message lists the allowed names, you can return it to the client as 
 - Each entry is resolved to a property path on `T`, with the same case-insensitive rules as the sort text. A clause is accepted only when it resolves to the same path, so `"AGE"` matches the entry `"age"`.
 - Paths match as a whole. Allowing `"address.city"` does not allow `"address"` or `"address.zip"`.
 - When a type has two properties that differ only by case (`Name` and `NAME`), allowing `"Name"` does not allow `"NAME"`.
-- An empty allow-list allows nothing: any non-blank sort throws.
+- An empty allow-list allows nothing: any sort with a clause throws. Text made only of commas (`","`) has no clause, so it is treated as no sort.
 
 **Entries are checked at once.** Every entry is resolved when you call the method, even when `sort` is `null` or blank. A misspelled, stale or non-sortable entry fails on the first request, not only on the first request that uses it.
 
@@ -311,7 +311,7 @@ customers.SortBy(null, "name", "salary");
 :::warning[Exceptions]
 - `source` or `allowedProperties` is `null` → `ArgumentNullException`.
 - An entry that is `null` or blank, does not resolve to exactly one readable public property path, or does not end at a sortable value → `ArgumentException`, ParamName `"allowedProperties"`. This is a bug in your code.
-- A clause that cannot be read, has an unknown direction, or names a property that is not allowed, unknown or ambiguous → `ArgumentException`, ParamName `"sort"`. This is bad client input. The message lists the allowed names and does not say why the lookup failed.
+- A clause that cannot be read, has an unknown direction, or names a property that is not allowed, unknown or ambiguous → `ArgumentException`, ParamName `"sort"`. This is bad client input. When the property is rejected, the message lists the allowed names and does not say why the lookup failed.
 
 The ParamName tells the two cases apart, so you can map `"sort"` to a 400 response and let `"allowedProperties"` surface as a server error.
 :::

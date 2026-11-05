@@ -80,7 +80,7 @@ Only the wait is abandoned. The task itself keeps running after the timeout, bec
 - A `null` task throws `ArgumentNullException` with `ParamName` `"task"`.
 - If the task fails before the timeout, its own exception propagates unchanged.
 - If the token is cancelled, before or during the wait, the result is an `OperationCanceledException`.
-- On .NET 6 and later this calls `Task.WaitAsync`. On the netstandard2.1 build it races the task against `Task.Delay`.
+- The .NET 10 build calls `Task.WaitAsync`. The netstandard2.1 build, which apps on .NET 6 to 9 use, races the task against `Task.Delay`.
 - `5.Seconds()` and `50.Milliseconds()` come from [Durations](./durations.md). Any `TimeSpan` works.
 
 ### WithFallback {#withfallback}
@@ -152,7 +152,7 @@ public async Task<User> RegisterAsync(SignUpRequest request)
 ```
 
 - The method does not start the task. The task is already running when you call `Forget`; `Forget` only watches for its failure.
-- `onError` receives the base exception (`AggregateException.GetBaseException()`), not an `AggregateException`.
+- `onError` receives the base exception (`AggregateException.GetBaseException()`), not an `AggregateException`, unless the task holds several exceptions (for example from `Task.WhenAll`).
 - `onError` runs only if the task faults. A successful or cancelled task does not call it.
 - It works on any `Task`, so also on a `Task<T>`. The result is discarded.
 - A `null` task or `onError` throws `ArgumentNullException` with `ParamName` `"task"` or `"onError"`.
@@ -406,7 +406,7 @@ int fallback = await Task.FromResult("x")
 ```
 
 - Derived types match: `Catch<IOException, T>` also handles a `FileNotFoundException`.
-- Cancellation counts as a failure only when `TException` is `OperationCanceledException` or one of its base types (`SystemException`, `Exception`). `Catch<TimeoutException, int>` lets a cancellation through.
+- Cancellation counts as a failure only when `TException` is `OperationCanceledException`, its subclass `TaskCanceledException` (only when the cancelled task reports that subclass; see the note under [`TaskOutcome<T>`](#taskoutcome)), or one of its base types (`SystemException`, `Exception`). `Catch<TimeoutException, int>` lets a cancellation through.
 - If the task succeeds, the handler does not run and the result passes through.
 
 :::warning

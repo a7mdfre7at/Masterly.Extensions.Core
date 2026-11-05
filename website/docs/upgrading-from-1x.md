@@ -33,7 +33,7 @@ change by area, with the 1.x code next to the 2.0 code. Read it once when you mo
 | [`NameValueCollection.ToQueryString`](#namevaluecollection-toquerystring) | Writes spaces as `%20`; the pairs overload takes any `IEnumerable` |
 | [`object.ToQueryString`](#object-toquerystring) | New `collectionSeparator` parameter; repeats keys by default |
 | [`ToJsonString`](#tojsonstring) | Uses System.Text.Json instead of Newtonsoft.Json |
-| [`Is(obj, Type)`](#is-type) | True for derived types too |
+| [`Is(Type)`](#is-type) | True for derived types too |
 | [`IsNumber`](#isnumber) | Returns `false` for `null` |
 | [`IsIn`, `If`](#isin-and-if) | Accept a `null` receiver |
 | [`GetPropertyValue`, `SetPropertyValue`](#getpropertyvalue-and-setpropertyvalue) | Throw `ArgumentException` for unknown or read-only properties |
@@ -109,7 +109,8 @@ came in through this one. In 2.0 those `using` directives fail with `CS0246`. Ad
 ### Class names {#class-names}
 
 Two 1.x classes had misspelled names: `StringExtentions` and `EnumerableExtenstions`. 2.0 names them
-`StringExtensions` and `EnumerableExtensions`. They stay in the `System` and `System.Linq` namespaces.
+`StringExtensions` and `EnumerableExtensions`. They stay in the `System` and `System.Collections.Generic`
+namespaces.
 
 Extension-method calls such as `name.ToKebabCase()` compile without changes. Only code that names the class must
 change: static calls, `using static` directives, and `nameof` or `typeof` expressions.
@@ -130,6 +131,10 @@ List<Order> orders = new List<Order>();
 
 string slug = StringExtensions.ToKebabCase("OrderLineItem"); // → "order-line-item"
 bool noOrders = EnumerableExtensions.IsEmpty(orders);        // → true
+
+// Simpler: call them as extension methods, which never name the class.
+string sameSlug = "OrderLineItem".ToKebabCase();             // → "order-line-item"
+bool stillNoOrders = orders.IsEmpty();                       // → true
 ```
 
 ## String casing {#string-casing}
@@ -319,7 +324,7 @@ check for the exact type, such as `ex.GetType() == typeof(ArgumentException)`, d
 
 ### FirstCharToUpper {#firstchartoupper}
 
-In 1.x, `FirstCharToUpper("")` threw `ArgumentException`. In 2.0 it returns the empty string. A `null` input still
+In 1.x, `"".FirstCharToUpper()` threw `ArgumentException`. In 2.0 it returns the empty string. A `null` input still
 throws `ArgumentNullException`.
 
 ```csharp title="Before (1.x)"
@@ -578,7 +583,8 @@ The parameter `separator` (default `"&"`) is now `collectionSeparator` (default 
 
 - `null` repeats the key for each collection value: `Ids=1&Ids=2`. ASP.NET Core binds this to an array.
 - Any other value joins the collection into one encoded value, as 1.x did.
-- Nested objects are written as `Parent.Child=...`, and lists of objects as `Items[0].Name=...`.
+- Nested objects are written as `Parent.Child=...`, and lists of objects as `Items[0].Name=...` (the brackets are
+  percent-encoded: `Items%5B0%5D.Name=...`).
 - Values use the invariant culture and ISO 8601 dates. A graph deeper than 16 levels, usually a cycle, throws
   `InvalidOperationException`.
 
@@ -666,9 +672,9 @@ when the JSON is not written into HTML. A `null` object still returns `"null"`. 
 marked `[RequiresUnreferencedCode]` and `[RequiresDynamicCode]`. See [Trimming and AOT](./trimming-and-aot.md)
 and [JSON and safe logging](./json-and-safe-logging.md).
 
-### Is(obj, Type) {#is-type}
+### Is(Type) {#is-type}
 
-1.x `Is(obj, type)` compared the exact runtime type. 2.0 uses `type.IsInstanceOfType(obj)`, the same rule as
+1.x `obj.Is(type)` compared the exact runtime type. 2.0 uses `type.IsInstanceOfType(obj)`, the same rule as
 `Is<T>()` and the `is` operator: derived types and implemented interfaces match.
 
 ```csharp title="Before (1.x)"
@@ -688,8 +694,8 @@ To keep the old exact-type check, compare `GetType()` as in the last line.
 
 ### IsNumber {#isnumber}
 
-In 1.x, `IsNumber(null)` threw `ArgumentNullException`. In 2.0 it returns `false`. It also recognizes `Half`,
-`Int128` and `UInt128` on runtimes that have them.
+In 1.x, `IsNumber()` on a `null` object threw `ArgumentNullException`. In 2.0 it returns `false`. It also
+recognizes `Half`, `Int128` and `UInt128` on runtimes that have them.
 
 ```csharp title="Before (1.x)"
 object discount = null;

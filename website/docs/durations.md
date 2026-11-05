@@ -60,7 +60,7 @@ TimeSpan doubleShift = 8.Hours() * 2;             // → 16:00:00
 bool isLongRunning = 95.Minutes() > 1.5.Hours();  // → true
 ```
 
-The `int` methods call `TimeSpan.FromMilliseconds`, `FromSeconds`, `FromMinutes`, `FromHours` and `FromDays` with the value, and the `double` methods do the same with the `double`. They accept and reject the same values as those factories: a result outside the `TimeSpan` range throws.
+The `int` methods call `TimeSpan.FromMilliseconds`, `FromSeconds`, `FromMinutes`, `FromHours` and `FromDays` with the value, and the `double` methods do the same with the `double`. `Weeks()` passes seven times the value to `FromDays`. They accept and reject the same values as those factories: a result outside the `TimeSpan` range throws.
 
 :::warning[Receivers are not widened]
 C# does not apply numeric conversions to the receiver of an extension method. These methods exist on `int` and `double` only, so a `long`, `float` or `decimal` variable does not compile with them. Convert first: `((int)retryCount).Seconds()` or `((double)delayMs).Milliseconds()`.

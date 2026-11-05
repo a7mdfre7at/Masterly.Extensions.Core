@@ -309,7 +309,7 @@ while (await lines.MoveNextAsync())
 
 Notes:
 
-- The token is checked after each line is read and before it is returned, so cancellation stops the loop between lines with `OperationCanceledException`. A token that is already cancelled throws on the first `MoveNextAsync`.
+- The token is checked after each line is read and before it is returned, so cancellation stops the loop between lines with `OperationCanceledException`. A token that is already cancelled throws on the first `MoveNextAsync` that reads a line. An empty reader just ends.
 - The reader is not disposed, and a `null` reader throws `ArgumentNullException` (`reader`), as with `foreach`.
 
 ## Deconstruction {#deconstruction}

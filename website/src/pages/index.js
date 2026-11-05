@@ -28,7 +28,7 @@ const heroCalls = [
 ];
 
 const stats = [
-  {value: '0', label: 'dependencies. Only the base class library.'},
+  {value: '0', label: 'third-party dependencies. Only System.Text.Json, and only on netstandard2.1.'},
   {value: 'netstandard2.1 + net10.0', label: 'Any .NET Core 3.0+ or .NET 5+ app, with a tuned .NET 10 build.'},
   {value: 'Trim + AOT', label: 'Annotated: warnings appear only where reflection is used.'},
   {value: String(publicExtensionCount), label: 'public extension methods and members, overloads counted.'},
@@ -83,7 +83,7 @@ DateTime moment = DateTime.FromUnixTimeSeconds(1715774400);  // 2024-05-15 12:00
       'Recase, slug, mask, pluralize, spell out and suggest. Formatting is invariant and comparisons are ordinal, so results do not change with the server culture.',
     to: '/docs/text-and-humanize',
     code: `"getHTTPResponse".ToKebabCase();           // "get-http-response"
-"Héllo, Wörld! 2024".ToSlug();             // "hello-world-2024"
+"Hello, World! 2024".ToSlug();             // "hello-world-2024"
 "4111111111111111".Mask();                 // "************1111"
 "box".ToQuantity(2);                       // "2 boxes"
 123.ToWords();                             // "one hundred twenty-three"
@@ -95,14 +95,14 @@ now.AddMinutes(-5).ToRelativeTime(now);    // "5 minutes ago"`,
     value: 'pipelines',
     label: 'Pipelines and resilience',
     caption:
-      'Bounded concurrency, retries with backoff, timing, fallbacks, single-flight loads and promise-style chaining, as extensions on Task and Func.',
+      'Bounded concurrency, retries with backoff, timing, fallbacks, single-flight loads and promise-style chaining, as extensions on sequences, Task and Func, plus the static Retry class.',
     to: '/docs/tasks',
     code: `string[] bodies = await urls.SelectAsync(FetchAsync, maxConcurrency: 4); // bounded, in order
 Order order = await Retry.ExecuteAsync(() => api.GetOrderAsync(id), 3, 200.Milliseconds());
 (Report report, TimeSpan elapsed) = await BuildReportAsync().Timed();   // result + duration
 byte[] file = await mirrors.Select(DownloadAsync).FirstSuccessful();    // fastest healthy mirror
 decimal price = await GetPriceAsync().WithFallback(0m, 2.Seconds());    // never hang the page
-Func<Task<Config>> loadOnce = load.SingleFlight();                      // many callers, one load
+Func<Task<Config>> sharedLoad = load.SingleFlight();                    // many callers, one load
 Config config = await LoadAsync().Then(Parse).Catch<ParseException, Config>(ex => Config.Default);`,
   },
 ];
@@ -150,7 +150,7 @@ const features = [
   {
     icon: 'shield',
     title: 'Logs that keep secrets',
-    text: '`ToSafeJson` replaces passwords, tokens and keys with `"***"` at any depth, so a request or an entity can go straight into a log.',
+    text: '`ToSafeJson` replaces passwords, tokens, API keys and card numbers with `"***"` at any depth, so a request or an entity can go straight into a log.',
     to: '/docs/json-and-safe-logging',
     wide: true,
     visual: 'safeJson',

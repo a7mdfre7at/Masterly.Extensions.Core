@@ -508,7 +508,7 @@ Information: Rate refresher stopped
 How it works:
 
 - [`Every(cancellationToken)`](./await-anything.md#every-cancellationtoken) yields 1, 2, 3, ... each time the interval elapses. When `stoppingToken` is cancelled, the sequence ends quietly, so `await foreach` exits and the code after the loop runs.
-- On .NET 6 and later it uses `PeriodicTimer`, so the ticks do not drift. A slow loop body skips ticks rather than running several back to back.
+- On .NET 10 it uses `PeriodicTimer`, so the ticks do not drift and a slow loop body skips ticks rather than running several back to back. On .NET 8 and 9 (the netstandard2.1 build) it waits `Task.Delay(interval)` after each loop body, so the body's time adds to the gap.
 - [`WithFallback`](./tasks.md#withfallback) turns a failure or a call longer than 5 seconds into "keep the previous rate". The loop never sees an exception, so one bad call cannot stop the service.
 
 :::note[The first tick comes after one interval]

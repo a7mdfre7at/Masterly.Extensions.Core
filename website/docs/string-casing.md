@@ -285,7 +285,9 @@ or digits, so check for `""` before you use a slug as a key.
 
 :::note
 `ToSlug` throws `ArgumentNullException` (parameter `str`) for a `null` receiver, and `ArgumentOutOfRangeException`
-(parameter `maxLength`) when `maxLength` is zero or negative. A `null` `maxLength` means no limit.
+(parameter `maxLength`) when `maxLength` is zero or negative. A `null` `maxLength` means no limit. Accent removal
+depends on Unicode normalization: see the globalization-invariant mode warning under
+[`RemoveDiacritics`](#removediacritics).
 :::
 
 ### RemoveDiacritics {#removediacritics}
@@ -307,6 +309,13 @@ The method decomposes the text (Unicode normalization form D), drops every non-s
 :::info
 Only letters built from a base letter plus a mark lose anything. Letters that are separate characters in Unicode,
 such as `ß`, `ø` or `æ`, are kept as they are.
+:::
+
+:::warning[Globalization-invariant mode]
+The decomposition needs the platform's Unicode data. In an app that runs with `InvariantGlobalization` enabled, .NET
+does not decompose precomposed letters, so `"Crème brûlée".RemoveDiacritics()` returns `"Crème brûlée"` unchanged
+and `ToSlug` keeps the accents (`"crème-brûlée"`). Only marks that are already separate characters, such as Arabic
+harakat or an `e` followed by the combining accent U+0301, are still removed.
 :::
 
 :::note

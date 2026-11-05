@@ -363,7 +363,7 @@ Because the decoder rejects white space and standard Base64, a token that was co
 
 ## Validation {#validation}
 
-The validators return `false` for `null` and never throw. They check the format only: `IsValidEmail` does not check that the mailbox exists, and `IsValidUrl` does not check that the host resolves. None of them trims the input, so trim user input first if you want to accept surrounding spaces.
+The validators return `false` for `null` and never throw. They check the format only: `IsValidEmail` does not check that the mailbox exists, and `IsValidUrl` does not check that the host resolves. `IsValidEmail` and `IsValidUrl` do not trim the input, so trim user input first if you want to accept surrounding white space. `IsValidIban` ignores spaces anywhere, but not tabs or line breaks.
 
 To check JSON text, use `IsValidJson` on the [JSON and safe logging](./json-and-safe-logging.md) page.
 

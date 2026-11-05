@@ -67,7 +67,7 @@ string people = "person".ToQuantity(0);               // → "0 people"
 `ToKebabCase` keeps an acronym such as `HTTP` together as one word. `Mask` keeps the last 4 characters by default and returns a string of the same length. The `keepStart`, `keepEnd` and `maskChar` parameters change that. `ToQuantity` uses the singular for 1 and -1 and the English plural for every other count, and writes the count without culture-specific digit grouping.
 
 :::note
-`ToKebabCase` returns `null` for a `null` receiver. `ToSlug`, `Mask` and `ToQuantity` throw `ArgumentNullException` for `null`.
+`ToKebabCase` returns `null` for a `null` receiver. `ToSlug`, `Mask` and `ToQuantity` throw `ArgumentNullException` for `null`. `ToSlug` removes accents only when globalization is not in invariant mode: with `InvariantGlobalization` (or `DOTNET_SYSTEM_GLOBALIZATION_INVARIANT=true`, common in Docker images) it returns `"héllo-wörld-2024"`.
 :::
 
 Learn more: [String casing](./string-casing.md), [String manipulation](./string-manipulation.md), [Text and humanize](./text-and-humanize.md).
@@ -132,7 +132,7 @@ Run two calls at the same time, time a call, and keep a page fast when a service
 // userName   → "Ahmad"
 // orderCount → 3
 
-var (report, elapsed) = await BuildReportAsync().Timed();
+(string report, TimeSpan elapsed) = await BuildReportAsync().Timed();
 // report  → "Q2 report"
 // elapsed → about 250 ms (it varies from run to run)
 

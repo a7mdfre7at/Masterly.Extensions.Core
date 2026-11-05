@@ -63,7 +63,7 @@ int? tooBig = "99999999999".TryParse<int>();       // → null
 long? big = "99999999999".TryParse<long>();        // → 99999999999
 byte? negative = "-1".TryParse<byte>();            // → null
 
-double? ratio = "1e3".TryParse<double>();          // → 1000.0
+double? ratio = "1e3".TryParse<double>();          // → 1000
 decimal? exponent = "1e3".TryParse<decimal>();     // → null
 decimal? trailingSign = "5-".TryParse<decimal>();  // → null
 
@@ -148,7 +148,7 @@ These three read what the matching formatters write. When the text doesn't fit, 
 
 ### `ToTimeSpan` {#totimespan}
 
-`ToTimeSpan()` reads a duration the way people write it in config files and chat: `"90s"`, `"1d 2h 30m"`, `"1.5 hours"`. It is the reverse of `TimeSpan.ToHumanString()`. The results below show what `TimeSpan.ToString()` prints.
+`ToTimeSpan()` reads a duration the way people write it in config files and chat: `"90s"`, `"1d 2h 30m"`, `"1.5 hours"`. It is the reverse of `ToHumanString()` on a `TimeSpan`. The results below show what `TimeSpan.ToString()` prints.
 
 ```csharp title="Reading timeouts and SLAs from config"
 TimeSpan sessionTimeout = "90s".ToTimeSpan();                        // → 00:01:30

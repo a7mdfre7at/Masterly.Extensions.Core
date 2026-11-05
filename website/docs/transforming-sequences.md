@@ -29,7 +29,8 @@ at once. Reach for them when plain LINQ would need a hand-written loop with stat
 | [`EnumerationProgress`](#enumerationprogress) | Position, elapsed time and estimated time left of a loop. |
 | [`Fraction`](#fraction) | Share of a loop finished before the current item, from `0` to just below `1`. |
 
-All of these live in the `System.Collections.Generic` namespace (class `EnumerableExtensions`), so a file that
+All of these live in the `System.Collections.Generic` namespace (class `EnumerableExtensions`, and the struct
+`EnumerationProgress`), so a file that
 already uses `List<T>` needs no extra `using`. The examples also use LINQ (`Select`, `ToList`), which needs
 `using System.Linq;`.
 
@@ -131,7 +132,7 @@ items yields one window. Each window is a fresh copy, so it is safe to keep wind
 `size` below 1 throws `ArgumentOutOfRangeException`; a `null` source throws `ArgumentNullException`.
 
 :::tip
-`Window` overlaps. For non-overlapping chunks of a fixed size, use `Chunk` (.NET 6+) or this library's `Split(size)`.
+`Window` overlaps. For non-overlapping chunks of a fixed size, use `Chunk` (.NET 6+) or, on an array, this library's `Split(size)`.
 For pairs of neighbours with a selector, use `Pairwise`. Both are listed in the [API reference](./api-reference.md).
 :::
 
@@ -219,7 +220,8 @@ IEnumerable<string> skus = sizes.CartesianProduct(colors, (size, color) => $"{si
 // → ["S-Red", "S-Blue", "M-Red", "M-Blue"]
 ```
 
-`other` is enumerated exactly once and buffered, so it can be a query that is expensive to run. If either sequence
+`other` is enumerated once per enumeration of the result and buffered, so an expensive query is not re-run for every
+source item. If either sequence
 is empty, the result is empty. Any `null` argument throws `ArgumentNullException`. For three or more sequences,
 chain the calls with a result selector.
 
@@ -385,9 +387,9 @@ parameter types, as in the examples above, or pass the type arguments:
 
 Notes:
 
-- The source is read once, when you call `RecursiveJoin`, and the key selectors run then. Building the lookup is
-  O(n log n). Keys are compared through an `IComparer<TKey>`, so the key type must be comparable (`int`, `string`,
-  `Guid`, ...) or you must pass a comparer.
+- The source is read once, when you call `RecursiveJoin`, and the key selectors run then (and again while the tree
+  is enumerated). Building the lookup is O(n log n). Keys are compared through an `IComparer<TKey>`, so the key
+  type must be comparable (`int`, `string`, `Guid`, ...) or you must pass a comparer.
 - Roots and children keep their source order.
 - `children` is lazy: the result selector of each child runs every time `children` is enumerated. Call `ToList()`
   inside the selector, as above, so each node is built once.
@@ -446,7 +448,8 @@ A `null` from `childSelector` means "no children". The walk is lazy: children ar
 reaches them. An empty source yields nothing; a `null` source or delegate throws `ArgumentNullException`.
 
 :::warning
-`RecursiveSelect` does not detect cycles. If a node is its own descendant, the walk never ends.
+`RecursiveSelect` does not detect cycles. If a node is its own descendant, the walk keeps going deeper until the
+process crashes with a stack overflow (unless you stop early with `Take`). A very deep tree can overflow the same way.
 :::
 
 ## Async and progress {#async-and-progress}

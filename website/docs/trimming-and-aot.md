@@ -163,12 +163,12 @@ The four table writers read the public properties of `typeof(T)`. `T` is annotat
 your code never reads directly.
 
 ```csharp title="CSV export in a trimmed app"
-public sealed record InvoiceLine(string Sku, int Quantity);
-
 InvoiceLine[] lines = { new InvoiceLine("A-100", 2), new InvoiceLine("B-200", 5) };
 
 string csv = lines.ToCsv();
 // → "Sku,Quantity\r\nA-100,2\r\nB-200,5\r\n"
+
+public sealed record InvoiceLine(string Sku, int Quantity);
 ```
 
 :::warning[The static type decides the columns]
@@ -187,15 +187,6 @@ annotated with `PublicProperties`. That matters most here: a key whose property 
 ignored, and the annotation is what prevents that.
 
 ```csharp title="Build a settings object from a row"
-public sealed class Subscription
-{
-    public string? Plan { get; set; }
-
-    public int Seats { get; set; }
-
-    public DayOfWeek BillingDay { get; set; }
-}
-
 IDictionary<string, object?> row = new Dictionary<string, object?>
 {
     ["Plan"] = "team",
@@ -207,6 +198,15 @@ Subscription subscription = row.ToObject<Subscription>();
 // subscription.Plan       → "team"
 // subscription.Seats      → 42
 // subscription.BillingDay → DayOfWeek.Monday
+
+public sealed class Subscription
+{
+    public string? Plan { get; set; }
+
+    public int Seats { get; set; }
+
+    public DayOfWeek BillingDay { get; set; }
+}
 ```
 
 See [Dictionaries](./dictionaries.md#toobject) for conversion rules and exceptions.
@@ -219,6 +219,9 @@ your `T` must carry the same annotation. Otherwise the trim analyzer reports IL2
 ```csharp title="A generic export helper"
 using System.Diagnostics.CodeAnalysis;
 
+string csv = ReportExporter.ExportCsv(new[] { new InvoiceLine("A-100", 2) });
+// → "Sku,Quantity\r\nA-100,2\r\n"
+
 public static class ReportExporter
 {
     // Without the attribute on T, the call to ToCsv reports warning IL2091.
@@ -228,9 +231,6 @@ public static class ReportExporter
         return rows.ToCsv();
     }
 }
-
-string csv = ReportExporter.ExportCsv(new[] { new InvoiceLine("A-100", 2) });
-// → "Sku,Quantity\r\nA-100,2\r\n"
 ```
 
 ### Type helpers {#type-helpers}
@@ -265,9 +265,10 @@ after publishing.
 
 ### Reflection-based JSON is off {#json-disabled}
 
-When you publish with `PublishTrimmed` or `PublishAot`, the .NET SDK sets
-`JsonSerializerIsReflectionEnabledByDefault` to `false`. `System.Text.Json` then refuses to serialize with options
-that have no `TypeInfoResolver`. In that app:
+When the project sets `PublishTrimmed` or `PublishAot`, the .NET SDK sets
+`JsonSerializerIsReflectionEnabledByDefault` to `false`. This applies to every build of the app, not only the
+published output, so `dotnet run` already has reflection-based JSON off. `System.Text.Json` then refuses to
+serialize with options that have no `TypeInfoResolver`. In that app:
 
 - `ToJsonString` and `FromJson<T>` without options throw `InvalidOperationException`. The message says that
   reflection-based serialization has been disabled and asks for the source generator or a `TypeInfoResolver`.
@@ -284,9 +285,10 @@ string json = order.ToJsonString();
 ```
 
 :::tip[Tests do not show this]
-Unit tests and `dotnet run` use the normal runtime, where reflection-based JSON is on. Test the published output, or
-set `<JsonSerializerIsReflectionEnabledByDefault>false</JsonSerializerIsReflectionEnabledByDefault>` in the test
-project, to see the failure before production does.
+Unit tests run in a test project that sets neither `PublishTrimmed` nor `PublishAot`, so reflection-based JSON is
+on there. Run the app itself, or set
+`<JsonSerializerIsReflectionEnabledByDefault>false</JsonSerializerIsReflectionEnabledByDefault>` in the test project,
+to see the failure before production does.
 :::
 
 ### Reflection over trimmed properties {#trimmed-properties}
@@ -391,6 +393,10 @@ those members on the class and on classes derived from it.
 using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
 
+IDictionary<string, object?> fields = AuditWriter.ToFields(new AuditEntry { User = "ahmad", Action = "login" });
+// fields["User"]   → "ahmad"
+// fields["Action"] → "login"
+
 [DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicProperties)]
 public sealed class AuditEntry
 {
@@ -410,10 +416,6 @@ public static class AuditWriter
         return entry.AsDictionary();
     }
 }
-
-IDictionary<string, object?> fields = AuditWriter.ToFields(new AuditEntry { User = "ahmad", Action = "login" });
-// fields["User"]   → "ahmad"
-// fields["Action"] → "login"
 ```
 
 A `TrimmerRootDescriptor` XML file in the app project does the same for types you cannot annotate, such as types

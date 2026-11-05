@@ -47,10 +47,10 @@ foreach (int i in 0..5) { }                                          // 0, 1, 2,
 foreach (int i in (0..100).Step(5)) { }                              // 0, 5, 10, ... 95
 var squares = from i in 0..10 where i % 2 == 0 select i * i;         // 0, 4, 16, 36, 64
 var (name, domain) = "ahmad@example.com".Split('@');                 // "ahmad", "example.com"
-foreach (DateTime day in start.To(end)) { }                          // every day, both ends included
+foreach (DateTime d in start.To(end)) { }                            // every day, both ends included
 foreach (var (item, index) in items.WithIndex()) { }                 // item with its position
 foreach (var (file, progress) in files.WithProgress()) { }           // + percent, elapsed and ETA for CLIs
-foreach (var (status, orders) in orders.GroupBy(o => o.Status)) { }  // deconstruct a grouping
+foreach (var (status, group) in orders.GroupBy(o => o.Status)) { }   // deconstruct a grouping
 var (year, month, day) = date;                                       // 2024, 5, 17
 var (hours, minutes, seconds) = stopwatch.Elapsed;                   // 1h 02m 30s → 1, 2, 30
 Stack<int> stack = new Stack<int> { 1, 2, 3 };                       // initializers on Stack, Queue, LinkedList
@@ -60,7 +60,7 @@ var ports = new Dictionary<string, int> { ("http", 80), ("https", 443) }; // tup
 string[] bodies = await urls.SelectAsync(FetchAsync, maxConcurrency: 4);              // bounded, ordered
 Order order = await Retry.ExecuteAsync(() => api.GetOrderAsync(id), 3, 200.Milliseconds()); // with backoff
 var (report, elapsed) = await BuildReportAsync().Timed();                             // result + duration
-byte[] file = await mirrors.Select(DownloadAsync).FirstSuccessful();                  // fastest healthy mirror
+byte[] download = await mirrors.Select(DownloadAsync).FirstSuccessful();              // fastest healthy mirror
 decimal price = await GetPriceAsync().WithFallback(0m, 2.Seconds());                  // never hang the page
 Func<Task<Config>> loadOnce = load.SingleFlight();                   // 100 concurrent callers, 1 load (no caching after)
 Func<string, CancellationToken, Task<Product[]>> search = find.Latest(); // search-as-you-type: a new call cancels the old
@@ -69,7 +69,7 @@ Func<string, CancellationToken, Task<Product[]>> search = find.Latest(); // sear
 if (name.IsBlank) { }                                                // a property on string
 string rule = "-" * 40;                                              // an operator on string
 Dictionary<string, string> settings = defaults + overrides;          // merge; the right side wins
-string id = Guid.NewShortId();                                       // a static member on Guid
+string shortId = Guid.NewShortId();                                  // a static member on Guid
 TimeSpan fortnight = TimeSpan.FromWeeks(2);                          // the factory TimeSpan lacks
 DateTime moment = DateTime.FromUnixTimeSeconds(1715774400);          // like DateTimeOffset has
 
@@ -141,9 +141,11 @@ guid.ToShortId();                     // "WVc48X0DMUKeJzajOTX69A"
 
 ## Conventions
 
-- **No `using` needed.** Each class lives in the namespace of the type it extends (`System`, `System.Collections.Generic`, `System.Linq`, `System.Threading.Tasks`, ...). The exceptions are `GetPropertyValue`/`SetPropertyValue` and the `GetAttribute<T>`/`HasAttribute<T>` family, which are in `System.Reflection`.
+- **No `using` needed.** Each class lives in the namespace of the type it extends (`System`, `System.Collections.Generic`, `System.Linq`, `System.Threading.Tasks`, ...). The exceptions are `GetPropertyValue`/`SetPropertyValue` and the `GetAttribute<T>`/`HasAttribute<T>` family, which are in `System.Reflection`, and `NameValueCollection.ToQueryString`, which is in `System.Collections.Specialized`. Without that `using`, `nameValues.ToQueryString()` still compiles but binds to the `object` overload and returns the collection's properties.
 - **Null handling.** Invalid arguments throw `ArgumentNullException` / `ArgumentOutOfRangeException` with the parameter name. String predicates such as `ContainsIgnoreCase` return `false` for a `null` string instead of throwing. Every signature carries nullable annotations.
 - **Culture.** Comparisons are ordinal and formatting is invariant unless a method takes a culture or comparison option.
+  Removing accents (`ToSlug`, `RemoveDiacritics`) needs the platform's globalization data: with `InvariantGlobalization`
+  (common in containers and Native AOT apps) accents are kept, so `"Héllo, Wörld! 2024".ToSlug()` returns `"héllo-wörld-2024"`.
 - **No clock.** Methods that need "now" take it as a parameter, so your code stays testable.
 - **C# 14 extension members.** A few members are extension *properties*, *static members* and *operators*
   (`text.IsBlank`, `Guid.NewShortId()`, `defaults + overrides`). They compile to ordinary static methods, so the
@@ -157,7 +159,8 @@ guid.ToShortId();                     // "WVc48X0DMUKeJzajOTX69A"
   `[RequiresUnreferencedCode]` / `[RequiresDynamicCode]`, so a trimmed or AOT-published app gets a warning exactly
   where it matters. Members that reflect over `typeof(T)` (`ToTable`, `ToCsv`, `ToObject<T>`, ...) annotate `T` with
   `[DynamicallyAccessedMembers]`, so they keep working after trimming.
-- **Name clashes.** Method names avoid what .NET itself ships (for example .NET 9's `Index` and .NET 10's `Shuffle`). A few names
+- **Name clashes.** Method names avoid clashing with LINQ on .NET 8 and 10 (`Chunk`, `DistinctBy`, `CountBy`, `Index`,
+  `Enumerable.Shuffle`; the random-order method here is `InRandomOrder`). A few names
   also exist in other libraries: FluentAssertions has `As<T>()`, and System.Interactive (Ix) has `Scan`, `DistinctUntilChanged`
   and `IsEmpty`. If a call is ambiguous, call the method statically (`EnumerableExtensions.Scan(...)`) or use a `using` alias.
   The same goes for the `Page<T>` type if your project imports its own `Page<T>`.
@@ -185,7 +188,7 @@ guid.ToShortId();                     // "WVc48X0DMUKeJzajOTX69A"
 | `Between` | `"key=[value]".Between("[", "]")` → `"value"` |
 | `NthIndexOf` | `"a.b.c".NthIndexOf('.', 2)` → `3` |
 | `NormalizeLineEndings` | converts `\r\n`, `\r`, `\n` to `Environment.NewLine` |
-| `Split(string)` / `SplitToLines` | `"a\nb\r\nc".SplitToLines()` → `["a", "b", "c"]` |
+| `Split(string)` / `SplitToLines` | `"a\nb\r\nc".SplitToLines()` → `["a", "b", "c"]`; `text.Split(", ")` binds to the BCL's own `string.Split(string)`, which gives the same result |
 | `SplitWords` | `"getHTTPResponse_v2".SplitWords()` → `["get", "HTTP", "Response", "v2"]` |
 | `ToCamelCase` | `"HTTP response"` → `"httpResponse"` |
 | `ToPascalCase` | `"http_response"` → `"HttpResponse"` |
@@ -196,12 +199,12 @@ guid.ToShortId();                     // "WVc48X0DMUKeJzajOTX69A"
 | `ToTitleCase` | `"user_first_name"` → `"User First Name"` |
 | `ToSentenceCase` | `"ThisIsSampleSentence"` → `"This is sample sentence"` |
 | `FirstCharToUpper` | `"hello"` → `"Hello"` |
-| `ToSlug` | `"Héllo, Wörld! 2024".ToSlug()` → `"hello-world-2024"` |
-| `RemoveDiacritics` | `"Crème brûlée"` → `"Creme brulee"` |
+| `ToSlug` | `"Héllo, Wörld! 2024".ToSlug()` → `"hello-world-2024"` (accents kept under `InvariantGlobalization`, see Culture above) |
+| `RemoveDiacritics` | `"Crème brûlée"` → `"Creme brulee"` (unchanged under `InvariantGlobalization`) |
 | `Mask` | `"4111111111111111".Mask()` → `"************1111"` |
 | `MaskEmail` | `"ahmad@example.com".MaskEmail()` → `"a****@example.com"` |
 | `LevenshteinDistance` | `"kitten".LevenshteinDistance("sitting")` → `3` |
-| `Similarity` | `"color".Similarity("colour")` → `0.83` |
+| `Similarity` | `"color".Similarity("colour")` → `0.8333333333333334` (≈ 0.83) |
 | `ToEnum<T>` | `"Monday".ToEnum<DayOfWeek>()` |
 | `ToMd5` / `ToSha256` | upper-case hex digests of the UTF-8 bytes |
 | `GetBytes` | `"abc".GetBytes()` (UTF-8) or `GetBytes(encoding)` |
@@ -295,7 +298,7 @@ guid.ToShortId();                     // "WVc48X0DMUKeJzajOTX69A"
 | `InRandomOrder` | `questions.InRandomOrder(new Random(seed)).Take(10)` — Fisher–Yates on a copy, deterministic per seed |
 | `WithProgress` | `foreach (var (file, progress) in files.WithProgress()) Console.Write($"{progress}");` → `"3/10 (20%), 1.2s elapsed, ~4.8s left"`; also `Percent`, `Fraction`, `EstimatedRemaining`, `IsLast` |
 | `ToSparkline` | `new[] { 1, 5, 3, 8, 2 }.ToSparkline()` → `"▁▅▃█▂"` — one block per value, scaled between min and max; for `double`, `int`, `long` and `decimal` sequences; `NaN` draws a space |
-| `ToBarChart` | `hits.ToBarChart(h => h.Method, h => h.Count, 20)` or `pairs.ToBarChart()` → `GET   ████████████████████  1,240` / `POST  ██████▋               410` — bars in eighths of a cell, values invariant |
+| `ToBarChart` | `hits.ToBarChart(h => h.Method, h => h.Count, 20)` or `pairs.ToBarChart(20)` → `GET   ████████████████████  1,240` / `POST  ██████▋               410` — bars in eighths of a cell, values invariant |
 | `ToHistogram` | `new[] { 1, 2, 2, 3, 8, 9 }.ToHistogram(2, 10)` → `1 – 5  ██████████  4` / `5 – 9  █████       2` — equal-width buckets, max in the last one; for `double`, `int` and `long` |
 | `ToTimeline` | `steps.ToTimeline(s => s.Name, s => s.Start, s => s.End, 20)` → `build    ····█████████·······  1.2s → 3.9s` — a text Gantt chart from `DateTime` or `TimeSpan` (Stopwatch) offsets, times shown as compact offsets from the earliest start |
 | `ToColumns` | `names.ToColumns(80)` — lays strings out in columns like `ls` (filled top to bottom, as many columns as fit, no trailing spaces) |
@@ -310,9 +313,9 @@ guid.ToShortId();                     // "WVc48X0DMUKeJzajOTX69A"
 |--------|---------|
 | `IsNullOrEmpty` | `list.IsNullOrEmpty()` |
 | `AddIfNotContains` | `roles.AddIfNotContains("admin")` |
-| `RemoveAll(predicate)` / `RemoveAll(items)` | `cart.RemoveAll(i => i.Quantity == 0)` |
+| `RemoveAll(predicate)` / `RemoveAll(items)` | `IList<CartItem> removed = cart.RemoveAll(i => i.Quantity == 0)` on any `ICollection<T>` — returns the removed items (on a `List<T>` variable the BCL's own `RemoveAll` wins and returns the count) |
 | `InsertRange` | `list.InsertRange(index, items)` on any `IList<T>` |
-| `FindIndex` | `list.FindIndex(x => x.Id == id)` |
+| `FindIndex` | `list.FindIndex(x => x.Id == id)` on any `IList<T>` (`List<T>` has its own instance `FindIndex`) |
 | `AddFirst` / `AddLast` | `list.AddFirst(item)` |
 | `InsertBefore` / `InsertAfter` | `steps.InsertAfter(s => s.Name == "Build", testStep)` |
 | `ReplaceOne` / `ReplaceWhile` | `list.ReplaceWhile(x => x.IsStale, x => x.Refresh())` |
@@ -322,17 +325,17 @@ guid.ToShortId();                     // "WVc48X0DMUKeJzajOTX69A"
 | Collection initializers | `new Stack<int> { 1, 2, 3 }` (3 on top), `new Queue<T> { .. }`, `new LinkedList<string> { "a", "b" }`, `new ConcurrentQueue<int> { 1, 2 }`, `new ConcurrentStack<int> { .. }` |
 | Tuple entries | `new Dictionary<string, int> { ("http", 80), ("https", 443) }` — duplicates throw like `Add` |
 | Spread in initializers | `new List<int> { 1, existingIds, 99 }` appends every item of `existingIds` (instance `Add(T)` still wins when the element is a `T`) |
-| Grouping deconstruction | `foreach (var (status, orders) in orders.GroupBy(o => o.Status))` |
+| Grouping deconstruction | `foreach (var (status, group) in orders.GroupBy(o => o.Status))` |
 
 ### Dictionary Extensions
 
 | Method | Example |
 |--------|---------|
 | `GetOrDefault` | `settings.GetOrDefault("theme")` |
-| `GetOrAdd` | `cache.GetOrAdd(key, k => Load(k))` (thread-safe on `ConcurrentDictionary`) |
+| `GetOrAdd` | `cache.GetOrAdd(key, k => Load(k))` or `cache.GetOrAdd(key, () => Load(key))` on any `IDictionary`; on a `ConcurrentDictionary` the library adds the thread-safe `() => Load(key)` form (`k => ...` is the BCL's own `GetOrAdd`) |
 | `TryGetValue<T>` | `values.TryGetValue("count", out int count)` |
 | `ToObject<T>` | `new Dictionary<string, object?> { ["Age"] = "42" }.ToObject<Person>()` |
-| `ToQueryString` | `params.ToQueryString()` → `q=a%26b&page=2` |
+| `ToQueryString` | `parameters.ToQueryString()` → `q=a%26b&page=2` |
 | `Merge` | `defaults.Merge(overrides)` (overrides win), or `a.Merge(b, (key, x, y) => x + y)` |
 | `Invert` | `{ "JO": "Jordan" }` → `{ "Jordan": "JO" }` |
 | `NameValueCollection.ToQueryString` | repeats keys with several values |
@@ -400,7 +403,7 @@ C# cannot call a method directly on a lambda or method name, so assign it to a d
 
 | Method | Example |
 |--------|---------|
-| `IsAssignableTo<T>` / `IsAssignableTo(type)` | `type.IsAssignableTo<IDisposable>()` |
+| `IsAssignableTo<T>` / `IsAssignableTo(type)` | `type.IsAssignableTo<IDisposable>()`; on .NET 5+ `type.IsAssignableTo(other)` binds to the BCL's own `Type.IsAssignableTo`, which gives the same result |
 | `IsAssignableToGenericType` | `typeof(List<int>).IsAssignableToGenericType(typeof(IEnumerable<>))` → `true` |
 | `GetInterfacesAndAbstractClasses` | interfaces plus abstract base classes |
 | `GetFullNameWithAssemblyName` | `"MyApp.Order, MyApp"` |

@@ -30,7 +30,7 @@ All methods live in the `System` namespace, so you do not need a `using` directi
 
 - Every method draws only from the `Random` you call it on. Pass `new Random(seed)` and you get the same results on every run (see [Determinism with a seed](#determinism)).
 - A `null` receiver throws `ArgumentNullException` with the parameter name `random`. A `null` list, array or alphabet throws `ArgumentNullException` with its own parameter name.
-- Ranges are half-open: the lower bound is included and the upper bound is excluded. When the two bounds are equal, the method returns the lower bound and does not throw.
+- Ranges are half-open: the lower bound is included and the upper bound is excluded. When the two bounds are equal, the method returns the lower bound and does not throw. One exception: `NextDecimal` with two equal bounds that use all 28–29 digits of `decimal` can return a value one unit below the bound, and at `decimal.MaxValue` or `decimal.MinValue` it can throw `OverflowException` (see [NextDecimal](#nextdecimal)).
 - An upper bound below the lower bound throws `ArgumentOutOfRangeException` with the parameter name `maxExclusive`.
 - The example values on this page come from the stated seed on .NET 10. A different seed, runtime or library build gives different values.
 
@@ -124,7 +124,7 @@ decimal price = Math.Round(new Random(42).NextDecimal(5m, 500m), 2);   // → 33
 
 The randomness comes from one `double`, so the result has about 15 significant digits of resolution, not the full 28–29 digits of `decimal`. Round the result to the scale you need, as in the example.
 
-The method does not overflow on very wide ranges. `NextDecimal(decimal.MinValue, decimal.MaxValue)` works.
+The method does not overflow on very wide ranges. `NextDecimal(decimal.MinValue, decimal.MaxValue)` works. Equal bounds are the weak spot, because the result is computed by blending the two bounds and rounding. When both bounds use all 28–29 significant digits (for example `12345678901234567890123456789m`), some draws return a value one unit below the bound. When both bounds are `decimal.MaxValue`, or both are `decimal.MinValue`, rounding can push the result past the limit, and the call throws `OverflowException` for some draws.
 
 :::warning[Invalid bounds]
 A `maxExclusive` less than `minInclusive` throws `ArgumentOutOfRangeException` with the parameter name `maxExclusive`.
@@ -291,7 +291,7 @@ bool same = first == second;   // → true
 Keep these limits in mind:
 
 - **Call order matters.** Each call moves the generator forward. Adding a field to a generator, or calling the methods in a different order, changes every value that follows.
-- **The library build matters.** `NextDateTime` and `NextTimeSpan` use `Random.NextInt64` in the .NET 10 build and a byte-based method in the `netstandard2.1` build (which a .NET 8 app uses). The same seed gives different dates and durations on the two builds, and every later value changes too.
+- **The library build matters.** `NextDateTime` and `NextTimeSpan` use `Random.NextInt64` in the .NET 10 build and a byte-based method in the `netstandard2.1` build (which a .NET 8 app uses). The same seed gives different dates and durations on the two builds, and every later call draws different random numbers, so later values can differ too.
 - **The runtime matters.** .NET does not promise that a seeded `Random` gives the same sequence on every future version. Do not store seeds as a long-term way to rebuild data.
 - **`Random` is not thread-safe.** Do not share one seeded instance across threads. `Random.Shared` (.NET 6+) is thread-safe but cannot be seeded, so it is not repeatable.
 
@@ -358,6 +358,8 @@ public sealed class OrderGenerator
 Printing is the point here, so this snippet writes each order to the console:
 
 ```csharp title="Program.cs"
+using System.Globalization;
+
 OrderGenerator generator = new OrderGenerator(seed: 2024);
 
 foreach (Order order in generator.Generate(count: 4))
@@ -375,7 +377,7 @@ ORD-398854  Alice Martin  Paid       139.51  2024-03-05 14:55  gift=False
 ORD-748363  Bob Chen      Pending    192.95  2024-05-13 23:34  gift=False
 ```
 
-On .NET 8 the first order's id, number, customer, status and total are the same, but its `PlacedAt` and every later value differ, because a .NET 8 app uses the `netstandard2.1` build and `NextDateTime` draws differently there. See [Determinism with a seed](#determinism).
+On .NET 8 the first order's id, number, customer, status and total are the same, but its `PlacedAt` differs, and so do the orders after it, because a .NET 8 app uses the `netstandard2.1` build and `NextDateTime` draws differently there. See [Determinism with a seed](#determinism).
 
 In a test, pin the seed and compare two runs:
 

@@ -71,7 +71,7 @@ string text = await stream.ReadAllTextAsync();       // → "héllo"
 - After the call the stream is at its end (`stream.Position == stream.Length` for a seekable stream).
 
 :::tip[Cancellation works on every target]
-On .NET 7 and later the method calls `StreamReader.ReadToEndAsync(cancellationToken)`. Older runtimes have no such overload, so the netstandard2.1 build reads in chunks, passes the token to every read and checks it between chunks. In both builds a cancelled token, or a stream that stalls until the token is cancelled, ends with `OperationCanceledException`.
+On the .NET 10 build the method calls `StreamReader.ReadToEndAsync(cancellationToken)`. The netstandard2.1 build (used on .NET 8 and 9) has no such overload, so it reads in chunks, passes the token to every read and checks it between chunks. In both builds a cancelled token, or a stream that stalls until the token is cancelled, ends with `OperationCanceledException`.
 :::
 
 ### ToByteArrayAsync {#tobytearrayasync}
