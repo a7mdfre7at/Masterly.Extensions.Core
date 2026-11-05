@@ -1,65 +1,131 @@
 name: Publish to NuGet
 
-# Runs after a successful Build on master. Publishes only when the <Version> in the library
-# .csproj has no git tag yet, so bumping <Version> is what ships a release.
+# Runs after a successful Build of a push to master, or by hand on master. Publishes only when the <Version>
+# in the library .csproj has no git tag yet, so bumping <Version> is what ships a release.
+# After a Build run it ships the exact package that run built and tested; a manual run packs the commit.
 on:
   workflow_run:
-    workflows: ["Build"]
+    workflows: [Build]
     branches: [master]
     types: [completed]
   workflow_dispatch:
 
-permissions:
-  contents: write
+permissions: {}
+
+# Never run two publishes at once, and never cancel one that has started.
+concurrency:
+  group: publish-nuget
+  cancel-in-progress: false
+
+env:
+  DOTNET_NOLOGO: true
+  DOTNET_CLI_TELEMETRY_OPTOUT: true
 
 jobs:
   publish:
     name: Pack, push and tag
     runs-on: ubuntu-latest
-    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
+    timeout-minutes: 15
+    # Only a successful Build of a push to this repository. A pull request from a fork whose branch is also
+    # named master triggers workflow_run as well, and must never reach a job that can publish.
+    if: >-
+      (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/master') ||
+      (github.event.workflow_run.conclusion == 'success' &&
+       github.event.workflow_run.event == 'push' &&
+       github.event.workflow_run.head_repository.full_name == github.repository)
+    permissions:
+      contents: write   # create the tag and the GitHub release
+      actions: read     # download the package from the Build run
+      id-token: write   # NuGet trusted publishing (OIDC token exchanged for a one-hour API key)
+    env:
+      COMMIT: ${{ github.event.workflow_run.head_sha || github.sha }}
 
     steps:
-      - uses: actions/checkout@v4
+      - name: Checkout
+        uses: actions/checkout@v7
         with:
-          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
-          fetch-depth: 0
+          ref: ${{ env.COMMIT }}
+          persist-credentials: false
 
       - name: Read version
         id: version
         run: |
           version=$(grep -oPm1 '(?<=<Version>)[^<]+' src/Masterly.Extensions.Core/Masterly.Extensions.Core.csproj)
+          if [ -z "${version}" ]; then
+            echo "::error::No <Version> in src/Masterly.Extensions.Core/Masterly.Extensions.Core.csproj"
+            exit 1
+          fi
           tag="Masterly.Extensions.Core-v${version}"
           echo "version=${version}" >> "$GITHUB_OUTPUT"
           echo "tag=${tag}" >> "$GITHUB_OUTPUT"
-          if git rev-parse -q --verify "refs/tags/${tag}" > /dev/null; then
-            echo "exists=true" >> "$GITHUB_OUTPUT"
-            echo "Tag ${tag} already exists - nothing to publish."
-          else
-            echo "exists=false" >> "$GITHUB_OUTPUT"
-          fi
+
+          # Exit code 0: the tag exists. 2: it does not. Anything else is a network or git error, not a "no".
+          status=0
+          git ls-remote --exit-code --tags origin "refs/tags/${tag}" > /dev/null || status=$?
+          case "${status}" in
+            0) echo "exists=true" >> "$GITHUB_OUTPUT"
+               echo "::notice::Tag ${tag} already exists - nothing to publish." ;;
+            2) echo "exists=false" >> "$GITHUB_OUTPUT" ;;
+            *) echo "::error::git ls-remote failed with exit code ${status}"; exit "${status}" ;;
+          esac
 
       - name: Setup .NET
         if: steps.version.outputs.exists == 'false'
-        uses: actions/setup-dotnet@v4
+        uses: actions/setup-dotnet@v6
         with:
           dotnet-version: 10.0.x
 
+      - name: Download the tested package
+        if: steps.version.outputs.exists == 'false' && github.event_name == 'workflow_run'
+        uses: actions/download-artifact@v8
+        with:
+          name: nuget-package
+          path: ./artifacts
+          run-id: ${{ github.event.workflow_run.id }}
+          github-token: ${{ github.token }}
+
       - name: Pack
-        if: steps.version.outputs.exists == 'false'
+        if: steps.version.outputs.exists == 'false' && github.event_name == 'workflow_dispatch'
         run: dotnet pack src/Masterly.Extensions.Core --configuration Release --output ./artifacts
 
+      - name: Check package version
+        if: steps.version.outputs.exists == 'false'
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          ls -l ./artifacts
+          if [ ! -f "./artifacts/Masterly.Extensions.Core.${VERSION}.nupkg" ]; then
+            echo "::error::Expected ./artifacts/Masterly.Extensions.Core.${VERSION}.nupkg"
+            exit 1
+          fi
+
+      # Needs a trusted publishing policy on nuget.org for this repository and publish.yml,
+      # and the NUGET_USER secret set to the nuget.org profile name (not the email address).
+      # The key it returns lasts one hour, so this runs right before the push.
+      - name: NuGet login (OIDC to temporary API key)
+        if: steps.version.outputs.exists == 'false'
+        id: nuget-login
+        uses: NuGet/login@v1
+        with:
+          user: ${{ secrets.NUGET_USER }}
+
+      # Pushes the .snupkg next to it as well. --skip-duplicate lets a failed run be re-run safely.
       - name: Push to NuGet
         if: steps.version.outputs.exists == 'false'
+        env:
+          NUGET_API_KEY: ${{ steps.nuget-login.outputs.NUGET_API_KEY }}
         run: >
           dotnet nuget push "./artifacts/*.nupkg"
-          --api-key "${{ secrets.NUGET_API_KEY }}"
+          --api-key "${NUGET_API_KEY}"
           --source https://api.nuget.org/v3/index.json
           --skip-duplicate
 
       - name: Extract release notes
         if: steps.version.outputs.exists == 'false'
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
         run: |
-          awk -v version="${{ steps.version.outputs.version }}" '
+          awk -v version="${VERSION}" '
             $0 ~ "^## \\[" version "\\]" { found = 1; next }
             found && /^## \[/ { exit }
             found { print }
@@ -69,10 +135,13 @@ jobs:
       - name: Create tag and GitHub release
         if: steps.version.outputs.exists == 'false'
         env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TAG: ${{ steps.version.outputs.tag }}
+          VERSION: ${{ steps.version.outputs.version }}
         run: >
-          gh release create "${{ steps.version.outputs.tag }}"
-          --target "${{ github.event.workflow_run.head_sha || github.sha }}"
-          --title "v${{ steps.version.outputs.version }}"
+          gh release create "${TAG}"
+          --target "${COMMIT}"
+          --title "v${VERSION}"
           --notes-file release-notes.md
           ./artifacts/*.nupkg

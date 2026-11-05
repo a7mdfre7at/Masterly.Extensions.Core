@@ -1,0 +1,34 @@
+# Keeps dependencies current: one grouped pull request a month per ecosystem.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    groups:
+      github-actions:
+        patterns: ['*']
+    commit-message:
+      prefix: ci
+
+  # Central versions in Directory.Packages.props (library, tests, benchmarks).
+  - package-ecosystem: nuget
+    directory: /
+    schedule:
+      interval: monthly
+    groups:
+      nuget:
+        patterns: ['*']
+    commit-message:
+      prefix: build
+
+  # The Docusaurus documentation site.
+  - package-ecosystem: npm
+    directory: /website
+    schedule:
+      interval: monthly
+    groups:
+      website:
+        patterns: ['*']
+    commit-message:
+      prefix: docs
