@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using FluentAssertions;
+using Shouldly;
 using Xunit;
 
 namespace Masterly.Extensions.Core.UnitTests.Collections;
@@ -35,7 +35,7 @@ public sealed class RecursiveSelectTests
         IEnumerable<TreeItem> result = Forest.RecursiveSelect(item => item.Children);
 
         // Assert
-        result.Select(item => item.Name).Should().Equal("Root1", "A", "A1", "B", "Root2");
+        result.Select(item => item.Name).ShouldBe(new[] { "Root1", "A", "A1", "B", "Root2" });
     }
 
     [Fact]
@@ -45,7 +45,7 @@ public sealed class RecursiveSelectTests
         IEnumerable<string> result = Forest.RecursiveSelect(item => item.Children, item => item.Name.ToLowerInvariant());
 
         // Assert
-        result.Should().Equal("root1", "a", "a1", "b", "root2");
+        result.ShouldBe(new[] { "root1", "a", "a1", "b", "root2" });
     }
 
     [Fact]
@@ -57,7 +57,7 @@ public sealed class RecursiveSelectTests
             (item, index) => $"{item.Name}:{index}");
 
         // Assert
-        result.Should().Equal("Root1:0", "A:0", "A1:0", "B:1", "Root2:1");
+        result.ShouldBe(new[] { "Root1:0", "A:0", "A1:0", "B:1", "Root2:1" });
     }
 
     [Fact]
@@ -69,7 +69,7 @@ public sealed class RecursiveSelectTests
             (item, index, depth) => $"{item.Name}:{index}:{depth}");
 
         // Assert
-        result.Should().Equal("Root1:0:0", "A:0:1", "A1:0:2", "B:1:1", "Root2:1:0");
+        result.ShouldBe(new[] { "Root1:0:0", "A:0:1", "A1:0:2", "B:1:1", "Root2:1:0" });
     }
 
     [Fact]
@@ -79,7 +79,7 @@ public sealed class RecursiveSelectTests
         IEnumerable<TreeItem> result = Array.Empty<TreeItem>().RecursiveSelect(item => item.Children);
 
         // Assert
-        result.Should().BeEmpty();
+        result.ShouldBeEmpty();
     }
 
     [Fact]
@@ -92,7 +92,7 @@ public sealed class RecursiveSelectTests
         Action act = () => source.RecursiveSelect(item => item.Children);
 
         // Assert
-        act.Should().Throw<ArgumentNullException>().WithParameterName("source");
+        Should.Throw<ArgumentNullException>(act).ParamName.ShouldBe("source");
     }
 
     [Fact]
@@ -102,7 +102,7 @@ public sealed class RecursiveSelectTests
         Action act = () => Forest.RecursiveSelect(null!);
 
         // Assert
-        act.Should().Throw<ArgumentNullException>().WithParameterName("childSelector");
+        Should.Throw<ArgumentNullException>(act).ParamName.ShouldBe("childSelector");
     }
 
     [Fact]
@@ -112,7 +112,7 @@ public sealed class RecursiveSelectTests
         Action act = () => Forest.RecursiveSelect(item => item.Children, (Func<TreeItem, string>)null!);
 
         // Assert
-        act.Should().Throw<ArgumentNullException>().WithParameterName("selector");
+        Should.Throw<ArgumentNullException>(act).ParamName.ShouldBe("selector");
     }
 
     [Fact]
@@ -122,7 +122,7 @@ public sealed class RecursiveSelectTests
         Action act = () => Forest.RecursiveSelect(item => item.Children, (Func<TreeItem, int, string>)null!);
 
         // Assert
-        act.Should().Throw<ArgumentNullException>().WithParameterName("selector");
+        Should.Throw<ArgumentNullException>(act).ParamName.ShouldBe("selector");
     }
 
     [Fact]
@@ -132,6 +132,6 @@ public sealed class RecursiveSelectTests
         Action act = () => Forest.RecursiveSelect(item => item.Children, (Func<TreeItem, int, int, string>)null!);
 
         // Assert
-        act.Should().Throw<ArgumentNullException>().WithParameterName("selector");
+        Should.Throw<ArgumentNullException>(act).ParamName.ShouldBe("selector");
     }
 }

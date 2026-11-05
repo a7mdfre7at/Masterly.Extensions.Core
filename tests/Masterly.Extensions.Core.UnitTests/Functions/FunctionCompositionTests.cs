@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
-using FluentAssertions;
+using Shouldly;
 using Xunit;
 
 namespace Masterly.Extensions.Core.UnitTests.Functions;
@@ -24,7 +24,7 @@ public sealed class FunctionCompositionTests
         once();
 
         // Assert
-        runs.Should().Be(1);
+        runs.ShouldBe(1);
     }
 
     [Fact]
@@ -39,7 +39,7 @@ public sealed class FunctionCompositionTests
         Parallel.For(0, 200, _ => once());
 
         // Assert
-        runs.Should().Be(1);
+        runs.ShouldBe(1);
     }
 
     [Fact]
@@ -59,12 +59,12 @@ public sealed class FunctionCompositionTests
 
         // Act
         Action firstCall = () => once();
-        firstCall.Should().Throw<InvalidOperationException>().WithMessage("first");
+        Should.Throw<InvalidOperationException>(firstCall).Message.ShouldMatchWildcard("first");
         once();
         once();
 
         // Assert
-        runs.Should().Be(2);
+        runs.ShouldBe(2);
     }
 
     [Fact]
@@ -77,7 +77,7 @@ public sealed class FunctionCompositionTests
         Action act = () => action.Once();
 
         // Assert
-        act.Should().Throw<ArgumentNullException>().WithParameterName("action");
+        Should.Throw<ArgumentNullException>(act).ParamName.ShouldBe("action");
     }
 
     [Fact]
@@ -92,8 +92,8 @@ public sealed class FunctionCompositionTests
         int[] results = { once(), once(), once() };
 
         // Assert
-        results.Should().Equal(1, 1, 1);
-        runs.Should().Be(1);
+        results.ShouldBe(new[] { 1, 1, 1 });
+        runs.ShouldBe(1);
     }
 
     [Fact]
@@ -115,8 +115,8 @@ public sealed class FunctionCompositionTests
         int[] results = await Task.WhenAll(Task.Run(once), Task.Run(once));
 
         // Assert
-        results.Should().Equal(7, 7);
-        runs.Should().Be(1);
+        results.ShouldBe(new[] { 7, 7 });
+        runs.ShouldBe(1);
     }
 
     [Fact]
@@ -133,14 +133,14 @@ public sealed class FunctionCompositionTests
 
         // Act
         Action firstCall = () => once();
-        firstCall.Should().Throw<InvalidOperationException>();
+        Should.Throw<InvalidOperationException>(firstCall);
         int second = once();
         int third = once();
 
         // Assert
-        second.Should().Be(2);
-        third.Should().Be(2);
-        runs.Should().Be(2);
+        second.ShouldBe(2);
+        third.ShouldBe(2);
+        runs.ShouldBe(2);
     }
 
     [Fact]
@@ -153,7 +153,7 @@ public sealed class FunctionCompositionTests
         Action act = () => function.Once();
 
         // Assert
-        act.Should().Throw<ArgumentNullException>().WithParameterName("function");
+        Should.Throw<ArgumentNullException>(act).ParamName.ShouldBe("function");
     }
 
     [Theory]
@@ -168,7 +168,7 @@ public sealed class FunctionCompositionTests
         bool result = isEven.Negate()(value);
 
         // Assert
-        result.Should().Be(expected);
+        result.ShouldBe(expected);
     }
 
     [Fact]
@@ -182,7 +182,7 @@ public sealed class FunctionCompositionTests
         IEnumerable<int> odds = numbers.Where(isEven.Negate());
 
         // Assert
-        odds.Should().Equal(1, 3, 5);
+        odds.ShouldBe(new[] { 1, 3, 5 });
     }
 
     [Fact]
@@ -195,7 +195,7 @@ public sealed class FunctionCompositionTests
         Action act = () => predicate.Negate();
 
         // Assert
-        act.Should().Throw<ArgumentNullException>().WithParameterName("predicate");
+        Should.Throw<ArgumentNullException>(act).ParamName.ShouldBe("predicate");
     }
 
     [Fact]
@@ -209,7 +209,7 @@ public sealed class FunctionCompositionTests
         int result = addOne.Compose(twice)(3);
 
         // Assert
-        result.Should().Be(8);
+        result.ShouldBe(8);
     }
 
     [Fact]
@@ -223,7 +223,7 @@ public sealed class FunctionCompositionTests
         Func<string, string> describeLength = length.Compose(describe);
 
         // Assert
-        describeLength("abcd").Should().Be("4 chars");
+        describeLength("abcd").ShouldBe("4 chars");
     }
 
     [Fact]
@@ -237,7 +237,7 @@ public sealed class FunctionCompositionTests
         Action act = () => first.Compose(second);
 
         // Assert
-        act.Should().Throw<ArgumentNullException>().WithParameterName("first");
+        Should.Throw<ArgumentNullException>(act).ParamName.ShouldBe("first");
     }
 
     [Fact]
@@ -251,6 +251,6 @@ public sealed class FunctionCompositionTests
         Action act = () => first.Compose(second);
 
         // Assert
-        act.Should().Throw<ArgumentNullException>().WithParameterName("second");
+        Should.Throw<ArgumentNullException>(act).ParamName.ShouldBe("second");
     }
 }

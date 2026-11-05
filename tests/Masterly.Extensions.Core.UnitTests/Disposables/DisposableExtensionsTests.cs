@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
-using FluentAssertions;
+using Shouldly;
 using Xunit;
 
 namespace Masterly.Extensions.Core.UnitTests.Disposables;
@@ -22,8 +22,8 @@ public sealed class DisposableExtensionsTests
         disposable.Dispose();
 
         // Assert
-        runsBeforeDispose.Should().Be(0);
-        runs.Should().Be(1);
+        runsBeforeDispose.ShouldBe(0);
+        runs.ShouldBe(1);
     }
 
     [Fact]
@@ -39,7 +39,7 @@ public sealed class DisposableExtensionsTests
         disposable.Dispose();
 
         // Assert
-        runs.Should().Be(1);
+        runs.ShouldBe(1);
     }
 
     [Fact]
@@ -56,7 +56,7 @@ public sealed class DisposableExtensionsTests
         }
 
         // Assert
-        title.Should().Be("before");
+        title.ShouldBe("before");
     }
 
     [Fact]
@@ -71,7 +71,7 @@ public sealed class DisposableExtensionsTests
         Parallel.For(0, 200, _ => disposable.Dispose());
 
         // Assert
-        runs.Should().Be(1);
+        runs.ShouldBe(1);
     }
 
     [Fact]
@@ -84,7 +84,7 @@ public sealed class DisposableExtensionsTests
         Action act = () => onDispose.AsDisposable();
 
         // Assert
-        act.Should().Throw<ArgumentNullException>().WithParameterName("onDispose");
+        Should.Throw<ArgumentNullException>(act).ParamName.ShouldBe("onDispose");
     }
 
     [Fact]
@@ -99,8 +99,8 @@ public sealed class DisposableExtensionsTests
         disposables.DisposeAll();
 
         // Assert
-        first.DisposeCount.Should().Be(1);
-        second.DisposeCount.Should().Be(1);
+        first.DisposeCount.ShouldBe(1);
+        second.DisposeCount.ShouldBe(1);
     }
 
     [Fact]
@@ -114,8 +114,8 @@ public sealed class DisposableExtensionsTests
         Action act = () => disposables.DisposeAll();
 
         // Assert
-        act.Should().NotThrow();
-        only.DisposeCount.Should().Be(1);
+        Should.NotThrow(act);
+        only.DisposeCount.ShouldBe(1);
     }
 
     [Fact]
@@ -128,7 +128,7 @@ public sealed class DisposableExtensionsTests
         Action act = () => disposables.DisposeAll();
 
         // Assert
-        act.Should().NotThrow();
+        Should.NotThrow(act);
     }
 
     [Fact]
@@ -144,8 +144,8 @@ public sealed class DisposableExtensionsTests
         Action act = () => disposables.DisposeAll();
 
         // Assert
-        act.Should().Throw<InvalidOperationException>().Which.Should().BeSameAs(failure);
-        after.DisposeCount.Should().Be(1);
+        Should.Throw<InvalidOperationException>(act).ShouldBeSameAs(failure);
+        after.DisposeCount.ShouldBe(1);
     }
 
     [Fact]
@@ -166,9 +166,8 @@ public sealed class DisposableExtensionsTests
         Action act = () => disposables.DisposeAll();
 
         // Assert
-        act.Should().Throw<AggregateException>()
-            .Which.InnerExceptions.Should().Equal(firstFailure, secondFailure);
-        between.DisposeCount.Should().Be(1);
+        Should.Throw<AggregateException>(act).InnerExceptions.ShouldBe(new Exception[] { firstFailure, secondFailure });
+        between.DisposeCount.ShouldBe(1);
     }
 
     [Fact]
@@ -181,7 +180,7 @@ public sealed class DisposableExtensionsTests
         Action act = () => disposables.DisposeAll();
 
         // Assert
-        act.Should().Throw<ArgumentNullException>().WithParameterName("disposables");
+        Should.Throw<ArgumentNullException>(act).ParamName.ShouldBe("disposables");
     }
 
     private sealed class FakeDisposable : IDisposable

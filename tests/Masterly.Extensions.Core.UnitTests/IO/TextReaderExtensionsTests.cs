@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Threading;
 using System.Threading.Tasks;
-using FluentAssertions;
+using Shouldly;
 using Xunit;
 
 namespace Masterly.Extensions.Core.UnitTests.IO;
@@ -20,7 +20,7 @@ public sealed class TextReaderExtensionsTests
         List<string> lines = ReadWithForeach(reader);
 
         // Assert
-        lines.Should().Equal("first", "second", "third");
+        lines.ShouldBe(new[] { "first", "second", "third" });
     }
 
     [Fact]
@@ -33,7 +33,7 @@ public sealed class TextReaderExtensionsTests
         List<string> lines = ReadWithForeach(reader);
 
         // Assert
-        lines.Should().Equal("first", "second");
+        lines.ShouldBe(new[] { "first", "second" });
     }
 
     [Fact]
@@ -46,7 +46,7 @@ public sealed class TextReaderExtensionsTests
         List<string> lines = ReadWithForeach(reader);
 
         // Assert
-        lines.Should().Equal("a", string.Empty, string.Empty, "b");
+        lines.ShouldBe(new[] { "a", string.Empty, string.Empty, "b" });
     }
 
     [Fact]
@@ -59,7 +59,7 @@ public sealed class TextReaderExtensionsTests
         List<string> lines = ReadWithForeach(reader);
 
         // Assert
-        lines.Should().BeEmpty();
+        lines.ShouldBeEmpty();
     }
 
     [Fact]
@@ -74,8 +74,8 @@ public sealed class TextReaderExtensionsTests
         string rest = reader.ReadToEnd();
 
         // Assert
-        enumerator.Current.Should().Be("a");
-        rest.Should().Be("b\nc");
+        enumerator.Current.ShouldBe("a");
+        rest.ShouldBe("b\nc");
     }
 
     [Fact]
@@ -88,7 +88,7 @@ public sealed class TextReaderExtensionsTests
         Action act = () => reader.GetEnumerator();
 
         // Assert
-        act.Should().Throw<ArgumentNullException>().WithParameterName("reader");
+        Should.Throw<ArgumentNullException>(act).ParamName.ShouldBe("reader");
     }
 
     [Fact]
@@ -102,7 +102,7 @@ public sealed class TextReaderExtensionsTests
         Func<int> act = () => reader.Peek();
 
         // Assert
-        act.Should().NotThrow().Which.Should().Be(-1);
+        Should.NotThrow(act).ShouldBe(-1);
     }
 
     [Fact]
@@ -115,7 +115,7 @@ public sealed class TextReaderExtensionsTests
         List<string> lines = await ReadWithAwaitForeachAsync(reader);
 
         // Assert
-        lines.Should().Equal("first", "second", "third");
+        lines.ShouldBe(new[] { "first", "second", "third" });
     }
 
     [Fact]
@@ -128,7 +128,7 @@ public sealed class TextReaderExtensionsTests
         List<string> lines = await ReadWithAwaitForeachAsync(reader);
 
         // Assert
-        lines.Should().Equal("a", string.Empty, "b");
+        lines.ShouldBe(new[] { "a", string.Empty, "b" });
     }
 
     [Fact]
@@ -141,7 +141,7 @@ public sealed class TextReaderExtensionsTests
         List<string> lines = await ReadWithAwaitForeachAsync(reader);
 
         // Assert
-        lines.Should().BeEmpty();
+        lines.ShouldBeEmpty();
     }
 
     [Fact]
@@ -158,8 +158,8 @@ public sealed class TextReaderExtensionsTests
         await enumerator.DisposeAsync();
 
         // Assert
-        first.Should().Be("a");
-        rest.Should().Be("b\nc");
+        first.ShouldBe("a");
+        rest.ShouldBe("b\nc");
     }
 
     [Fact]
@@ -172,7 +172,7 @@ public sealed class TextReaderExtensionsTests
         Action act = () => reader.GetAsyncEnumerator();
 
         // Assert
-        act.Should().Throw<ArgumentNullException>().WithParameterName("reader");
+        Should.Throw<ArgumentNullException>(act).ParamName.ShouldBe("reader");
     }
 
     [Fact]
@@ -187,7 +187,7 @@ public sealed class TextReaderExtensionsTests
         Func<Task> act = async () => await enumerator.MoveNextAsync();
 
         // Assert
-        await act.Should().ThrowAsync<OperationCanceledException>();
+        await Should.ThrowAsync<OperationCanceledException>(act);
     }
 
     [Fact]
@@ -205,9 +205,9 @@ public sealed class TextReaderExtensionsTests
         Func<Task> act = async () => await enumerator.MoveNextAsync();
 
         // Assert
-        firstMoved.Should().BeTrue();
-        first.Should().Be("a");
-        await act.Should().ThrowAsync<OperationCanceledException>();
+        firstMoved.ShouldBeTrue();
+        first.ShouldBe("a");
+        await Should.ThrowAsync<OperationCanceledException>(act);
     }
 
     private static List<string> ReadWithForeach(TextReader reader)

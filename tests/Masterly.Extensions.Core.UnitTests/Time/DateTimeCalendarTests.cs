@@ -1,5 +1,5 @@
 using System;
-using FluentAssertions;
+using Shouldly;
 using Xunit;
 
 namespace Masterly.Extensions.Core.UnitTests.Time;
@@ -25,8 +25,8 @@ public sealed class DateTimeCalendarTests
         DateTime result = date.StartOfQuarter();
 
         // Assert
-        result.Should().Be(new DateTime(2024, expectedMonth, 1));
-        result.Kind.Should().Be(DateTimeKind.Utc);
+        result.ShouldBe(new DateTime(2024, expectedMonth, 1));
+        result.Kind.ShouldBe(DateTimeKind.Utc);
     }
 
     [Theory]
@@ -42,8 +42,8 @@ public sealed class DateTimeCalendarTests
         DateTime result = date.EndOfQuarter();
 
         // Assert
-        result.Should().Be(new DateTime(2024, nextQuarterMonth, 1).AddTicks(-1));
-        result.Kind.Should().Be(DateTimeKind.Utc);
+        result.ShouldBe(new DateTime(2024, nextQuarterMonth, 1).AddTicks(-1));
+        result.Kind.ShouldBe(DateTimeKind.Utc);
     }
 
     [Fact]
@@ -56,7 +56,7 @@ public sealed class DateTimeCalendarTests
         DateTime result = date.EndOfQuarter();
 
         // Assert
-        result.Should().Be(new DateTime(2025, 1, 1).AddTicks(-1));
+        result.ShouldBe(new DateTime(2025, 1, 1).AddTicks(-1));
     }
 
     [Fact]
@@ -70,7 +70,7 @@ public sealed class DateTimeCalendarTests
         bool result = morning.IsSameDay(night);
 
         // Assert
-        result.Should().BeTrue();
+        result.ShouldBeTrue();
     }
 
     [Fact]
@@ -84,7 +84,7 @@ public sealed class DateTimeCalendarTests
         bool result = lastTick.IsSameDay(midnight);
 
         // Assert
-        result.Should().BeFalse();
+        result.ShouldBeFalse();
     }
 
     [Fact]
@@ -94,7 +94,7 @@ public sealed class DateTimeCalendarTests
         bool result = new DateTime(2024, 5, 1).IsSameMonth(new DateTime(2024, 5, 31, 23, 0, 0));
 
         // Assert
-        result.Should().BeTrue();
+        result.ShouldBeTrue();
     }
 
     [Fact]
@@ -104,7 +104,7 @@ public sealed class DateTimeCalendarTests
         bool result = new DateTime(2024, 5, 15).IsSameMonth(new DateTime(2023, 5, 15));
 
         // Assert
-        result.Should().BeFalse();
+        result.ShouldBeFalse();
     }
 
     [Fact]
@@ -118,7 +118,7 @@ public sealed class DateTimeCalendarTests
         bool result = monday.IsSameWeek(sunday);
 
         // Assert
-        result.Should().BeTrue();
+        result.ShouldBeTrue();
     }
 
     [Fact]
@@ -132,7 +132,7 @@ public sealed class DateTimeCalendarTests
         bool result = sunday.IsSameWeek(monday);
 
         // Assert
-        result.Should().BeFalse();
+        result.ShouldBeFalse();
     }
 
     [Fact]
@@ -148,8 +148,8 @@ public sealed class DateTimeCalendarTests
         bool saturdayAndSunday = saturday.IsSameWeek(sunday, DayOfWeek.Sunday);
 
         // Assert
-        sundayAndMonday.Should().BeTrue();
-        saturdayAndSunday.Should().BeFalse();
+        sundayAndMonday.ShouldBeTrue();
+        saturdayAndSunday.ShouldBeFalse();
     }
 
     [Fact]
@@ -159,7 +159,7 @@ public sealed class DateTimeCalendarTests
         int result = Wednesday.BusinessDaysUntil(Wednesday.AddHours(5));
 
         // Assert
-        result.Should().Be(0);
+        result.ShouldBe(0);
     }
 
     [Theory]
@@ -185,7 +185,7 @@ public sealed class DateTimeCalendarTests
         int result = start.BusinessDaysUntil(end);
 
         // Assert
-        result.Should().Be(expected);
+        result.ShouldBe(expected);
     }
 
     [Theory]
@@ -205,7 +205,7 @@ public sealed class DateTimeCalendarTests
         int result = start.BusinessDaysUntil(end);
 
         // Assert
-        result.Should().Be(expected);
+        result.ShouldBe(expected);
     }
 
     [Fact]
@@ -219,7 +219,7 @@ public sealed class DateTimeCalendarTests
         int result = newYear.BusinessDaysUntil(newYearsEve);
 
         // Assert: 2024 has 262 weekdays, minus the Monday it starts on.
-        result.Should().Be(261);
+        result.ShouldBe(261);
     }
 
     [Fact]
@@ -233,7 +233,7 @@ public sealed class DateTimeCalendarTests
         int result = lateTuesday.BusinessDaysUntil(earlyWednesday);
 
         // Assert
-        result.Should().Be(1);
+        result.ShouldBe(1);
     }
 
     [Theory]
@@ -256,7 +256,7 @@ public sealed class DateTimeCalendarTests
         int result = Wednesday.BusinessDaysUntil(end);
 
         // Assert
-        result.Should().Be(days);
+        result.ShouldBe(days);
     }
 
     [Fact]
@@ -269,8 +269,8 @@ public sealed class DateTimeCalendarTests
         long result = noon.ToUnixTimeSeconds();
 
         // Assert
-        result.Should().Be(1715774400L);
-        result.Should().Be(new DateTimeOffset(noon).ToUnixTimeSeconds());
+        result.ShouldBe(1715774400L);
+        result.ShouldBe(new DateTimeOffset(noon).ToUnixTimeSeconds());
     }
 
     [Fact]
@@ -280,7 +280,7 @@ public sealed class DateTimeCalendarTests
         long result = UnixEpoch.ToUnixTimeSeconds();
 
         // Assert
-        result.Should().Be(0L);
+        result.ShouldBe(0L);
     }
 
     [Fact]
@@ -293,8 +293,8 @@ public sealed class DateTimeCalendarTests
         long result = halfSecondBefore.ToUnixTimeSeconds();
 
         // Assert
-        result.Should().Be(-1L);
-        result.Should().Be(new DateTimeOffset(halfSecondBefore).ToUnixTimeSeconds());
+        result.ShouldBe(-1L);
+        result.ShouldBe(new DateTimeOffset(halfSecondBefore).ToUnixTimeSeconds());
     }
 
     [Fact]
@@ -307,7 +307,7 @@ public sealed class DateTimeCalendarTests
         long result = unspecified.ToUnixTimeSeconds();
 
         // Assert
-        result.Should().Be(1715774400L);
+        result.ShouldBe(1715774400L);
     }
 
     [Fact]
@@ -320,7 +320,7 @@ public sealed class DateTimeCalendarTests
         long result = local.ToUnixTimeSeconds();
 
         // Assert
-        result.Should().Be(new DateTimeOffset(local).ToUnixTimeSeconds());
+        result.ShouldBe(new DateTimeOffset(local).ToUnixTimeSeconds());
     }
 
     [Fact]
@@ -333,7 +333,7 @@ public sealed class DateTimeCalendarTests
         long result = moment.ToUnixTimeMilliseconds();
 
         // Assert
-        result.Should().Be(1715774400250L);
+        result.ShouldBe(1715774400250L);
     }
 
     [Fact]
@@ -346,7 +346,7 @@ public sealed class DateTimeCalendarTests
         long result = local.ToUnixTimeMilliseconds();
 
         // Assert
-        result.Should().Be(new DateTimeOffset(local).ToUnixTimeMilliseconds());
+        result.ShouldBe(new DateTimeOffset(local).ToUnixTimeMilliseconds());
     }
 
     [Fact]
@@ -356,8 +356,8 @@ public sealed class DateTimeCalendarTests
         DateTime result = 1715774400L.FromUnixTimeSeconds();
 
         // Assert
-        result.Should().Be(new DateTime(2024, 5, 15, 12, 0, 0));
-        result.Kind.Should().Be(DateTimeKind.Utc);
+        result.ShouldBe(new DateTime(2024, 5, 15, 12, 0, 0));
+        result.Kind.ShouldBe(DateTimeKind.Utc);
     }
 
     [Theory]
@@ -371,8 +371,8 @@ public sealed class DateTimeCalendarTests
         DateTime result = seconds.FromUnixTimeSeconds();
 
         // Assert
-        result.Should().Be(DateTimeOffset.FromUnixTimeSeconds(seconds).UtcDateTime);
-        result.Kind.Should().Be(DateTimeKind.Utc);
+        result.ShouldBe(DateTimeOffset.FromUnixTimeSeconds(seconds).UtcDateTime);
+        result.Kind.ShouldBe(DateTimeKind.Utc);
     }
 
     [Theory]
@@ -386,7 +386,7 @@ public sealed class DateTimeCalendarTests
         Action act = () => seconds.FromUnixTimeSeconds();
 
         // Assert
-        act.Should().Throw<ArgumentOutOfRangeException>().WithParameterName("seconds");
+        Should.Throw<ArgumentOutOfRangeException>(act).ParamName.ShouldBe("seconds");
     }
 
     [Fact]
@@ -399,7 +399,7 @@ public sealed class DateTimeCalendarTests
         DateTime result = original.ToUnixTimeSeconds().FromUnixTimeSeconds();
 
         // Assert
-        result.Should().Be(original);
+        result.ShouldBe(original);
     }
 
     [Fact]
@@ -409,8 +409,8 @@ public sealed class DateTimeCalendarTests
         DateTime result = 1715774400250L.FromUnixTimeMilliseconds();
 
         // Assert
-        result.Should().Be(new DateTime(2024, 5, 15, 12, 0, 0, 250));
-        result.Kind.Should().Be(DateTimeKind.Utc);
+        result.ShouldBe(new DateTime(2024, 5, 15, 12, 0, 0, 250));
+        result.Kind.ShouldBe(DateTimeKind.Utc);
     }
 
     [Theory]
@@ -423,7 +423,7 @@ public sealed class DateTimeCalendarTests
         Action act = () => milliseconds.FromUnixTimeMilliseconds();
 
         // Assert
-        act.Should().Throw<ArgumentOutOfRangeException>().WithParameterName("milliseconds");
+        Should.Throw<ArgumentOutOfRangeException>(act).ParamName.ShouldBe("milliseconds");
     }
 
     [Fact]
@@ -436,7 +436,7 @@ public sealed class DateTimeCalendarTests
         DateTime result = original.ToUnixTimeMilliseconds().FromUnixTimeMilliseconds();
 
         // Assert
-        result.Should().Be(original);
+        result.ShouldBe(original);
     }
 
     [Theory]
@@ -455,8 +455,8 @@ public sealed class DateTimeCalendarTests
         DateTime? result = Wednesday.NthWeekdayOfMonth(dayOfWeek, occurrence);
 
         // Assert
-        result.Should().Be(new DateTime(2024, 5, expectedDay));
-        result!.Value.Kind.Should().Be(DateTimeKind.Utc);
+        result.ShouldBe(new DateTime(2024, 5, expectedDay));
+        result!.Value.Kind.ShouldBe(DateTimeKind.Utc);
     }
 
     [Theory]
@@ -470,7 +470,7 @@ public sealed class DateTimeCalendarTests
         DateTime? result = Wednesday.NthWeekdayOfMonth(dayOfWeek, 5);
 
         // Assert
-        result.Should().BeNull();
+        result.ShouldBeNull();
     }
 
     [Fact]
@@ -484,8 +484,8 @@ public sealed class DateTimeCalendarTests
         DateTime? fifth = february.NthWeekdayOfMonth(DayOfWeek.Monday, 5);
 
         // Assert
-        fourth.Should().Be(new DateTime(2021, 2, 22));
-        fifth.Should().BeNull();
+        fourth.ShouldBe(new DateTime(2021, 2, 22));
+        fifth.ShouldBeNull();
     }
 
     [Theory]
@@ -498,7 +498,7 @@ public sealed class DateTimeCalendarTests
         Action act = () => Wednesday.NthWeekdayOfMonth(DayOfWeek.Monday, occurrence);
 
         // Assert
-        act.Should().Throw<ArgumentOutOfRangeException>().WithParameterName("occurrence");
+        Should.Throw<ArgumentOutOfRangeException>(act).ParamName.ShouldBe("occurrence");
     }
 
     [Theory]
@@ -512,8 +512,8 @@ public sealed class DateTimeCalendarTests
         DateTime result = Wednesday.LastWeekdayOfMonth(dayOfWeek);
 
         // Assert
-        result.Should().Be(new DateTime(2024, 5, expectedDay));
-        result.Kind.Should().Be(DateTimeKind.Utc);
+        result.ShouldBe(new DateTime(2024, 5, expectedDay));
+        result.Kind.ShouldBe(DateTimeKind.Utc);
     }
 
     [Fact]
@@ -527,7 +527,7 @@ public sealed class DateTimeCalendarTests
         DateTime friday = february.LastWeekdayOfMonth(DayOfWeek.Friday);
 
         // Assert
-        thursday.Should().Be(new DateTime(2024, 2, 29));
-        friday.Should().Be(new DateTime(2024, 2, 23));
+        thursday.ShouldBe(new DateTime(2024, 2, 29));
+        friday.ShouldBe(new DateTime(2024, 2, 23));
     }
 }

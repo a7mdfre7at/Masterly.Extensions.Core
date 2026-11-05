@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
-using FluentAssertions;
+using System.Linq;
+using Shouldly;
 using Xunit;
 
 namespace Masterly.Extensions.Core.UnitTests.Collections;
@@ -45,11 +46,11 @@ public sealed class DiffWithTests
         CollectionDiff<Product> result = OldProducts.DiffWith(NewProducts, p => p.Id);
 
         // Assert
-        result.Added.Should().Equal(new Product(4, "d"));
-        result.Removed.Should().Equal(new Product(1, "a"));
-        result.Changed.Should().Equal((new Product(3, "c"), new Product(3, "C")));
-        result.Unchanged.Should().Equal((new Product(2, "b"), new Product(2, "b")));
-        result.HasChanges.Should().BeTrue();
+        result.Added.ShouldBe(new[] { new Product(4, "d") });
+        result.Removed.ShouldBe(new[] { new Product(1, "a") });
+        result.Changed.ShouldBe(new[] { (new Product(3, "c"), new Product(3, "C")) });
+        result.Unchanged.ShouldBe(new[] { (new Product(2, "b"), new Product(2, "b")) });
+        result.HasChanges.ShouldBeTrue();
     }
 
     [Fact]
@@ -59,11 +60,11 @@ public sealed class DiffWithTests
         CollectionDiff<Product> result = OldProducts.DiffWith(OldProducts, p => p.Id);
 
         // Assert
-        result.HasChanges.Should().BeFalse();
-        result.Unchanged.Should().HaveCount(3);
-        result.Added.Should().BeEmpty();
-        result.Removed.Should().BeEmpty();
-        result.Changed.Should().BeEmpty();
+        result.HasChanges.ShouldBeFalse();
+        result.Unchanged.Count().ShouldBe(3);
+        result.Added.ShouldBeEmpty();
+        result.Removed.ShouldBeEmpty();
+        result.Changed.ShouldBeEmpty();
     }
 
     [Fact]
@@ -73,7 +74,7 @@ public sealed class DiffWithTests
         CollectionDiff<Product> result = Array.Empty<Product>().DiffWith(Array.Empty<Product>(), p => p.Id);
 
         // Assert
-        result.HasChanges.Should().BeFalse();
+        result.HasChanges.ShouldBeFalse();
     }
 
     [Fact]
@@ -83,8 +84,8 @@ public sealed class DiffWithTests
         CollectionDiff<Product> result = Array.Empty<Product>().DiffWith(NewProducts, p => p.Id);
 
         // Assert
-        result.HasChanges.Should().BeTrue();
-        result.Added.Should().Equal(NewProducts);
+        result.HasChanges.ShouldBeTrue();
+        result.Added.ShouldBe(NewProducts);
     }
 
     [Fact]
@@ -97,8 +98,8 @@ public sealed class DiffWithTests
             new ProductNameIgnoreCaseComparer());
 
         // Assert
-        result.Changed.Should().BeEmpty();
-        result.Unchanged.Should().HaveCount(2);
+        result.Changed.ShouldBeEmpty();
+        result.Unchanged.Count().ShouldBe(2);
     }
 
     [Fact]
@@ -116,9 +117,9 @@ public sealed class DiffWithTests
             StringComparer.OrdinalIgnoreCase);
 
         // Assert
-        result.Added.Should().BeEmpty();
-        result.Removed.Should().BeEmpty();
-        result.Changed.Should().ContainSingle();
+        result.Added.ShouldBeEmpty();
+        result.Removed.ShouldBeEmpty();
+        result.Changed.ShouldHaveSingleItem();
     }
 
     [Fact]
@@ -132,9 +133,9 @@ public sealed class DiffWithTests
         CollectionDiff<Coded> result = oldItems.DiffWith(newItems, c => c.Code);
 
         // Assert
-        result.Changed.Should().Equal((new Coded(null, 1), new Coded(null, 2)));
-        result.Removed.Should().Equal(new Coded("x", 1));
-        result.Added.Should().BeEmpty();
+        result.Changed.ShouldBe(new[] { (new Coded(null, 1), new Coded(null, 2)) });
+        result.Removed.ShouldBe(new[] { new Coded("x", 1) });
+        result.Added.ShouldBeEmpty();
     }
 
     [Fact]
@@ -147,7 +148,7 @@ public sealed class DiffWithTests
         Action act = () => OldProducts.DiffWith(newItems, p => p.Id);
 
         // Assert
-        act.Should().Throw<ArgumentException>().WithParameterName("newItems");
+        Should.Throw<ArgumentException>(act).ParamName.ShouldBe("newItems");
     }
 
     [Fact]
@@ -160,7 +161,7 @@ public sealed class DiffWithTests
         Action act = () => oldItems.DiffWith(NewProducts, p => p.Id);
 
         // Assert
-        act.Should().Throw<ArgumentException>().WithParameterName("oldItems");
+        Should.Throw<ArgumentException>(act).ParamName.ShouldBe("oldItems");
     }
 
     [Fact]
@@ -173,7 +174,7 @@ public sealed class DiffWithTests
         Action act = () => oldItems.DiffWith(NewProducts, p => p.Id);
 
         // Assert
-        act.Should().Throw<ArgumentNullException>().WithParameterName("oldItems");
+        Should.Throw<ArgumentNullException>(act).ParamName.ShouldBe("oldItems");
     }
 
     [Fact]
@@ -183,7 +184,7 @@ public sealed class DiffWithTests
         Action act = () => OldProducts.DiffWith(null!, p => p.Id);
 
         // Assert
-        act.Should().Throw<ArgumentNullException>().WithParameterName("newItems");
+        Should.Throw<ArgumentNullException>(act).ParamName.ShouldBe("newItems");
     }
 
     [Fact]
@@ -193,6 +194,6 @@ public sealed class DiffWithTests
         Action act = () => OldProducts.DiffWith(NewProducts, (Func<Product, int>)null!);
 
         // Assert
-        act.Should().Throw<ArgumentNullException>().WithParameterName("keySelector");
+        Should.Throw<ArgumentNullException>(act).ParamName.ShouldBe("keySelector");
     }
 }

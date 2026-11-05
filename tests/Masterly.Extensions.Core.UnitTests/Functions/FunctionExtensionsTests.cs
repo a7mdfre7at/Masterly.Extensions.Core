@@ -5,7 +5,7 @@ using System.Globalization;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
-using FluentAssertions;
+using Shouldly;
 using Masterly.Extensions.Core.Internal;
 using Xunit;
 
@@ -37,8 +37,8 @@ public sealed class FunctionExtensionsTests
         int[] results = { memoized("ab"), memoized("ab"), memoized("abc"), memoized("abc"), memoized("ab") };
 
         // Assert
-        results.Should().Equal(2, 2, 3, 3, 2);
-        calls.Should().Be(2);
+        results.ShouldBe(new[] { 2, 2, 3, 3, 2 });
+        calls.ShouldBe(2);
     }
 
     [Fact]
@@ -54,8 +54,8 @@ public sealed class FunctionExtensionsTests
         int second = memoized(7);
 
         // Assert
-        first.Should().Be(1);
-        second.Should().Be(1);
+        first.ShouldBe(1);
+        second.ShouldBe(1);
     }
 
     [Fact]
@@ -74,8 +74,8 @@ public sealed class FunctionExtensionsTests
         int[] results = { memoized(null), memoized(null), memoized("x") };
 
         // Assert
-        results.Should().Equal(-1, -1, 1);
-        calls.Should().Be(2);
+        results.ShouldBe(new[] { -1, -1, 1 });
+        calls.ShouldBe(2);
     }
 
     [Fact]
@@ -95,8 +95,8 @@ public sealed class FunctionExtensionsTests
         Parallel.For(0, results.Length, index => results[index] = memoized(index % 10));
 
         // Assert
-        results.Should().Equal(Enumerable.Range(0, 1000).Select(index => (index % 10) * 2));
-        calls.Should().BeInRange(10, 1000);
+        results.ShouldBe(Enumerable.Range(0, 1000).Select(index => (index % 10) * 2));
+        calls.ShouldBeInRange(10, 1000);
     }
 
     [Fact]
@@ -118,8 +118,8 @@ public sealed class FunctionExtensionsTests
         int[] results = await Task.WhenAll(Task.Run(() => memoized(1)), Task.Run(() => memoized(1)));
 
         // Assert
-        results.Should().Equal(1, 1);
-        calls.Should().Be(1);
+        results.ShouldBe(new[] { 1, 1 });
+        calls.ShouldBe(1);
     }
 
     [Fact]
@@ -132,7 +132,7 @@ public sealed class FunctionExtensionsTests
         Action act = () => function.Memoize();
 
         // Assert
-        act.Should().Throw<ArgumentNullException>().WithParameterName("function");
+        Should.Throw<ArgumentNullException>(act).ParamName.ShouldBe("function");
     }
 
     [Fact]
@@ -151,8 +151,8 @@ public sealed class FunctionExtensionsTests
         int[] results = { memoized(1, 2), memoized(1, 2), memoized(2, 1), memoized(2, 1) };
 
         // Assert
-        results.Should().Equal(3, 3, 3, 3);
-        calls.Should().Be(2);
+        results.ShouldBe(new[] { 3, 3, 3, 3 });
+        calls.ShouldBe(2);
     }
 
     [Fact]
@@ -171,8 +171,8 @@ public sealed class FunctionExtensionsTests
         string[] results = { memoized(null, "x"), memoized(null, "x"), memoized(null, null), memoized(null, null) };
 
         // Assert
-        results.Should().Equal("|x", "|x", "|", "|");
-        calls.Should().Be(2);
+        results.ShouldBe(new[] { "|x", "|x", "|", "|" });
+        calls.ShouldBe(2);
     }
 
     [Fact]
@@ -187,7 +187,7 @@ public sealed class FunctionExtensionsTests
         Parallel.For(0, results.Length, index => results[index] = memoized(index % 5, 3));
 
         // Assert
-        results.Should().Equal(Enumerable.Range(0, 500).Select(index => (index % 5) * 3));
+        results.ShouldBe(Enumerable.Range(0, 500).Select(index => (index % 5) * 3));
     }
 
     [Fact]
@@ -200,7 +200,7 @@ public sealed class FunctionExtensionsTests
         Action act = () => function.Memoize();
 
         // Assert
-        act.Should().Throw<ArgumentNullException>().WithParameterName("function");
+        Should.Throw<ArgumentNullException>(act).ParamName.ShouldBe("function");
     }
 
     [Fact]
@@ -216,8 +216,8 @@ public sealed class FunctionExtensionsTests
         await Task.Delay(QuietPeriodCheck);
 
         // Assert
-        ran.Should().BeTrue();
-        probe.Runs.Should().Be(1);
+        ran.ShouldBeTrue();
+        probe.Runs.ShouldBe(1);
         GC.KeepAlive(debounced);
     }
 
@@ -235,9 +235,9 @@ public sealed class FunctionExtensionsTests
         bool secondRan = await probe.WaitForRunAsync(GenerousTimeout);
 
         // Assert
-        firstRan.Should().BeTrue();
-        secondRan.Should().BeTrue();
-        probe.Runs.Should().Be(2);
+        firstRan.ShouldBeTrue();
+        secondRan.ShouldBeTrue();
+        probe.Runs.ShouldBe(2);
         GC.KeepAlive(debounced);
     }
 
@@ -252,7 +252,7 @@ public sealed class FunctionExtensionsTests
         debounced();
 
         // Assert
-        probe.Runs.Should().Be(0);
+        probe.Runs.ShouldBe(0);
     }
 
     [Fact]
@@ -267,7 +267,7 @@ public sealed class FunctionExtensionsTests
         bool ran = await probe.WaitForRunAsync(GenerousTimeout);
 
         // Assert
-        ran.Should().BeTrue();
+        ran.ShouldBeTrue();
         GC.KeepAlive(debounced);
     }
 
@@ -281,7 +281,7 @@ public sealed class FunctionExtensionsTests
         Action act = () => action.Debounce(TimeSpan.FromMilliseconds(-1));
 
         // Assert
-        act.Should().Throw<ArgumentOutOfRangeException>().WithParameterName("delay");
+        Should.Throw<ArgumentOutOfRangeException>(act).ParamName.ShouldBe("delay");
     }
 
     [Fact]
@@ -294,7 +294,7 @@ public sealed class FunctionExtensionsTests
         Action act = () => action.Debounce(DebounceDelay);
 
         // Assert
-        act.Should().Throw<ArgumentNullException>().WithParameterName("action");
+        Should.Throw<ArgumentNullException>(act).ParamName.ShouldBe("action");
     }
 
     [Fact]
@@ -304,7 +304,7 @@ public sealed class FunctionExtensionsTests
         int result = 5.Pipe(number => number * 2);
 
         // Assert
-        result.Should().Be(10);
+        result.ShouldBe(10);
     }
 
     [Fact]
@@ -317,7 +317,7 @@ public sealed class FunctionExtensionsTests
             .Pipe(number => $"#{number + 1}");
 
         // Assert
-        result.Should().Be("#43");
+        result.ShouldBe("#43");
     }
 
     [Fact]
@@ -330,7 +330,7 @@ public sealed class FunctionExtensionsTests
         bool result = value.Pipe(text => text is null);
 
         // Assert
-        result.Should().BeTrue();
+        result.ShouldBeTrue();
     }
 
     [Fact]
@@ -343,7 +343,7 @@ public sealed class FunctionExtensionsTests
         Action act = () => 5.Pipe(function);
 
         // Assert
-        act.Should().Throw<ArgumentNullException>().WithParameterName("function");
+        Should.Throw<ArgumentNullException>(act).ParamName.ShouldBe("function");
     }
 
     [Fact]
@@ -356,8 +356,8 @@ public sealed class FunctionExtensionsTests
         List<int> result = numbers.Tap(list => list.Add(2));
 
         // Assert
-        result.Should().BeSameAs(numbers);
-        result.Should().Equal(1, 2);
+        result.ShouldBeSameAs(numbers);
+        result.ShouldBe(new[] { 1, 2 });
     }
 
     [Fact]
@@ -370,8 +370,8 @@ public sealed class FunctionExtensionsTests
         string result = "order-1".Tap(seen.Add);
 
         // Assert
-        result.Should().Be("order-1");
-        seen.Should().Equal("order-1");
+        result.ShouldBe("order-1");
+        seen.ShouldBe(new[] { "order-1" });
     }
 
     [Fact]
@@ -384,8 +384,8 @@ public sealed class FunctionExtensionsTests
         int result = 3.Pipe(number => number * 3).Tap(number => logged = number).Pipe(number => number + 1);
 
         // Assert
-        logged.Should().Be(9);
-        result.Should().Be(10);
+        logged.ShouldBe(9);
+        result.ShouldBe(10);
     }
 
     [Fact]
@@ -398,7 +398,7 @@ public sealed class FunctionExtensionsTests
         Action act = () => 5.Tap(action);
 
         // Assert
-        act.Should().Throw<ArgumentNullException>().WithParameterName("action");
+        Should.Throw<ArgumentNullException>(act).ParamName.ShouldBe("action");
     }
 
     [Fact]
@@ -412,7 +412,7 @@ public sealed class FunctionExtensionsTests
         throttled();
 
         // Assert
-        probe.Runs.Should().Be(1);
+        probe.Runs.ShouldBe(1);
     }
 
     [Fact]
@@ -432,11 +432,11 @@ public sealed class FunctionExtensionsTests
         await Task.Delay(ThrottleInterval + QuietPeriodCheck);
 
         // Assert
-        runsRightAfterBurst.Should().Be(1);
-        leadingRan.Should().BeTrue();
-        trailingRan.Should().BeTrue();
-        trailingAfter.Should().BeGreaterThanOrEqualTo(ThrottleInterval - TimerTolerance);
-        probe.Runs.Should().Be(2);
+        runsRightAfterBurst.ShouldBe(1);
+        leadingRan.ShouldBeTrue();
+        trailingRan.ShouldBeTrue();
+        trailingAfter.ShouldBeGreaterThanOrEqualTo(ThrottleInterval - TimerTolerance);
+        probe.Runs.ShouldBe(2);
         GC.KeepAlive(throttled);
     }
 
@@ -459,10 +459,10 @@ public sealed class FunctionExtensionsTests
         await Task.Delay(QuietPeriodCheck);
 
         // Assert
-        runsAfterFirst.Should().Be(1);
-        runsAfterSecond.Should().Be(2);
-        runsAfterThird.Should().Be(3);
-        probe.Runs.Should().Be(3);
+        runsAfterFirst.ShouldBe(1);
+        runsAfterSecond.ShouldBe(2);
+        runsAfterThird.ShouldBe(3);
+        probe.Runs.ShouldBe(3);
         GC.KeepAlive(throttled);
     }
 
@@ -477,7 +477,7 @@ public sealed class FunctionExtensionsTests
         CallRepeatedly(throttled, times: 3);
 
         // Assert
-        probe.Runs.Should().Be(3);
+        probe.Runs.ShouldBe(3);
     }
 
     [Fact]
@@ -490,7 +490,7 @@ public sealed class FunctionExtensionsTests
         Action act = () => action.Throttle(TimeSpan.FromMilliseconds(-1));
 
         // Assert
-        act.Should().Throw<ArgumentOutOfRangeException>().WithParameterName("interval");
+        Should.Throw<ArgumentOutOfRangeException>(act).ParamName.ShouldBe("interval");
     }
 
     [Fact]
@@ -503,7 +503,7 @@ public sealed class FunctionExtensionsTests
         Action act = () => action.Throttle(TimeSpan.FromSeconds(1));
 
         // Assert
-        act.Should().Throw<ArgumentNullException>().WithParameterName("action");
+        Should.Throw<ArgumentNullException>(act).ParamName.ShouldBe("action");
     }
 
     [Fact]
@@ -523,9 +523,9 @@ public sealed class FunctionExtensionsTests
         int second = await memoized("abc");
 
         // Assert
-        first.Should().Be(3);
-        second.Should().Be(3);
-        calls.Should().Be(1);
+        first.ShouldBe(3);
+        second.ShouldBe(3);
+        calls.ShouldBe(1);
     }
 
     [Fact]
@@ -544,8 +544,8 @@ public sealed class FunctionExtensionsTests
         int[] results = { await memoized(2), await memoized(3), await memoized(2), await memoized(3) };
 
         // Assert
-        results.Should().Equal(4, 9, 4, 9);
-        calls.Should().Be(2);
+        results.ShouldBe(new[] { 4, 9, 4, 9 });
+        calls.ShouldBe(2);
     }
 
     [Fact]
@@ -568,8 +568,8 @@ public sealed class FunctionExtensionsTests
         int[] results = await Task.WhenAll(pending).WithTimeout(GenerousTimeout);
 
         // Assert
-        results.Should().Equal(42, 42, 42, 42, 42);
-        calls.Should().Be(1);
+        results.ShouldBe(new[] { 42, 42, 42, 42, 42 });
+        calls.ShouldBe(1);
     }
 
     [Fact]
@@ -588,8 +588,8 @@ public sealed class FunctionExtensionsTests
         int[] results = { await memoized(null), await memoized(null), await memoized("x") };
 
         // Assert
-        results.Should().Equal(-1, -1, 1);
-        calls.Should().Be(2);
+        results.ShouldBe(new[] { -1, -1, 1 });
+        calls.ShouldBe(2);
     }
 
     [Fact]
@@ -611,14 +611,14 @@ public sealed class FunctionExtensionsTests
 
         // Act
         Func<Task> firstCall = () => memoized(1);
-        await firstCall.Should().ThrowAsync<InvalidOperationException>().WithMessage("down");
+        (await Should.ThrowAsync<InvalidOperationException>(firstCall)).Message.ShouldMatchWildcard("down");
         int second = await memoized(1);
         int third = await memoized(1);
 
         // Assert
-        second.Should().Be(5);
-        third.Should().Be(5);
-        calls.Should().Be(2);
+        second.ShouldBe(5);
+        third.ShouldBe(5);
+        calls.ShouldBe(2);
     }
 
     [Fact]
@@ -635,11 +635,11 @@ public sealed class FunctionExtensionsTests
 
         // Act
         Func<Task> firstCall = () => memoized(1);
-        await firstCall.Should().ThrowAsync<InvalidOperationException>().WithMessage("sync");
+        (await Should.ThrowAsync<InvalidOperationException>(firstCall)).Message.ShouldMatchWildcard("sync");
         int second = await memoized(1);
 
         // Assert
-        second.Should().Be(7);
+        second.ShouldBe(7);
     }
 
     [Fact]
@@ -659,14 +659,14 @@ public sealed class FunctionExtensionsTests
 
         // Act
         Func<Task> hungCall = () => memoized(1);
-        await hungCall.Should().ThrowAsync<TimeoutException>();
+        await Should.ThrowAsync<TimeoutException>(hungCall);
         int retried = await memoized(1);
         int cached = await memoized(1);
 
         // Assert
-        retried.Should().Be(42);
-        cached.Should().Be(42);
-        calls.Should().Be(2);
+        retried.ShouldBe(42);
+        cached.ShouldBe(42);
+        calls.ShouldBe(2);
     }
 
     [Fact]
@@ -686,14 +686,14 @@ public sealed class FunctionExtensionsTests
 
         // Act
         Func<Task> hungCall = () => memoized(1);
-        await hungCall.Should().ThrowAsync<TimeoutException>();
+        await Should.ThrowAsync<TimeoutException>(hungCall);
         int retried = await memoized(1);
         int cached = await memoized(1);
 
         // Assert
-        retried.Should().Be(42);
-        cached.Should().Be(42);
-        calls.Should().Be(2);
+        retried.ShouldBe(42);
+        cached.ShouldBe(42);
+        calls.ShouldBe(2);
     }
 
     [Fact]
@@ -709,8 +709,8 @@ public sealed class FunctionExtensionsTests
         int second = await memoized(1);
 
         // Assert
-        first.Should().Be(1);
-        second.Should().Be(1);
+        first.ShouldBe(1);
+        second.ShouldBe(1);
     }
 
     [Fact]
@@ -727,8 +727,8 @@ public sealed class FunctionExtensionsTests
         int second = await memoized(1);
 
         // Assert
-        first.Should().Be(1);
-        second.Should().Be(2);
+        first.ShouldBe(1);
+        second.ShouldBe(2);
     }
 
     [Fact]
@@ -744,8 +744,8 @@ public sealed class FunctionExtensionsTests
         int second = await memoized(1);
 
         // Assert
-        first.Should().Be(1);
-        second.Should().Be(1);
+        first.ShouldBe(1);
+        second.ShouldBe(1);
     }
 
     [Fact]
@@ -761,8 +761,8 @@ public sealed class FunctionExtensionsTests
         int second = await memoized(1);
 
         // Assert
-        first.Should().Be(1);
-        second.Should().Be(1);
+        first.ShouldBe(1);
+        second.ShouldBe(1);
     }
 
     [Fact]
@@ -779,11 +779,11 @@ public sealed class FunctionExtensionsTests
 
         // Act
         Func<Task> firstCall = () => memoized(1);
-        await firstCall.Should().ThrowAsync<InvalidOperationException>().WithMessage("sync");
+        (await Should.ThrowAsync<InvalidOperationException>(firstCall)).Message.ShouldMatchWildcard("sync");
         int second = await memoized(1);
 
         // Assert
-        second.Should().Be(7);
+        second.ShouldBe(7);
     }
 
     [Fact]
@@ -802,8 +802,8 @@ public sealed class FunctionExtensionsTests
         int second = await cache.GetAsync(1);
 
         // Assert
-        first.Should().Be(1);
-        second.Should().Be(1);
+        first.ShouldBe(1);
+        second.ShouldBe(1);
     }
 
     [Fact]
@@ -828,8 +828,8 @@ public sealed class FunctionExtensionsTests
         int[] results = await Task.WhenAll(first, second).WithTimeout(GenerousTimeout);
 
         // Assert
-        results.Should().Equal(42, 42);
-        calls.Should().Be(1);
+        results.ShouldBe(new[] { 42, 42 });
+        calls.ShouldBe(1);
     }
 
     [Fact]
@@ -855,8 +855,8 @@ public sealed class FunctionExtensionsTests
         int second = await cache.GetAsync(1);
 
         // Assert
-        second.Should().Be(42);
-        calls.Should().Be(1);
+        second.ShouldBe(42);
+        calls.ShouldBe(1);
     }
 
     [Fact]
@@ -874,8 +874,8 @@ public sealed class FunctionExtensionsTests
         int second = await cache.GetAsync(1);
 
         // Assert
-        first.Should().Be(1);
-        second.Should().Be(2);
+        first.ShouldBe(1);
+        second.ShouldBe(2);
     }
 
     [Fact]
@@ -895,8 +895,8 @@ public sealed class FunctionExtensionsTests
         await Task.WhenAll(laterKeys.Select(cache.GetAsync));
 
         // Assert
-        countBeforeExpiry.Should().Be(AsyncCache<int, int>.PruneCheckInterval);
-        cache.Count.Should().Be(1);
+        countBeforeExpiry.ShouldBe(AsyncCache<int, int>.PruneCheckInterval);
+        cache.Count.ShouldBe(1);
     }
 
     [Fact]
@@ -916,7 +916,7 @@ public sealed class FunctionExtensionsTests
         await Task.WhenAll(laterKeys.Select(cache.GetAsync));
 
         // Assert
-        cache.Count.Should().Be(AsyncCache<int, int>.PruneCheckInterval + 1);
+        cache.Count.ShouldBe(AsyncCache<int, int>.PruneCheckInterval + 1);
     }
 
     [Fact]
@@ -942,8 +942,8 @@ public sealed class FunctionExtensionsTests
         await Task.WhenAll(pending, later).WithTimeout(GenerousTimeout);
 
         // Assert
-        calls.Should().Be(1);
-        cache.Count.Should().Be(1);
+        calls.ShouldBe(1);
+        cache.Count.ShouldBe(1);
     }
 
     [Theory]
@@ -960,7 +960,7 @@ public sealed class FunctionExtensionsTests
         Action act = () => function.MemoizeAsync(TimeSpan.FromMilliseconds(milliseconds));
 
         // Assert
-        act.Should().Throw<ArgumentOutOfRangeException>().WithParameterName("timeToLive");
+        Should.Throw<ArgumentOutOfRangeException>(act).ParamName.ShouldBe("timeToLive");
     }
 
     [Fact]
@@ -973,7 +973,7 @@ public sealed class FunctionExtensionsTests
         Action act = () => function.MemoizeAsync();
 
         // Assert
-        act.Should().Throw<ArgumentNullException>().WithParameterName("function");
+        Should.Throw<ArgumentNullException>(act).ParamName.ShouldBe("function");
     }
 
     [Fact]
@@ -986,7 +986,7 @@ public sealed class FunctionExtensionsTests
         Action act = () => function.MemoizeAsync(TimeSpan.FromMinutes(1));
 
         // Assert
-        act.Should().Throw<ArgumentNullException>().WithParameterName("function");
+        Should.Throw<ArgumentNullException>(act).ParamName.ShouldBe("function");
     }
 
     [Fact]
@@ -1005,10 +1005,10 @@ public sealed class FunctionExtensionsTests
         Action firstCall = () => memoized(3);
 
         // Assert
-        firstCall.Should().Throw<InvalidOperationException>().WithMessage("first call fails");
-        memoized(3).Should().Be(6);
-        memoized(3).Should().Be(6);
-        calls.Should().Be(2);
+        Should.Throw<InvalidOperationException>(firstCall).Message.ShouldMatchWildcard("first call fails");
+        memoized(3).ShouldBe(6);
+        memoized(3).ShouldBe(6);
+        calls.ShouldBe(2);
     }
 
     [Fact]
@@ -1027,10 +1027,10 @@ public sealed class FunctionExtensionsTests
         Action firstCall = () => memoized(1, 2);
 
         // Assert
-        firstCall.Should().Throw<InvalidOperationException>().WithMessage("first call fails");
-        memoized(1, 2).Should().Be(3);
-        memoized(1, 2).Should().Be(3);
-        calls.Should().Be(2);
+        Should.Throw<InvalidOperationException>(firstCall).Message.ShouldMatchWildcard("first call fails");
+        memoized(1, 2).ShouldBe(3);
+        memoized(1, 2).ShouldBe(3);
+        calls.ShouldBe(2);
     }
 
     private static void CallRepeatedly(Action action, int times)

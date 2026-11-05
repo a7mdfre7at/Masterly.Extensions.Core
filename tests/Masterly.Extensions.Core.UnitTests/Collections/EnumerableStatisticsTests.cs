@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using FluentAssertions;
+using Shouldly;
 using Xunit;
 
 namespace Masterly.Extensions.Core.UnitTests.Collections;
@@ -19,7 +19,7 @@ public sealed class EnumerableStatisticsTests
         double result = new[] { 9.0, 1.0, 5.0 }.Median();
 
         // Assert
-        result.Should().Be(5.0);
+        result.ShouldBe(5.0);
     }
 
     [Fact]
@@ -29,7 +29,7 @@ public sealed class EnumerableStatisticsTests
         double result = new[] { 4.0, 1.0, 3.0, 2.0 }.Median();
 
         // Assert
-        result.Should().Be(2.5);
+        result.ShouldBe(2.5);
     }
 
     [Fact]
@@ -39,7 +39,7 @@ public sealed class EnumerableStatisticsTests
         double result = new[] { 7.5 }.Median();
 
         // Assert
-        result.Should().Be(7.5);
+        result.ShouldBe(7.5);
     }
 
     [Fact]
@@ -49,7 +49,7 @@ public sealed class EnumerableStatisticsTests
         double result = new[] { 4, 1, 3, 2 }.Median();
 
         // Assert
-        result.Should().Be(2.5);
+        result.ShouldBe(2.5);
     }
 
     [Fact]
@@ -59,7 +59,7 @@ public sealed class EnumerableStatisticsTests
         double result = new[] { 30L, 10L, 20L }.Median();
 
         // Assert
-        result.Should().Be(20.0);
+        result.ShouldBe(20.0);
     }
 
     [Fact]
@@ -69,7 +69,7 @@ public sealed class EnumerableStatisticsTests
         decimal result = new[] { 0.3m, 0.1m, 0.2m, 0.4m }.Median();
 
         // Assert
-        result.Should().Be(0.25m);
+        result.ShouldBe(0.25m);
     }
 
     [Fact]
@@ -79,7 +79,7 @@ public sealed class EnumerableStatisticsTests
         Action act = () => Array.Empty<double>().Median();
 
         // Assert
-        act.Should().Throw<InvalidOperationException>();
+        Should.Throw<InvalidOperationException>(act);
     }
 
     [Fact]
@@ -89,7 +89,7 @@ public sealed class EnumerableStatisticsTests
         Action act = () => Array.Empty<int>().Median();
 
         // Assert
-        act.Should().Throw<InvalidOperationException>();
+        Should.Throw<InvalidOperationException>(act);
     }
 
     [Fact]
@@ -99,7 +99,7 @@ public sealed class EnumerableStatisticsTests
         Action act = () => Array.Empty<decimal>().Median();
 
         // Assert
-        act.Should().Throw<InvalidOperationException>();
+        Should.Throw<InvalidOperationException>(act);
     }
 
     [Fact]
@@ -112,7 +112,7 @@ public sealed class EnumerableStatisticsTests
         Action act = () => source.Median();
 
         // Assert
-        act.Should().Throw<ArgumentNullException>().WithParameterName("source");
+        Should.Throw<ArgumentNullException>(act).ParamName.ShouldBe("source");
     }
 
     [Fact]
@@ -125,7 +125,7 @@ public sealed class EnumerableStatisticsTests
         Action act = () => source.Median();
 
         // Assert
-        act.Should().Throw<ArgumentNullException>().WithParameterName("source");
+        Should.Throw<ArgumentNullException>(act).ParamName.ShouldBe("source");
     }
 
     [Fact]
@@ -138,7 +138,7 @@ public sealed class EnumerableStatisticsTests
         Action act = () => source.Median();
 
         // Assert
-        act.Should().Throw<ArgumentNullException>().WithParameterName("source");
+        Should.Throw<ArgumentNullException>(act).ParamName.ShouldBe("source");
     }
 
     [Fact]
@@ -151,7 +151,7 @@ public sealed class EnumerableStatisticsTests
         Action act = () => source.Median();
 
         // Assert
-        act.Should().Throw<ArgumentNullException>().WithParameterName("source");
+        Should.Throw<ArgumentNullException>(act).ParamName.ShouldBe("source");
     }
 
     [Fact]
@@ -162,7 +162,7 @@ public sealed class EnumerableStatisticsTests
 
         // Assert
         // rank = 0.95 * (10 - 1) = 8.55 → 9 + (10 - 9) * 0.55
-        result.Should().BeApproximately(9.55, Precision);
+        result.ShouldBe(9.55, Precision);
     }
 
     [Fact]
@@ -172,7 +172,7 @@ public sealed class EnumerableStatisticsTests
         double result = new[] { 4.0, 3.0, 2.0, 1.0 }.Percentile(25);
 
         // Assert
-        result.Should().BeApproximately(1.75, Precision);
+        result.ShouldBe(1.75, Precision);
     }
 
     [Fact]
@@ -182,7 +182,7 @@ public sealed class EnumerableStatisticsTests
         double result = new[] { 5.0, -2.0, 9.0 }.Percentile(0);
 
         // Assert
-        result.Should().Be(-2.0);
+        result.ShouldBe(-2.0);
     }
 
     [Fact]
@@ -192,7 +192,7 @@ public sealed class EnumerableStatisticsTests
         double result = new[] { 5.0, -2.0, 9.0 }.Percentile(100);
 
         // Assert
-        result.Should().Be(9.0);
+        result.ShouldBe(9.0);
     }
 
     [Fact]
@@ -205,7 +205,7 @@ public sealed class EnumerableStatisticsTests
         double result = values.Percentile(50);
 
         // Assert
-        result.Should().Be(values.Median());
+        result.ShouldBe(values.Median());
     }
 
     [Fact]
@@ -215,7 +215,7 @@ public sealed class EnumerableStatisticsTests
         double result = new[] { 42.0 }.Percentile(95);
 
         // Assert
-        result.Should().Be(42.0);
+        result.ShouldBe(42.0);
     }
 
     [Fact]
@@ -225,7 +225,7 @@ public sealed class EnumerableStatisticsTests
         double result = Enumerable.Range(1, 10).Percentile(95);
 
         // Assert
-        result.Should().BeApproximately(9.55, Precision);
+        result.ShouldBe(9.55, Precision);
     }
 
     [Fact]
@@ -235,7 +235,7 @@ public sealed class EnumerableStatisticsTests
         double result = new[] { 10L, 20L }.Percentile(25);
 
         // Assert
-        result.Should().BeApproximately(12.5, Precision);
+        result.ShouldBe(12.5, Precision);
     }
 
     [Fact]
@@ -245,7 +245,7 @@ public sealed class EnumerableStatisticsTests
         decimal result = new[] { 10m, 20m, 30m, 40m }.Percentile(50);
 
         // Assert
-        result.Should().Be(25m);
+        result.ShouldBe(25m);
     }
 
     [Fact]
@@ -255,7 +255,7 @@ public sealed class EnumerableStatisticsTests
         decimal result = Enumerable.Range(1, 10).Select(value => (decimal)value).Percentile(95);
 
         // Assert
-        result.Should().BeApproximately(9.55m, 0.000000001m);
+        result.ShouldBe(9.55m, 0.000000001m);
     }
 
     [Theory]
@@ -269,7 +269,7 @@ public sealed class EnumerableStatisticsTests
         Action act = () => OneToTen.Percentile(percentile);
 
         // Assert
-        act.Should().Throw<ArgumentOutOfRangeException>().WithParameterName("percentile");
+        Should.Throw<ArgumentOutOfRangeException>(act).ParamName.ShouldBe("percentile");
     }
 
     [Theory]
@@ -281,7 +281,7 @@ public sealed class EnumerableStatisticsTests
         Action act = () => new[] { 1m }.Percentile(percentile);
 
         // Assert
-        act.Should().Throw<ArgumentOutOfRangeException>().WithParameterName("percentile");
+        Should.Throw<ArgumentOutOfRangeException>(act).ParamName.ShouldBe("percentile");
     }
 
     [Fact]
@@ -291,7 +291,7 @@ public sealed class EnumerableStatisticsTests
         Action act = () => new[] { 1 }.Percentile(-1);
 
         // Assert
-        act.Should().Throw<ArgumentOutOfRangeException>().WithParameterName("percentile");
+        Should.Throw<ArgumentOutOfRangeException>(act).ParamName.ShouldBe("percentile");
     }
 
     [Fact]
@@ -301,7 +301,7 @@ public sealed class EnumerableStatisticsTests
         Action act = () => OneToTen.Percentile(double.NaN);
 
         // Assert
-        act.Should().Throw<ArgumentOutOfRangeException>().WithParameterName("percentile");
+        Should.Throw<ArgumentOutOfRangeException>(act).ParamName.ShouldBe("percentile");
     }
 
     [Fact]
@@ -311,7 +311,7 @@ public sealed class EnumerableStatisticsTests
         Action act = () => Array.Empty<double>().Percentile(50);
 
         // Assert
-        act.Should().Throw<InvalidOperationException>();
+        Should.Throw<InvalidOperationException>(act);
     }
 
     [Fact]
@@ -321,7 +321,7 @@ public sealed class EnumerableStatisticsTests
         Action act = () => Array.Empty<long>().Percentile(50);
 
         // Assert
-        act.Should().Throw<InvalidOperationException>();
+        Should.Throw<InvalidOperationException>(act);
     }
 
     [Fact]
@@ -331,7 +331,7 @@ public sealed class EnumerableStatisticsTests
         Action act = () => Array.Empty<decimal>().Percentile(50);
 
         // Assert
-        act.Should().Throw<InvalidOperationException>();
+        Should.Throw<InvalidOperationException>(act);
     }
 
     [Fact]
@@ -344,7 +344,7 @@ public sealed class EnumerableStatisticsTests
         Action act = () => source.Percentile(50);
 
         // Assert
-        act.Should().Throw<ArgumentNullException>().WithParameterName("source");
+        Should.Throw<ArgumentNullException>(act).ParamName.ShouldBe("source");
     }
 
     [Fact]
@@ -357,7 +357,7 @@ public sealed class EnumerableStatisticsTests
         Action act = () => source.Percentile(50);
 
         // Assert
-        act.Should().Throw<ArgumentNullException>().WithParameterName("source");
+        Should.Throw<ArgumentNullException>(act).ParamName.ShouldBe("source");
     }
 
     [Fact]
@@ -370,7 +370,7 @@ public sealed class EnumerableStatisticsTests
         Action act = () => source.Percentile(50);
 
         // Assert
-        act.Should().Throw<ArgumentNullException>().WithParameterName("source");
+        Should.Throw<ArgumentNullException>(act).ParamName.ShouldBe("source");
     }
 
     [Fact]
@@ -383,7 +383,7 @@ public sealed class EnumerableStatisticsTests
         Action act = () => source.Percentile(50);
 
         // Assert
-        act.Should().Throw<ArgumentNullException>().WithParameterName("source");
+        Should.Throw<ArgumentNullException>(act).ParamName.ShouldBe("source");
     }
 
     [Fact]
@@ -393,7 +393,7 @@ public sealed class EnumerableStatisticsTests
         double result = new[] { 2.0, 4.0, 4.0, 4.0, 5.0, 5.0, 7.0, 9.0 }.StandardDeviation();
 
         // Assert
-        result.Should().BeApproximately(2.0, Precision);
+        result.ShouldBe(2.0, Precision);
     }
 
     [Fact]
@@ -403,7 +403,7 @@ public sealed class EnumerableStatisticsTests
         double result = new[] { 9, 2, 5, 4, 4, 7, 4, 5 }.StandardDeviation();
 
         // Assert
-        result.Should().BeApproximately(2.0, Precision);
+        result.ShouldBe(2.0, Precision);
     }
 
     [Fact]
@@ -413,7 +413,7 @@ public sealed class EnumerableStatisticsTests
         double result = new[] { 2L, 4L, 4L, 4L, 5L, 5L, 7L, 9L }.StandardDeviation();
 
         // Assert
-        result.Should().BeApproximately(2.0, Precision);
+        result.ShouldBe(2.0, Precision);
     }
 
     [Fact]
@@ -423,7 +423,7 @@ public sealed class EnumerableStatisticsTests
         double result = new[] { 2m, 4m, 4m, 4m, 5m, 5m, 7m, 9m }.StandardDeviation();
 
         // Assert
-        result.Should().BeApproximately(2.0, Precision);
+        result.ShouldBe(2.0, Precision);
     }
 
     [Fact]
@@ -433,7 +433,7 @@ public sealed class EnumerableStatisticsTests
         double result = new[] { 3.5 }.StandardDeviation();
 
         // Assert
-        result.Should().Be(0.0);
+        result.ShouldBe(0.0);
     }
 
     [Fact]
@@ -443,7 +443,7 @@ public sealed class EnumerableStatisticsTests
         double result = new[] { 4, 4, 4 }.StandardDeviation();
 
         // Assert
-        result.Should().Be(0.0);
+        result.ShouldBe(0.0);
     }
 
     [Fact]
@@ -453,7 +453,7 @@ public sealed class EnumerableStatisticsTests
         Action act = () => Array.Empty<double>().StandardDeviation();
 
         // Assert
-        act.Should().Throw<InvalidOperationException>();
+        Should.Throw<InvalidOperationException>(act);
     }
 
     [Fact]
@@ -463,7 +463,7 @@ public sealed class EnumerableStatisticsTests
         Action act = () => Array.Empty<int>().StandardDeviation();
 
         // Assert
-        act.Should().Throw<InvalidOperationException>();
+        Should.Throw<InvalidOperationException>(act);
     }
 
     [Fact]
@@ -473,7 +473,7 @@ public sealed class EnumerableStatisticsTests
         Action act = () => Array.Empty<decimal>().StandardDeviation();
 
         // Assert
-        act.Should().Throw<InvalidOperationException>();
+        Should.Throw<InvalidOperationException>(act);
     }
 
     [Fact]
@@ -486,7 +486,7 @@ public sealed class EnumerableStatisticsTests
         Action act = () => source.StandardDeviation();
 
         // Assert
-        act.Should().Throw<ArgumentNullException>().WithParameterName("source");
+        Should.Throw<ArgumentNullException>(act).ParamName.ShouldBe("source");
     }
 
     [Fact]
@@ -499,7 +499,7 @@ public sealed class EnumerableStatisticsTests
         Action act = () => source.StandardDeviation();
 
         // Assert
-        act.Should().Throw<ArgumentNullException>().WithParameterName("source");
+        Should.Throw<ArgumentNullException>(act).ParamName.ShouldBe("source");
     }
 
     [Fact]
@@ -512,7 +512,7 @@ public sealed class EnumerableStatisticsTests
         Action act = () => source.StandardDeviation();
 
         // Assert
-        act.Should().Throw<ArgumentNullException>().WithParameterName("source");
+        Should.Throw<ArgumentNullException>(act).ParamName.ShouldBe("source");
     }
 
     [Fact]
@@ -525,6 +525,6 @@ public sealed class EnumerableStatisticsTests
         Action act = () => source.StandardDeviation();
 
         // Assert
-        act.Should().Throw<ArgumentNullException>().WithParameterName("source");
+        Should.Throw<ArgumentNullException>(act).ParamName.ShouldBe("source");
     }
 }

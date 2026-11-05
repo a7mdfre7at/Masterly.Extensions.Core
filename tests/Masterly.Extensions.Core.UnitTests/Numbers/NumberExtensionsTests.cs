@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
-using FluentAssertions;
+using Shouldly;
 using Xunit;
 
 namespace Masterly.Extensions.Core.UnitTests.Numbers;
@@ -33,7 +33,7 @@ public sealed class NumberExtensionsTests
         string result = number.ToOrdinal();
 
         // Assert
-        result.Should().Be(expected);
+        result.ShouldBe(expected);
     }
 
     [Theory]
@@ -52,7 +52,7 @@ public sealed class NumberExtensionsTests
         string result = bytes.ToFileSize();
 
         // Assert
-        result.Should().Be(expected);
+        result.ShouldBe(expected);
     }
 
     [Theory]
@@ -66,7 +66,7 @@ public sealed class NumberExtensionsTests
         string result = bytes.ToFileSize(decimals);
 
         // Assert
-        result.Should().Be(expected);
+        result.ShouldBe(expected);
     }
 
     [Fact]
@@ -79,7 +79,7 @@ public sealed class NumberExtensionsTests
         string result = 1536L.ToFileSize();
 
         // Assert
-        result.Should().Be("1.5 KB");
+        result.ShouldBe("1.5 KB");
     }
 
     [Theory]
@@ -91,7 +91,7 @@ public sealed class NumberExtensionsTests
         Action act = () => 1024L.ToFileSize(decimals);
 
         // Assert
-        act.Should().Throw<ArgumentOutOfRangeException>().WithParameterName("decimals");
+        Should.Throw<ArgumentOutOfRangeException>(act).ParamName.ShouldBe("decimals");
     }
 
     [Theory]
@@ -107,7 +107,7 @@ public sealed class NumberExtensionsTests
         string result = bytes.ToFileSize();
 
         // Assert
-        result.Should().Be(expected);
+        result.ShouldBe(expected);
     }
 
     [Theory]
@@ -123,7 +123,7 @@ public sealed class NumberExtensionsTests
         string result = bytes.ToFileSize(decimals);
 
         // Assert
-        result.Should().Be(expected);
+        result.ShouldBe(expected);
     }
 
     [Theory]
@@ -135,7 +135,7 @@ public sealed class NumberExtensionsTests
         Action act = () => 1024.ToFileSize(decimals);
 
         // Assert
-        act.Should().Throw<ArgumentOutOfRangeException>().WithParameterName("decimals");
+        Should.Throw<ArgumentOutOfRangeException>(act).ParamName.ShouldBe("decimals");
     }
 
     [Theory]
@@ -155,7 +155,7 @@ public sealed class NumberExtensionsTests
         string result = number.ToRoman();
 
         // Assert
-        result.Should().Be(expected);
+        result.ShouldBe(expected);
     }
 
     [Theory]
@@ -168,7 +168,7 @@ public sealed class NumberExtensionsTests
         Action act = () => number.ToRoman();
 
         // Assert
-        act.Should().Throw<ArgumentOutOfRangeException>().WithParameterName("number");
+        Should.Throw<ArgumentOutOfRangeException>(act).ParamName.ShouldBe("number");
     }
 
     [Fact]
@@ -178,7 +178,7 @@ public sealed class NumberExtensionsTests
         IEnumerable<int> result = Enumerable.Range(1, 3999).Select(number => number.ToRoman().FromRoman());
 
         // Assert
-        result.Should().Equal(Enumerable.Range(1, 3999));
+        result.ShouldBe(Enumerable.Range(1, 3999));
     }
 
     [Theory]
@@ -208,7 +208,7 @@ public sealed class NumberExtensionsTests
         string result = number.ToWords();
 
         // Assert
-        result.Should().Be(expected);
+        result.ShouldBe(expected);
     }
 
     [Theory]
@@ -224,7 +224,7 @@ public sealed class NumberExtensionsTests
         string result = number.ToWords();
 
         // Assert
-        result.Should().Be(expected);
+        result.ShouldBe(expected);
     }
 
     [Fact]
@@ -234,7 +234,7 @@ public sealed class NumberExtensionsTests
         string result = long.MaxValue.ToWords();
 
         // Assert
-        result.Should().Be(
+        result.ShouldBe(
             "nine quintillion two hundred twenty-three quadrillion three hundred seventy-two trillion "
             + "thirty-six billion eight hundred fifty-four million seven hundred seventy-five thousand "
             + "eight hundred seven");
@@ -247,7 +247,7 @@ public sealed class NumberExtensionsTests
         string result = long.MinValue.ToWords();
 
         // Assert
-        result.Should().Be(
+        result.ShouldBe(
             "minus nine quintillion two hundred twenty-three quadrillion three hundred seventy-two trillion "
             + "thirty-six billion eight hundred fifty-four million seven hundred seventy-five thousand "
             + "eight hundred eight");
@@ -274,7 +274,7 @@ public sealed class NumberExtensionsTests
         string result = number.ToCompactString();
 
         // Assert
-        result.Should().Be(expected);
+        result.ShouldBe(expected);
     }
 
     [Theory]
@@ -294,7 +294,7 @@ public sealed class NumberExtensionsTests
         string result = number.ToCompactString();
 
         // Assert
-        result.Should().Be(expected);
+        result.ShouldBe(expected);
     }
 
     [Fact]
@@ -307,7 +307,7 @@ public sealed class NumberExtensionsTests
         string result = 1500.ToCompactString();
 
         // Assert
-        result.Should().Be("1.5K");
+        result.ShouldBe("1.5K");
     }
 
     [Theory]
@@ -339,7 +339,7 @@ public sealed class NumberExtensionsTests
         decimal result = number.RoundTo(multiple);
 
         // Assert
-        result.Should().Be(decimal.Parse(expected, CultureInfo.InvariantCulture));
+        result.ShouldBe(decimal.Parse(expected, CultureInfo.InvariantCulture));
     }
 
     [Theory]
@@ -356,7 +356,7 @@ public sealed class NumberExtensionsTests
         decimal result = number.RoundTo(1m);
 
         // Assert
-        result.Should().Be(Math.Round(number, MidpointRounding.AwayFromZero));
+        result.ShouldBe(Math.Round(number, MidpointRounding.AwayFromZero));
     }
 
     [Theory]
@@ -371,7 +371,7 @@ public sealed class NumberExtensionsTests
         Action act = () => 10m.RoundTo(multiple);
 
         // Assert
-        act.Should().Throw<ArgumentOutOfRangeException>().WithParameterName("step");
+        Should.Throw<ArgumentOutOfRangeException>(act).ParamName.ShouldBe("step");
     }
 
     [Theory]
@@ -393,7 +393,7 @@ public sealed class NumberExtensionsTests
         decimal result = number.RoundTo(multiple);
 
         // Assert
-        result.Should().Be(decimal.Parse(expected, CultureInfo.InvariantCulture));
+        result.ShouldBe(decimal.Parse(expected, CultureInfo.InvariantCulture));
     }
 
     [Theory]
@@ -417,8 +417,8 @@ public sealed class NumberExtensionsTests
         decimal result = number.RoundTo(multiple);
 
         // Assert
-        result.Should().Be(decimal.Parse(expected, CultureInfo.InvariantCulture));
-        (result % multiple).Should().Be(0m);
+        result.ShouldBe(decimal.Parse(expected, CultureInfo.InvariantCulture));
+        (result % multiple).ShouldBe(0m);
     }
 
     [Theory]
@@ -439,7 +439,7 @@ public sealed class NumberExtensionsTests
         decimal result = number.RoundTo(multiple);
 
         // Assert
-        result.ToString(CultureInfo.InvariantCulture).Should().Be(expected);
+        result.ToString(CultureInfo.InvariantCulture).ShouldBe(expected);
     }
 
     [Theory]
@@ -454,7 +454,7 @@ public sealed class NumberExtensionsTests
         Action act = () => number.RoundTo(10m);
 
         // Assert
-        act.Should().Throw<OverflowException>();
+        Should.Throw<OverflowException>(act);
     }
 
     [Theory]
@@ -479,7 +479,7 @@ public sealed class NumberExtensionsTests
         int result = value.RoundTo(step);
 
         // Assert
-        result.Should().Be(expected);
+        result.ShouldBe(expected);
     }
 
     [Theory]
@@ -491,7 +491,7 @@ public sealed class NumberExtensionsTests
         Action act = () => 10.RoundTo(step);
 
         // Assert
-        act.Should().Throw<ArgumentOutOfRangeException>().WithParameterName("step");
+        Should.Throw<ArgumentOutOfRangeException>(act).ParamName.ShouldBe("step");
     }
 
     [Theory]
@@ -503,7 +503,7 @@ public sealed class NumberExtensionsTests
         Action act = () => value.RoundTo(10);
 
         // Assert
-        act.Should().Throw<OverflowException>();
+        Should.Throw<OverflowException>(act);
     }
 
     [Theory]
@@ -523,7 +523,7 @@ public sealed class NumberExtensionsTests
         long result = value.RoundTo(step);
 
         // Assert
-        result.Should().Be(expected);
+        result.ShouldBe(expected);
     }
 
     [Theory]
@@ -535,7 +535,7 @@ public sealed class NumberExtensionsTests
         Action act = () => 10L.RoundTo(step);
 
         // Assert
-        act.Should().Throw<ArgumentOutOfRangeException>().WithParameterName("step");
+        Should.Throw<ArgumentOutOfRangeException>(act).ParamName.ShouldBe("step");
     }
 
     [Theory]
@@ -547,7 +547,7 @@ public sealed class NumberExtensionsTests
         Action act = () => value.RoundTo(10L);
 
         // Assert
-        act.Should().Throw<OverflowException>();
+        Should.Throw<OverflowException>(act);
     }
 
     [Theory]
@@ -564,7 +564,7 @@ public sealed class NumberExtensionsTests
         double result = value.RoundTo(step);
 
         // Assert
-        result.Should().BeApproximately(expected, 1e-9);
+        result.ShouldBe(expected, 1e-9);
     }
 
     [Theory]
@@ -582,7 +582,7 @@ public sealed class NumberExtensionsTests
         double result = value.RoundTo(step);
 
         // Assert
-        result.Should().Be(expected);
+        result.ShouldBe(expected);
     }
 
     [Theory]
@@ -595,7 +595,7 @@ public sealed class NumberExtensionsTests
         double result = value.RoundTo(double.Epsilon);
 
         // Assert
-        result.Should().Be(expected);
+        result.ShouldBe(expected);
     }
 
     [Fact]
@@ -608,7 +608,7 @@ public sealed class NumberExtensionsTests
         double result = double.Epsilon.RoundTo(step);
 
         // Assert
-        result.Should().Be(step);
+        result.ShouldBe(step);
     }
 
     [Theory]
@@ -626,7 +626,7 @@ public sealed class NumberExtensionsTests
         double result = value.RoundTo(step);
 
         // Assert
-        result.Should().Be(expected);
+        result.ShouldBe(expected);
     }
 
     [Theory]
@@ -639,7 +639,7 @@ public sealed class NumberExtensionsTests
         double result = value.RoundTo(0.5);
 
         // Assert
-        result.Should().Be(value);
+        result.ShouldBe(value);
     }
 
     [Theory]
@@ -654,6 +654,6 @@ public sealed class NumberExtensionsTests
         Action act = () => 10.0.RoundTo(step);
 
         // Assert
-        act.Should().Throw<ArgumentOutOfRangeException>().WithParameterName("step");
+        Should.Throw<ArgumentOutOfRangeException>(act).ParamName.ShouldBe("step");
     }
 }

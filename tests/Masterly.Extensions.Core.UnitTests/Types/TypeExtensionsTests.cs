@@ -1,6 +1,6 @@
 using System;
 using System.Collections.Generic;
-using FluentAssertions;
+using Shouldly;
 using Xunit;
 using LibraryTypeExtensions = System.TypeExtensions;
 
@@ -54,7 +54,7 @@ public sealed class TypeExtensionsTests
         Type[] result = type.GetInterfacesAndAbstractClasses();
 
         // Assert
-        result.Should().BeEquivalentTo(new[] { typeof(ISomeInterfaceA), typeof(ISomeInterfaceB), typeof(SomeClassA) });
+        result.ShouldBe(new[] { typeof(ISomeInterfaceA), typeof(ISomeInterfaceB), typeof(SomeClassA) }, ignoreOrder: true);
     }
 
     [Theory]
@@ -66,7 +66,7 @@ public sealed class TypeExtensionsTests
         Type[] result = type.GetInterfacesAndAbstractClasses();
 
         // Assert
-        result.Should().BeEmpty();
+        result.ShouldBeEmpty();
     }
 
     [Fact]
@@ -79,7 +79,7 @@ public sealed class TypeExtensionsTests
         Action act = () => type.GetInterfacesAndAbstractClasses();
 
         // Assert
-        act.Should().Throw<ArgumentNullException>().WithParameterName("type");
+        Should.Throw<ArgumentNullException>(act).ParamName.ShouldBe("type");
     }
 
     [Theory]
@@ -96,7 +96,7 @@ public sealed class TypeExtensionsTests
         bool result = givenType.IsAssignableToGenericType(genericType);
 
         // Assert
-        result.Should().BeTrue();
+        result.ShouldBeTrue();
     }
 
     [Theory]
@@ -109,7 +109,7 @@ public sealed class TypeExtensionsTests
         bool result = givenType.IsAssignableToGenericType(genericType);
 
         // Assert
-        result.Should().BeFalse();
+        result.ShouldBeFalse();
     }
 
     [Fact]
@@ -122,7 +122,7 @@ public sealed class TypeExtensionsTests
         bool result = givenType.IsAssignableToGenericType(typeof(IEnumerable<>));
 
         // Assert
-        result.Should().BeFalse();
+        result.ShouldBeFalse();
     }
 
     [Fact]
@@ -132,7 +132,7 @@ public sealed class TypeExtensionsTests
         bool result = typeof(List<int>).IsAssignableToGenericType(null);
 
         // Assert
-        result.Should().BeFalse();
+        result.ShouldBeFalse();
     }
 
     [Fact]
@@ -142,7 +142,7 @@ public sealed class TypeExtensionsTests
         bool result = typeof(SomeClassB).IsAssignableTo<SomeClassA>();
 
         // Assert
-        result.Should().BeTrue();
+        result.ShouldBeTrue();
     }
 
     [Fact]
@@ -152,7 +152,7 @@ public sealed class TypeExtensionsTests
         bool result = typeof(string).IsAssignableTo<int>();
 
         // Assert
-        result.Should().BeFalse();
+        result.ShouldBeFalse();
     }
 
     [Fact]
@@ -165,7 +165,7 @@ public sealed class TypeExtensionsTests
         Action act = () => type.IsAssignableTo<object>();
 
         // Assert
-        act.Should().Throw<ArgumentNullException>().WithParameterName("type");
+        Should.Throw<ArgumentNullException>(act).ParamName.ShouldBe("type");
     }
 
     [Theory]
@@ -181,7 +181,7 @@ public sealed class TypeExtensionsTests
         bool result = LibraryTypeExtensions.IsAssignableTo(type, targetType);
 
         // Assert
-        result.Should().Be(expected);
+        result.ShouldBe(expected);
     }
 
     [Fact]
@@ -191,7 +191,7 @@ public sealed class TypeExtensionsTests
         Action act = () => LibraryTypeExtensions.IsAssignableTo(null!, typeof(object));
 
         // Assert
-        act.Should().Throw<ArgumentNullException>().WithParameterName("type");
+        Should.Throw<ArgumentNullException>(act).ParamName.ShouldBe("type");
     }
 
     [Fact]
@@ -201,7 +201,7 @@ public sealed class TypeExtensionsTests
         Action act = () => LibraryTypeExtensions.IsAssignableTo(typeof(object), null!);
 
         // Assert
-        act.Should().Throw<ArgumentNullException>().WithParameterName("targetType");
+        Should.Throw<ArgumentNullException>(act).ParamName.ShouldBe("targetType");
     }
 
     [Fact]
@@ -215,7 +215,7 @@ public sealed class TypeExtensionsTests
         string result = type.GetFullNameWithAssemblyName();
 
         // Assert
-        result.Should().Be($"{type.FullName}, {assemblyName}");
+        result.ShouldBe($"{type.FullName}, {assemblyName}");
     }
 
     [Fact]
@@ -228,7 +228,7 @@ public sealed class TypeExtensionsTests
         Action act = () => type.GetFullNameWithAssemblyName();
 
         // Assert
-        act.Should().Throw<ArgumentNullException>().WithParameterName("type");
+        Should.Throw<ArgumentNullException>(act).ParamName.ShouldBe("type");
     }
 
     [Theory]
@@ -244,7 +244,7 @@ public sealed class TypeExtensionsTests
         bool result = type.IsComplex();
 
         // Assert
-        result.Should().BeTrue();
+        result.ShouldBeTrue();
     }
 
     [Theory]
@@ -268,7 +268,7 @@ public sealed class TypeExtensionsTests
         bool result = type.IsComplex();
 
         // Assert
-        result.Should().BeFalse();
+        result.ShouldBeFalse();
     }
 
     [Fact]
@@ -281,6 +281,6 @@ public sealed class TypeExtensionsTests
         Action act = () => type.IsComplex();
 
         // Assert
-        act.Should().Throw<ArgumentNullException>().WithParameterName("type");
+        Should.Throw<ArgumentNullException>(act).ParamName.ShouldBe("type");
     }
 }

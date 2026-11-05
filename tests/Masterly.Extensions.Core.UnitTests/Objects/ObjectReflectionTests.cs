@@ -1,6 +1,6 @@
 using System;
 using System.Reflection;
-using FluentAssertions;
+using Shouldly;
 using Xunit;
 
 namespace Masterly.Extensions.Core.UnitTests.Objects;
@@ -26,7 +26,7 @@ public sealed class ObjectReflectionTests
         object? result = account.GetPropertyValue("Owner");
 
         // Assert
-        result.Should().Be("Ahmad");
+        result.ShouldBe("Ahmad");
     }
 
     [Fact]
@@ -39,7 +39,7 @@ public sealed class ObjectReflectionTests
         Action act = () => account.GetPropertyValue("Missing");
 
         // Assert
-        act.Should().Throw<ArgumentException>().WithParameterName("propertyName");
+        Should.Throw<ArgumentException>(act).ParamName.ShouldBe("propertyName");
     }
 
     [Fact]
@@ -52,7 +52,7 @@ public sealed class ObjectReflectionTests
         Action act = () => account.GetPropertyValue("owner");
 
         // Assert
-        act.Should().Throw<ArgumentException>().WithParameterName("propertyName");
+        Should.Throw<ArgumentException>(act).ParamName.ShouldBe("propertyName");
     }
 
     [Fact]
@@ -65,7 +65,7 @@ public sealed class ObjectReflectionTests
         Action act = () => account.GetPropertyValue("Owner");
 
         // Assert
-        act.Should().Throw<ArgumentNullException>().WithParameterName("target");
+        Should.Throw<ArgumentNullException>(act).ParamName.ShouldBe("target");
     }
 
     [Fact]
@@ -78,7 +78,7 @@ public sealed class ObjectReflectionTests
         Action act = () => account.GetPropertyValue(null!);
 
         // Assert
-        act.Should().Throw<ArgumentNullException>().WithParameterName("propertyName");
+        Should.Throw<ArgumentNullException>(act).ParamName.ShouldBe("propertyName");
     }
 
     [Fact]
@@ -91,7 +91,7 @@ public sealed class ObjectReflectionTests
         int result = account.GetPropertyValue<int>("Balance");
 
         // Assert
-        result.Should().Be(100);
+        result.ShouldBe(100);
     }
 
     [Fact]
@@ -104,7 +104,7 @@ public sealed class ObjectReflectionTests
         Action act = () => account.GetPropertyValue<int>("Owner");
 
         // Assert
-        act.Should().Throw<InvalidCastException>();
+        Should.Throw<InvalidCastException>(act);
     }
 
     [Fact]
@@ -117,7 +117,7 @@ public sealed class ObjectReflectionTests
         Action act = () => account.GetPropertyValue<int>("Missing");
 
         // Assert
-        act.Should().Throw<ArgumentException>().WithParameterName("propertyName");
+        Should.Throw<ArgumentException>(act).ParamName.ShouldBe("propertyName");
     }
 
     [Fact]
@@ -130,7 +130,7 @@ public sealed class ObjectReflectionTests
         account.SetPropertyValue(250, "Balance");
 
         // Assert
-        account.Balance.Should().Be(250);
+        account.Balance.ShouldBe(250);
     }
 
     [Fact]
@@ -143,7 +143,7 @@ public sealed class ObjectReflectionTests
         account.SetPropertyValue(null, "Owner");
 
         // Assert
-        account.Owner.Should().BeNull();
+        account.Owner.ShouldBeNull();
     }
 
     [Fact]
@@ -156,7 +156,7 @@ public sealed class ObjectReflectionTests
         Action act = () => account.SetPropertyValue(1, "Missing");
 
         // Assert
-        act.Should().Throw<ArgumentException>().WithParameterName("propertyName");
+        Should.Throw<ArgumentException>(act).ParamName.ShouldBe("propertyName");
     }
 
     [Fact]
@@ -169,7 +169,7 @@ public sealed class ObjectReflectionTests
         Action act = () => account.SetPropertyValue("X", "Code");
 
         // Assert
-        act.Should().Throw<ArgumentException>().WithParameterName("propertyName");
+        Should.Throw<ArgumentException>(act).ParamName.ShouldBe("propertyName");
     }
 
     [Fact]
@@ -182,7 +182,7 @@ public sealed class ObjectReflectionTests
         Action act = () => account.SetPropertyValue(1, "Balance");
 
         // Assert
-        act.Should().Throw<ArgumentNullException>().WithParameterName("target");
+        Should.Throw<ArgumentNullException>(act).ParamName.ShouldBe("target");
     }
 
     [Fact]
@@ -195,6 +195,6 @@ public sealed class ObjectReflectionTests
         Action act = () => account.SetPropertyValue(1, null!);
 
         // Assert
-        act.Should().Throw<ArgumentNullException>().WithParameterName("propertyName");
+        Should.Throw<ArgumentNullException>(act).ParamName.ShouldBe("propertyName");
     }
 }

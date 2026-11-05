@@ -1,6 +1,6 @@
 using System;
 using System.Collections.Generic;
-using FluentAssertions;
+using Shouldly;
 using Xunit;
 
 namespace Masterly.Extensions.Core.UnitTests.Collections;
@@ -17,7 +17,7 @@ public sealed class CollectionExtensionsTests
         bool result = source.IsNullOrEmpty();
 
         // Assert
-        result.Should().BeTrue();
+        result.ShouldBeTrue();
     }
 
     [Fact]
@@ -30,7 +30,7 @@ public sealed class CollectionExtensionsTests
         bool result = source.IsNullOrEmpty();
 
         // Assert
-        result.Should().BeTrue();
+        result.ShouldBeTrue();
     }
 
     [Fact]
@@ -43,7 +43,7 @@ public sealed class CollectionExtensionsTests
         bool result = source.IsNullOrEmpty();
 
         // Assert
-        result.Should().BeFalse();
+        result.ShouldBeFalse();
     }
 
     [Fact]
@@ -56,8 +56,8 @@ public sealed class CollectionExtensionsTests
         bool result = source.AddIfNotContains(3);
 
         // Assert
-        result.Should().BeTrue();
-        source.Should().Equal(1, 2, 3);
+        result.ShouldBeTrue();
+        source.ShouldBe(new[] { 1, 2, 3 });
     }
 
     [Fact]
@@ -70,8 +70,8 @@ public sealed class CollectionExtensionsTests
         bool result = source.AddIfNotContains(2);
 
         // Assert
-        result.Should().BeFalse();
-        source.Should().Equal(1, 2);
+        result.ShouldBeFalse();
+        source.ShouldBe(new[] { 1, 2 });
     }
 
     [Fact]
@@ -84,8 +84,8 @@ public sealed class CollectionExtensionsTests
         bool result = source.AddIfNotContains((string?)null);
 
         // Assert
-        result.Should().BeTrue();
-        source.Should().Equal("a", null);
+        result.ShouldBeTrue();
+        source.ShouldBe(new[] { "a", null });
     }
 
     [Fact]
@@ -98,7 +98,7 @@ public sealed class CollectionExtensionsTests
         Action act = () => source.AddIfNotContains(1);
 
         // Assert
-        act.Should().Throw<ArgumentNullException>().WithParameterName("source");
+        Should.Throw<ArgumentNullException>(act).ParamName.ShouldBe("source");
     }
 
     [Fact]
@@ -111,8 +111,8 @@ public sealed class CollectionExtensionsTests
         IEnumerable<int> result = source.AddIfNotContains(new[] { 2, 3, 3, 4 });
 
         // Assert
-        result.Should().Equal(3, 4);
-        source.Should().Equal(1, 2, 3, 4);
+        result.ShouldBe(new[] { 3, 4 });
+        source.ShouldBe(new[] { 1, 2, 3, 4 });
     }
 
     [Fact]
@@ -125,7 +125,7 @@ public sealed class CollectionExtensionsTests
         Action act = () => source.AddIfNotContains((IEnumerable<int>)null!);
 
         // Assert
-        act.Should().Throw<ArgumentNullException>().WithParameterName("items");
+        Should.Throw<ArgumentNullException>(act).ParamName.ShouldBe("items");
     }
 
     [Fact]
@@ -138,7 +138,7 @@ public sealed class CollectionExtensionsTests
         Action act = () => source.AddIfNotContains(new[] { 1 });
 
         // Assert
-        act.Should().Throw<ArgumentNullException>().WithParameterName("source");
+        Should.Throw<ArgumentNullException>(act).ParamName.ShouldBe("source");
     }
 
     [Fact]
@@ -151,8 +151,8 @@ public sealed class CollectionExtensionsTests
         bool result = source.AddIfNotContains(x => x > 5, () => 10);
 
         // Assert
-        result.Should().BeTrue();
-        source.Should().Equal(1, 2, 10);
+        result.ShouldBeTrue();
+        source.ShouldBe(new[] { 1, 2, 10 });
     }
 
     [Fact]
@@ -166,9 +166,9 @@ public sealed class CollectionExtensionsTests
         bool result = source.AddIfNotContains(x => x == 2, () => ++factoryCalls);
 
         // Assert
-        result.Should().BeFalse();
-        factoryCalls.Should().Be(0);
-        source.Should().Equal(1, 2);
+        result.ShouldBeFalse();
+        factoryCalls.ShouldBe(0);
+        source.ShouldBe(new[] { 1, 2 });
     }
 
     [Fact]
@@ -181,7 +181,7 @@ public sealed class CollectionExtensionsTests
         Action act = () => source.AddIfNotContains(null!, () => 1);
 
         // Assert
-        act.Should().Throw<ArgumentNullException>().WithParameterName("predicate");
+        Should.Throw<ArgumentNullException>(act).ParamName.ShouldBe("predicate");
     }
 
     [Fact]
@@ -194,7 +194,7 @@ public sealed class CollectionExtensionsTests
         Action act = () => source.AddIfNotContains(x => x == 1, null!);
 
         // Assert
-        act.Should().Throw<ArgumentNullException>().WithParameterName("itemFactory");
+        Should.Throw<ArgumentNullException>(act).ParamName.ShouldBe("itemFactory");
     }
 
     [Fact]
@@ -207,8 +207,8 @@ public sealed class CollectionExtensionsTests
         IList<int> result = source.RemoveAll(x => x % 2 == 0);
 
         // Assert
-        result.Should().Equal(2, 4);
-        source.Should().Equal(1, 3);
+        result.ShouldBe(new[] { 2, 4 });
+        source.ShouldBe(new[] { 1, 3 });
     }
 
     [Fact]
@@ -221,8 +221,8 @@ public sealed class CollectionExtensionsTests
         IList<int> result = source.RemoveAll(x => x > 10);
 
         // Assert
-        result.Should().BeEmpty();
-        source.Should().Equal(1, 3);
+        result.ShouldBeEmpty();
+        source.ShouldBe(new[] { 1, 3 });
     }
 
     [Fact]
@@ -235,7 +235,7 @@ public sealed class CollectionExtensionsTests
         Action act = () => source.RemoveAll(x => x > 1);
 
         // Assert
-        act.Should().Throw<ArgumentNullException>().WithParameterName("source");
+        Should.Throw<ArgumentNullException>(act).ParamName.ShouldBe("source");
     }
 
     [Fact]
@@ -248,7 +248,7 @@ public sealed class CollectionExtensionsTests
         Action act = () => source.RemoveAll((Func<int, bool>)null!);
 
         // Assert
-        act.Should().Throw<ArgumentNullException>().WithParameterName("predicate");
+        Should.Throw<ArgumentNullException>(act).ParamName.ShouldBe("predicate");
     }
 
     [Fact]
@@ -261,7 +261,7 @@ public sealed class CollectionExtensionsTests
         source.RemoveAll(new[] { 2, 4, 9 });
 
         // Assert
-        source.Should().Equal(1, 3);
+        source.ShouldBe(new[] { 1, 3 });
     }
 
     [Fact]
@@ -274,7 +274,7 @@ public sealed class CollectionExtensionsTests
         source.RemoveAll(source);
 
         // Assert
-        source.Should().BeEmpty();
+        source.ShouldBeEmpty();
     }
 
     [Fact]
@@ -287,6 +287,6 @@ public sealed class CollectionExtensionsTests
         Action act = () => source.RemoveAll((IEnumerable<int>)null!);
 
         // Assert
-        act.Should().Throw<ArgumentNullException>().WithParameterName("items");
+        Should.Throw<ArgumentNullException>(act).ParamName.ShouldBe("items");
     }
 }

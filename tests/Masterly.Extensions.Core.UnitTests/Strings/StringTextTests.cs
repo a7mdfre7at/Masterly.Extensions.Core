@@ -2,7 +2,7 @@ using System;
 using System.IO;
 using System.Linq;
 using System.Text;
-using FluentAssertions;
+using Shouldly;
 using Xunit;
 
 namespace Masterly.Extensions.Core.UnitTests.Strings;
@@ -16,7 +16,7 @@ public sealed class StringTextTests
         string result = "The quick brown fox jumps over the lazy dog".Wrap(20);
 
         // Assert
-        result.Should().Be(Lines("The quick brown fox", "jumps over the lazy", "dog"));
+        result.ShouldBe(Lines("The quick brown fox", "jumps over the lazy", "dog"));
     }
 
     [Fact]
@@ -26,7 +26,7 @@ public sealed class StringTextTests
         string result = "one two\r\nthree four five\n\nsix".Wrap(10);
 
         // Assert
-        result.Should().Be(Lines("one two", "three four", "five", string.Empty, "six"));
+        result.ShouldBe(Lines("one two", "three four", "five", string.Empty, "six"));
     }
 
     [Fact]
@@ -36,7 +36,7 @@ public sealed class StringTextTests
         string result = "hi abcdefghij".Wrap(4);
 
         // Assert
-        result.Should().Be(Lines("hi", "abcd", "efgh", "ij"));
+        result.ShouldBe(Lines("hi", "abcd", "efgh", "ij"));
     }
 
     [Fact]
@@ -46,7 +46,7 @@ public sealed class StringTextTests
         string result = "short text".Wrap(80);
 
         // Assert
-        result.Should().Be("short text");
+        result.ShouldBe("short text");
     }
 
     [Fact]
@@ -59,7 +59,8 @@ public sealed class StringTextTests
         string[] lines = text.Wrap(12).Split(Environment.NewLine);
 
         // Assert
-        lines.Should().HaveCountGreaterThan(1).And.OnlyContain(line => line.Length <= 12 && line.Length > 0);
+        lines.Count().ShouldBeGreaterThan(1);
+        lines.ShouldAllBe(line => line.Length <= 12 && line.Length > 0);
     }
 
     [Fact]
@@ -69,7 +70,7 @@ public sealed class StringTextTests
         string result = string.Empty.Wrap(10);
 
         // Assert
-        result.Should().BeEmpty();
+        result.ShouldBeEmpty();
     }
 
     [Theory]
@@ -81,7 +82,7 @@ public sealed class StringTextTests
         Action act = () => "text".Wrap(width);
 
         // Assert
-        act.Should().Throw<ArgumentOutOfRangeException>().WithParameterName("width");
+        Should.Throw<ArgumentOutOfRangeException>(act).ParamName.ShouldBe("width");
     }
 
     [Fact]
@@ -94,7 +95,7 @@ public sealed class StringTextTests
         Action act = () => text.Wrap(10);
 
         // Assert
-        act.Should().Throw<ArgumentNullException>().WithParameterName("text");
+        Should.Throw<ArgumentNullException>(act).ParamName.ShouldBe("text");
     }
 
     [Theory]
@@ -110,7 +111,7 @@ public sealed class StringTextTests
         string result = text.ReverseText();
 
         // Assert
-        result.Should().Be(expected);
+        result.ShouldBe(expected);
     }
 
     [Fact]
@@ -123,7 +124,7 @@ public sealed class StringTextTests
         Action act = () => text.ReverseText();
 
         // Assert
-        act.Should().Throw<ArgumentNullException>().WithParameterName("text");
+        Should.Throw<ArgumentNullException>(act).ParamName.ShouldBe("text");
     }
 
     [Theory]
@@ -140,7 +141,7 @@ public sealed class StringTextTests
         int result = text.WordCount();
 
         // Assert
-        result.Should().Be(expected);
+        result.ShouldBe(expected);
     }
 
     [Fact]
@@ -153,7 +154,7 @@ public sealed class StringTextTests
         Action act = () => text.WordCount();
 
         // Assert
-        act.Should().Throw<ArgumentNullException>().WithParameterName("text");
+        Should.Throw<ArgumentNullException>(act).ParamName.ShouldBe("text");
     }
 
     [Fact]
@@ -166,7 +167,7 @@ public sealed class StringTextTests
         TimeSpan result = text.ReadingTime();
 
         // Assert
-        result.Should().Be(TimeSpan.FromMinutes(2));
+        result.ShouldBe(TimeSpan.FromMinutes(2));
     }
 
     [Fact]
@@ -179,7 +180,7 @@ public sealed class StringTextTests
         TimeSpan result = text.ReadingTime(100);
 
         // Assert
-        result.Should().Be(TimeSpan.FromSeconds(30));
+        result.ShouldBe(TimeSpan.FromSeconds(30));
     }
 
     [Fact]
@@ -189,7 +190,7 @@ public sealed class StringTextTests
         TimeSpan result = string.Empty.ReadingTime();
 
         // Assert
-        result.Should().Be(TimeSpan.Zero);
+        result.ShouldBe(TimeSpan.Zero);
     }
 
     [Theory]
@@ -201,7 +202,7 @@ public sealed class StringTextTests
         Action act = () => "text".ReadingTime(wordsPerMinute);
 
         // Assert
-        act.Should().Throw<ArgumentOutOfRangeException>().WithParameterName("wordsPerMinute");
+        Should.Throw<ArgumentOutOfRangeException>(act).ParamName.ShouldBe("wordsPerMinute");
     }
 
     [Fact]
@@ -214,7 +215,7 @@ public sealed class StringTextTests
         Action act = () => text.ReadingTime();
 
         // Assert
-        act.Should().Throw<ArgumentNullException>().WithParameterName("text");
+        Should.Throw<ArgumentNullException>(act).ParamName.ShouldBe("text");
     }
 
     [Fact]
@@ -227,7 +228,7 @@ public sealed class StringTextTests
         Action act = () => text.ReadingTime(100);
 
         // Assert
-        act.Should().Throw<ArgumentNullException>().WithParameterName("text");
+        Should.Throw<ArgumentNullException>(act).ParamName.ShouldBe("text");
     }
 
     [Theory]
@@ -244,7 +245,7 @@ public sealed class StringTextTests
         string result = compressed.Decompress();
 
         // Assert
-        result.Should().Be(text);
+        result.ShouldBe(text);
     }
 
     [Fact]
@@ -255,7 +256,7 @@ public sealed class StringTextTests
 
         // Assert
         byte[] bytes = Convert.FromBase64String(compressed);
-        bytes.Take(2).Should().Equal((byte)0x1F, (byte)0x8B);
+        bytes.Take(2).ShouldBe(new[] { (byte)0x1F, (byte)0x8B });
     }
 
     [Fact]
@@ -268,7 +269,7 @@ public sealed class StringTextTests
         string compressed = json.Compress();
 
         // Assert
-        compressed.Length.Should().BeLessThan(json.Length / 10);
+        compressed.Length.ShouldBeLessThan(json.Length / 10);
     }
 
     [Fact]
@@ -281,7 +282,7 @@ public sealed class StringTextTests
         Action act = () => text.Compress();
 
         // Assert
-        act.Should().Throw<ArgumentNullException>().WithParameterName("text");
+        Should.Throw<ArgumentNullException>(act).ParamName.ShouldBe("text");
     }
 
     [Fact]
@@ -291,7 +292,7 @@ public sealed class StringTextTests
         Action act = () => "not base64!".Decompress();
 
         // Assert
-        act.Should().Throw<FormatException>();
+        Should.Throw<FormatException>(act);
     }
 
     [Fact]
@@ -304,7 +305,7 @@ public sealed class StringTextTests
         Action act = () => plainBase64.Decompress();
 
         // Assert
-        act.Should().Throw<InvalidDataException>();
+        Should.Throw<InvalidDataException>(act);
     }
 
     [Fact]
@@ -317,7 +318,7 @@ public sealed class StringTextTests
         Action act = () => compressed.Decompress(maxDecompressedBytes: 100);
 
         // Assert
-        act.Should().Throw<InvalidDataException>();
+        Should.Throw<InvalidDataException>(act);
     }
 
     [Fact]
@@ -331,7 +332,7 @@ public sealed class StringTextTests
         string result = compressed.Decompress(maxDecompressedBytes: 100);
 
         // Assert
-        result.Should().Be(text);
+        result.ShouldBe(text);
     }
 
     [Fact]
@@ -344,7 +345,7 @@ public sealed class StringTextTests
         Action act = () => compressed.Decompress();
 
         // Assert
-        act.Should().Throw<ArgumentNullException>().WithParameterName("compressed");
+        Should.Throw<ArgumentNullException>(act).ParamName.ShouldBe("compressed");
     }
 
     private static string Lines(params string[] lines)

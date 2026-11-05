@@ -1,5 +1,5 @@
 using System;
-using FluentAssertions;
+using Shouldly;
 using Xunit;
 
 namespace Masterly.Extensions.Core.UnitTests.Time;
@@ -28,7 +28,7 @@ public sealed class DateTimeRoundingTests
         DateTime result = value.RoundTo(15.Minutes());
 
         // Assert
-        result.Should().Be(new DateTime(2024, 5, 15, expectedHour, expectedMinute, 0));
+        result.ShouldBe(new DateTime(2024, 5, 15, expectedHour, expectedMinute, 0));
     }
 
     [Fact]
@@ -41,7 +41,7 @@ public sealed class DateTimeRoundingTests
         DateTime result = value.RoundTo(15.Minutes());
 
         // Assert
-        result.Should().Be(new DateTime(2024, 5, 16, 0, 0, 0));
+        result.ShouldBe(new DateTime(2024, 5, 16, 0, 0, 0));
     }
 
     [Theory]
@@ -56,7 +56,7 @@ public sealed class DateTimeRoundingTests
         DateTime result = value.RoundTo(1.Hours());
 
         // Assert
-        result.Should().Be(new DateTime(2024, 5, 15, expectedHour, 0, 0));
+        result.ShouldBe(new DateTime(2024, 5, 15, expectedHour, 0, 0));
     }
 
     [Theory]
@@ -71,7 +71,7 @@ public sealed class DateTimeRoundingTests
         DateTime result = value.RoundTo(1.Days());
 
         // Assert
-        result.Should().Be(new DateTime(2024, 5, expectedDay));
+        result.ShouldBe(new DateTime(2024, 5, expectedDay));
     }
 
     [Fact]
@@ -84,7 +84,7 @@ public sealed class DateTimeRoundingTests
         DateTime result = value.RoundTo(TimeSpan.FromTicks(1));
 
         // Assert
-        result.Should().Be(value);
+        result.ShouldBe(value);
     }
 
     [Theory]
@@ -100,8 +100,8 @@ public sealed class DateTimeRoundingTests
         DateTime result = value.RoundTo(15.Minutes());
 
         // Assert
-        result.Kind.Should().Be(kind);
-        result.Minute.Should().Be(15);
+        result.Kind.ShouldBe(kind);
+        result.Minute.ShouldBe(15);
     }
 
     [Fact]
@@ -114,7 +114,7 @@ public sealed class DateTimeRoundingTests
         Action act = () => value.RoundTo(TimeSpan.Zero);
 
         // Assert
-        act.Should().Throw<ArgumentOutOfRangeException>().WithParameterName("interval");
+        Should.Throw<ArgumentOutOfRangeException>(act).ParamName.ShouldBe("interval");
     }
 
     [Fact]
@@ -127,7 +127,7 @@ public sealed class DateTimeRoundingTests
         Action act = () => value.RoundTo(-5.Minutes());
 
         // Assert
-        act.Should().Throw<ArgumentOutOfRangeException>().WithParameterName("interval");
+        Should.Throw<ArgumentOutOfRangeException>(act).ParamName.ShouldBe("interval");
     }
 
     [Theory]
@@ -144,7 +144,7 @@ public sealed class DateTimeRoundingTests
         DateTime result = value.FloorTo(15.Minutes());
 
         // Assert
-        result.Should().Be(new DateTime(2024, 5, 15, expectedHour, expectedMinute, 0));
+        result.ShouldBe(new DateTime(2024, 5, 15, expectedHour, expectedMinute, 0));
     }
 
     [Fact]
@@ -157,8 +157,8 @@ public sealed class DateTimeRoundingTests
         DateTime result = wednesday.FloorTo(7.Days());
 
         // Assert
-        result.Should().Be(new DateTime(2024, 5, 13));
-        result.DayOfWeek.Should().Be(DayOfWeek.Monday);
+        result.ShouldBe(new DateTime(2024, 5, 13));
+        result.DayOfWeek.ShouldBe(DayOfWeek.Monday);
     }
 
     [Fact]
@@ -171,8 +171,8 @@ public sealed class DateTimeRoundingTests
         DateTime result = value.FloorTo(1.Hours());
 
         // Assert
-        result.Should().Be(new DateTime(2024, 5, 15, 10, 0, 0, DateTimeKind.Utc));
-        result.Kind.Should().Be(DateTimeKind.Utc);
+        result.ShouldBe(new DateTime(2024, 5, 15, 10, 0, 0, DateTimeKind.Utc));
+        result.Kind.ShouldBe(DateTimeKind.Utc);
     }
 
     [Fact]
@@ -185,7 +185,7 @@ public sealed class DateTimeRoundingTests
         Action act = () => value.FloorTo(TimeSpan.Zero);
 
         // Assert
-        act.Should().Throw<ArgumentOutOfRangeException>().WithParameterName("interval");
+        Should.Throw<ArgumentOutOfRangeException>(act).ParamName.ShouldBe("interval");
     }
 
     [Theory]
@@ -202,7 +202,7 @@ public sealed class DateTimeRoundingTests
         DateTime result = value.CeilingTo(15.Minutes());
 
         // Assert
-        result.Should().Be(new DateTime(2024, 5, 15, expectedHour, expectedMinute, 0));
+        result.ShouldBe(new DateTime(2024, 5, 15, expectedHour, expectedMinute, 0));
     }
 
     [Fact]
@@ -215,8 +215,8 @@ public sealed class DateTimeRoundingTests
         DateTime result = value.CeilingTo(15.Minutes());
 
         // Assert
-        result.Should().Be(value);
-        result.Kind.Should().Be(DateTimeKind.Utc);
+        result.ShouldBe(value);
+        result.Kind.ShouldBe(DateTimeKind.Utc);
     }
 
     [Fact]
@@ -226,7 +226,7 @@ public sealed class DateTimeRoundingTests
         Action act = () => DateTime.MaxValue.CeilingTo(1.Hours());
 
         // Assert
-        act.Should().Throw<ArgumentOutOfRangeException>();
+        Should.Throw<ArgumentOutOfRangeException>(act);
     }
 
     [Fact]
@@ -239,6 +239,6 @@ public sealed class DateTimeRoundingTests
         Action act = () => value.CeilingTo(-1.Hours());
 
         // Assert
-        act.Should().Throw<ArgumentOutOfRangeException>().WithParameterName("interval");
+        Should.Throw<ArgumentOutOfRangeException>(act).ParamName.ShouldBe("interval");
     }
 }

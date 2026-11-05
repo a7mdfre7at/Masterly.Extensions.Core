@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
-using FluentAssertions;
+using Shouldly;
 using Xunit;
 
 namespace Masterly.Extensions.Core.UnitTests.Functions;
@@ -29,9 +29,12 @@ public sealed class FunctionAsyncTests
         int[] results = await Task.WhenAll(flights);
 
         // Assert
-        runs.Should().Be(1);
-        flights.Should().AllSatisfy(flight => flight.Should().BeSameAs(flights[0]));
-        results.Should().AllBeEquivalentTo(42);
+        runs.ShouldBe(1);
+        foreach (Task<int> flight in flights)
+        {
+            flight.ShouldBeSameAs(flights[0]);
+        }
+        results.ShouldAllBe(item => item == 42);
     }
 
     [Fact]
@@ -49,9 +52,9 @@ public sealed class FunctionAsyncTests
         int secondResult = await second;
 
         // Assert
-        second.Should().NotBeSameAs(first);
-        firstResult.Should().Be(1);
-        secondResult.Should().Be(2);
+        second.ShouldNotBeSameAs(first);
+        firstResult.ShouldBe(1);
+        secondResult.ShouldBe(2);
     }
 
     [Fact]
@@ -73,13 +76,13 @@ public sealed class FunctionAsyncTests
         gate.SetException(new InvalidOperationException("boom"));
         Func<Task> awaitFirst = async () => await first;
         Func<Task> awaitAlsoFirst = async () => await alsoFirst;
-        await awaitFirst.Should().ThrowAsync<InvalidOperationException>().WithMessage("boom");
-        await awaitAlsoFirst.Should().ThrowAsync<InvalidOperationException>().WithMessage("boom");
+        (await Should.ThrowAsync<InvalidOperationException>(awaitFirst)).Message.ShouldMatchWildcard("boom");
+        (await Should.ThrowAsync<InvalidOperationException>(awaitAlsoFirst)).Message.ShouldMatchWildcard("boom");
         int retried = await loadOnce();
 
         // Assert
-        runs.Should().Be(2);
-        retried.Should().Be(7);
+        runs.ShouldBe(2);
+        retried.ShouldBe(7);
     }
 
     [Fact]
@@ -101,11 +104,11 @@ public sealed class FunctionAsyncTests
 
         // Act
         Func<Task> act = async () => await loadOnce();
-        await act.Should().ThrowAsync<InvalidOperationException>().WithMessage("sync");
+        (await Should.ThrowAsync<InvalidOperationException>(act)).Message.ShouldMatchWildcard("sync");
         int second = await loadOnce();
 
         // Assert
-        second.Should().Be(2);
+        second.ShouldBe(2);
     }
 
     [Fact]
@@ -118,7 +121,7 @@ public sealed class FunctionAsyncTests
         Action act = () => operation.SingleFlight();
 
         // Assert
-        act.Should().Throw<ArgumentNullException>().WithParameterName("operation");
+        Should.Throw<ArgumentNullException>(act).ParamName.ShouldBe("operation");
     }
 
     [Fact]
@@ -151,10 +154,10 @@ public sealed class FunctionAsyncTests
         string[] results = await Task.WhenAll(firstA, secondA, firstB);
 
         // Assert
-        secondA.Should().BeSameAs(firstA);
-        firstB.Should().NotBeSameAs(firstA);
-        runs.Should().Equal(new Dictionary<string, int> { ["a"] = 1, ["b"] = 1 });
-        results.Should().Equal("A", "A", "B");
+        secondA.ShouldBeSameAs(firstA);
+        firstB.ShouldNotBeSameAs(firstA);
+        runs.ShouldBe(new Dictionary<string, int> { ["a"] = 1, ["b"] = 1 });
+        results.ShouldBe(new[] { "A", "A", "B" });
     }
 
     [Fact]
@@ -170,8 +173,8 @@ public sealed class FunctionAsyncTests
         int second = await fetchOnce(10);
 
         // Assert
-        first.Should().Be(11);
-        second.Should().Be(12);
+        first.ShouldBe(11);
+        second.ShouldBe(12);
     }
 
     [Fact]
@@ -188,12 +191,12 @@ public sealed class FunctionAsyncTests
 
         // Act
         Func<Task> act = async () => await fetchOnce(5);
-        await act.Should().ThrowAsync<TimeoutException>();
+        await Should.ThrowAsync<TimeoutException>(act);
         int retried = await fetchOnce(5);
 
         // Assert
-        retried.Should().Be(5);
-        runs.Should().Be(2);
+        retried.ShouldBe(5);
+        runs.ShouldBe(2);
     }
 
     [Fact]
@@ -206,7 +209,7 @@ public sealed class FunctionAsyncTests
         Action act = () => operation.SingleFlight();
 
         // Assert
-        act.Should().Throw<ArgumentNullException>().WithParameterName("operation");
+        Should.Throw<ArgumentNullException>(act).ParamName.ShouldBe("operation");
     }
 
     [Fact]
@@ -230,10 +233,10 @@ public sealed class FunctionAsyncTests
         Func<Task> awaitFirst = async () => await first;
 
         // Assert
-        firstTokenCancelled.Should().BeTrue();
-        tokens[1].IsCancellationRequested.Should().BeFalse();
-        await awaitFirst.Should().ThrowAsync<OperationCanceledException>();
-        (await second).Should().Be("results");
+        firstTokenCancelled.ShouldBeTrue();
+        tokens[1].IsCancellationRequested.ShouldBeFalse();
+        await Should.ThrowAsync<OperationCanceledException>(awaitFirst);
+        (await second).ShouldBe("results");
     }
 
     [Fact]
@@ -256,8 +259,8 @@ public sealed class FunctionAsyncTests
         Func<Task> act = async () => await call;
 
         // Assert
-        await act.Should().ThrowAsync<OperationCanceledException>();
-        observed.IsCancellationRequested.Should().BeTrue();
+        await Should.ThrowAsync<OperationCanceledException>(act);
+        observed.IsCancellationRequested.ShouldBeTrue();
     }
 
     [Fact]
@@ -277,9 +280,9 @@ public sealed class FunctionAsyncTests
         Action readWaitHandleAfterCompletion = () => _ = observed.WaitHandle;
 
         // Assert
-        result.Should().Be(42);
-        observed.IsCancellationRequested.Should().BeFalse();
-        readWaitHandleAfterCompletion.Should().Throw<ObjectDisposedException>();
+        result.ShouldBe(42);
+        observed.IsCancellationRequested.ShouldBeFalse();
+        Should.Throw<ObjectDisposedException>(readWaitHandleAfterCompletion);
     }
 
     [Fact]
@@ -298,8 +301,8 @@ public sealed class FunctionAsyncTests
         int second = await computeLatest(2, CancellationToken.None);
 
         // Assert
-        first.Should().Be(2);
-        second.Should().Be(3);
+        first.ShouldBe(2);
+        second.ShouldBe(3);
     }
 
     [Fact]
@@ -322,9 +325,9 @@ public sealed class FunctionAsyncTests
         Func<Task> awaitFirst = async () => await first;
 
         // Assert
-        tokens[0].IsCancellationRequested.Should().BeTrue();
-        await awaitFirst.Should().ThrowAsync<OperationCanceledException>();
-        (await second).Should().Be(1);
+        tokens[0].IsCancellationRequested.ShouldBeTrue();
+        await Should.ThrowAsync<OperationCanceledException>(awaitFirst);
+        (await second).ShouldBe(1);
     }
 
     [Fact]
@@ -339,7 +342,7 @@ public sealed class FunctionAsyncTests
         Action actWithoutArgument = () => withoutArgument.Latest();
 
         // Assert
-        actWithArgument.Should().Throw<ArgumentNullException>().WithParameterName("operation");
-        actWithoutArgument.Should().Throw<ArgumentNullException>().WithParameterName("operation");
+        Should.Throw<ArgumentNullException>(actWithArgument).ParamName.ShouldBe("operation");
+        Should.Throw<ArgumentNullException>(actWithoutArgument).ParamName.ShouldBe("operation");
     }
 }

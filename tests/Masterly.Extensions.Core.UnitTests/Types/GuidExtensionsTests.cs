@@ -1,6 +1,6 @@
 using System;
 using System.Linq;
-using FluentAssertions;
+using Shouldly;
 using Xunit;
 
 namespace Masterly.Extensions.Core.UnitTests.Types;
@@ -24,7 +24,8 @@ public sealed class GuidExtensionsTests
         string result = Guid.NewGuid().ToShortId();
 
         // Assert
-        result.Should().HaveLength(22).And.MatchRegex(UrlSafeShortIdPattern);
+        result.Length.ShouldBe(22);
+        result.ShouldMatch(UrlSafeShortIdPattern);
     }
 
     [Fact]
@@ -34,7 +35,7 @@ public sealed class GuidExtensionsTests
         string result = Guid.Empty.ToShortId();
 
         // Assert
-        result.Should().Be("AAAAAAAAAAAAAAAAAAAAAA");
+        result.ShouldBe("AAAAAAAAAAAAAAAAAAAAAA");
     }
 
     [Fact]
@@ -44,7 +45,7 @@ public sealed class GuidExtensionsTests
         string result = PlusHeavyGuid.ToShortId();
 
         // Assert
-        result.Should().Be("---------------------w");
+        result.ShouldBe("---------------------w");
     }
 
     [Fact]
@@ -54,7 +55,7 @@ public sealed class GuidExtensionsTests
         string result = SlashHeavyGuid.ToShortId();
 
         // Assert
-        result.Should().Be("_____________________w");
+        result.ShouldBe("_____________________w");
     }
 
     [Fact]
@@ -67,7 +68,7 @@ public sealed class GuidExtensionsTests
         Guid result = original.ToShortId().FromShortId();
 
         // Assert
-        result.Should().Be(original);
+        result.ShouldBe(original);
     }
 
     [Fact]
@@ -77,6 +78,6 @@ public sealed class GuidExtensionsTests
         Guid[] result = { PlusHeavyGuid.ToShortId().FromShortId(), SlashHeavyGuid.ToShortId().FromShortId() };
 
         // Assert
-        result.Should().Equal(PlusHeavyGuid, SlashHeavyGuid);
+        result.ShouldBe(new[] { PlusHeavyGuid, SlashHeavyGuid });
     }
 }

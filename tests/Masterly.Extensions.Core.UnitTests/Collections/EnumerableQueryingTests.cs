@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using FluentAssertions;
+using Shouldly;
 using Xunit;
 
 namespace Masterly.Extensions.Core.UnitTests.Collections;
@@ -19,7 +19,7 @@ public sealed class EnumerableQueryingTests
         List<(string Item, int Index)> result = new[] { "a", "b", "c" }.WithIndex().ToList();
 
         // Assert
-        result.Should().Equal(("a", 0), ("b", 1), ("c", 2));
+        result.ShouldBe(new[] { ("a", 0), ("b", 1), ("c", 2) });
     }
 
     [Fact]
@@ -35,7 +35,7 @@ public sealed class EnumerableQueryingTests
         }
 
         // Assert
-        seen.Should().Equal("0:x", "1:y");
+        seen.ShouldBe(new[] { "0:x", "1:y" });
     }
 
     [Fact]
@@ -45,7 +45,7 @@ public sealed class EnumerableQueryingTests
         IEnumerable<(int Item, int Index)> result = Array.Empty<int>().WithIndex();
 
         // Assert
-        result.Should().BeEmpty();
+        result.ShouldBeEmpty();
     }
 
     [Fact]
@@ -58,7 +58,7 @@ public sealed class EnumerableQueryingTests
         Action act = () => source.WithIndex();
 
         // Assert
-        act.Should().Throw<ArgumentNullException>().WithParameterName("source");
+        Should.Throw<ArgumentNullException>(act).ParamName.ShouldBe("source");
     }
 
     [Fact]
@@ -72,9 +72,9 @@ public sealed class EnumerableQueryingTests
         IEnumerable<(int Item, int Index)> result = source.WithIndex();
 
         // Assert
-        enumerated.Should().BeFalse();
-        result.Should().HaveCount(1);
-        enumerated.Should().BeTrue();
+        enumerated.ShouldBeFalse();
+        result.Count().ShouldBe(1);
+        enumerated.ShouldBeTrue();
     }
 
     [Fact]
@@ -84,7 +84,7 @@ public sealed class EnumerableQueryingTests
         bool result = Array.Empty<int>().None();
 
         // Assert
-        result.Should().BeTrue();
+        result.ShouldBeTrue();
     }
 
     [Fact]
@@ -94,7 +94,7 @@ public sealed class EnumerableQueryingTests
         bool result = new[] { 1 }.None();
 
         // Assert
-        result.Should().BeFalse();
+        result.ShouldBeFalse();
     }
 
     [Theory]
@@ -107,7 +107,7 @@ public sealed class EnumerableQueryingTests
         bool result = source.None(item => item % 2 == 0);
 
         // Assert
-        result.Should().Be(expected);
+        result.ShouldBe(expected);
     }
 
     [Fact]
@@ -120,7 +120,7 @@ public sealed class EnumerableQueryingTests
         Action act = () => source.None();
 
         // Assert
-        act.Should().Throw<ArgumentNullException>().WithParameterName("source");
+        Should.Throw<ArgumentNullException>(act).ParamName.ShouldBe("source");
     }
 
     [Fact]
@@ -133,7 +133,7 @@ public sealed class EnumerableQueryingTests
         Action act = () => new[] { 1 }.None(predicate);
 
         // Assert
-        act.Should().Throw<ArgumentNullException>().WithParameterName("predicate");
+        Should.Throw<ArgumentNullException>(act).ParamName.ShouldBe("predicate");
     }
 
     [Fact]
@@ -143,7 +143,7 @@ public sealed class EnumerableQueryingTests
         IEnumerable<int> result = new[] { 1, 2, 3, 4, 5 }.TakeUntil(item => item == 3);
 
         // Assert
-        result.Should().Equal(1, 2, 3);
+        result.ShouldBe(new[] { 1, 2, 3 });
     }
 
     [Fact]
@@ -153,7 +153,7 @@ public sealed class EnumerableQueryingTests
         IEnumerable<int> result = new[] { 1, 2 }.TakeUntil(item => item > 10);
 
         // Assert
-        result.Should().Equal(1, 2);
+        result.ShouldBe(new[] { 1, 2 });
     }
 
     [Fact]
@@ -163,7 +163,7 @@ public sealed class EnumerableQueryingTests
         IEnumerable<int> result = new[] { 9, 1, 2 }.TakeUntil(item => item == 9);
 
         // Assert
-        result.Should().Equal(9);
+        result.ShouldBe(new[] { 9 });
     }
 
     [Fact]
@@ -173,7 +173,7 @@ public sealed class EnumerableQueryingTests
         IEnumerable<int> result = Array.Empty<int>().TakeUntil(item => true);
 
         // Assert
-        result.Should().BeEmpty();
+        result.ShouldBeEmpty();
     }
 
     [Fact]
@@ -187,7 +187,7 @@ public sealed class EnumerableQueryingTests
         source.TakeUntil(item => item == 2).ToList();
 
         // Assert
-        read.Should().Be(2);
+        read.ShouldBe(2);
     }
 
     [Fact]
@@ -200,7 +200,7 @@ public sealed class EnumerableQueryingTests
         Action act = () => source.TakeUntil(item => true);
 
         // Assert
-        act.Should().Throw<ArgumentNullException>().WithParameterName("source");
+        Should.Throw<ArgumentNullException>(act).ParamName.ShouldBe("source");
     }
 
     [Fact]
@@ -213,7 +213,7 @@ public sealed class EnumerableQueryingTests
         Action act = () => new[] { 1 }.TakeUntil(predicate);
 
         // Assert
-        act.Should().Throw<ArgumentNullException>().WithParameterName("predicate");
+        Should.Throw<ArgumentNullException>(act).ParamName.ShouldBe("predicate");
     }
 
     [Fact]
@@ -223,7 +223,7 @@ public sealed class EnumerableQueryingTests
         IEnumerable<int> result = new[] { 1, 2, 3, 4, 5 }.SkipUntil(item => item == 3);
 
         // Assert
-        result.Should().Equal(3, 4, 5);
+        result.ShouldBe(new[] { 3, 4, 5 });
     }
 
     [Fact]
@@ -233,7 +233,7 @@ public sealed class EnumerableQueryingTests
         IEnumerable<int> result = new[] { 1, 2 }.SkipUntil(item => item > 10);
 
         // Assert
-        result.Should().BeEmpty();
+        result.ShouldBeEmpty();
     }
 
     [Fact]
@@ -243,7 +243,7 @@ public sealed class EnumerableQueryingTests
         IEnumerable<int> result = new[] { 1, 5, 2, 6, 1 }.SkipUntil(item => item == 5);
 
         // Assert
-        result.Should().Equal(5, 2, 6, 1);
+        result.ShouldBe(new[] { 5, 2, 6, 1 });
     }
 
     [Fact]
@@ -256,7 +256,7 @@ public sealed class EnumerableQueryingTests
         Action act = () => source.SkipUntil(item => true);
 
         // Assert
-        act.Should().Throw<ArgumentNullException>().WithParameterName("source");
+        Should.Throw<ArgumentNullException>(act).ParamName.ShouldBe("source");
     }
 
     [Fact]
@@ -269,7 +269,7 @@ public sealed class EnumerableQueryingTests
         Action act = () => new[] { 1 }.SkipUntil(predicate);
 
         // Assert
-        act.Should().Throw<ArgumentNullException>().WithParameterName("predicate");
+        Should.Throw<ArgumentNullException>(act).ParamName.ShouldBe("predicate");
     }
 
     [Fact]
@@ -279,7 +279,7 @@ public sealed class EnumerableQueryingTests
         IEnumerable<int> result = new[] { 1, 3, 5 }.Interleave(new[] { 2, 4, 6 });
 
         // Assert
-        result.Should().Equal(1, 2, 3, 4, 5, 6);
+        result.ShouldBe(new[] { 1, 2, 3, 4, 5, 6 });
     }
 
     [Fact]
@@ -289,7 +289,7 @@ public sealed class EnumerableQueryingTests
         IEnumerable<string> result = new[] { "a1", "a2", "a3" }.Interleave(new[] { "b1" }, new[] { "c1", "c2" });
 
         // Assert
-        result.Should().Equal("a1", "b1", "c1", "a2", "c2", "a3");
+        result.ShouldBe(new[] { "a1", "b1", "c1", "a2", "c2", "a3" });
     }
 
     [Fact]
@@ -299,7 +299,7 @@ public sealed class EnumerableQueryingTests
         IEnumerable<int> result = new[] { 1, 2 }.Interleave();
 
         // Assert
-        result.Should().Equal(1, 2);
+        result.ShouldBe(new[] { 1, 2 });
     }
 
     [Fact]
@@ -309,7 +309,7 @@ public sealed class EnumerableQueryingTests
         IEnumerable<int> result = Array.Empty<int>().Interleave(Array.Empty<int>());
 
         // Assert
-        result.Should().BeEmpty();
+        result.ShouldBeEmpty();
     }
 
     [Fact]
@@ -322,7 +322,7 @@ public sealed class EnumerableQueryingTests
         Action act = () => source.Interleave(new[] { 1 });
 
         // Assert
-        act.Should().Throw<ArgumentNullException>().WithParameterName("source");
+        Should.Throw<ArgumentNullException>(act).ParamName.ShouldBe("source");
     }
 
     [Fact]
@@ -335,7 +335,7 @@ public sealed class EnumerableQueryingTests
         Action act = () => new[] { 1 }.Interleave(others);
 
         // Assert
-        act.Should().Throw<ArgumentNullException>().WithParameterName("others");
+        Should.Throw<ArgumentNullException>(act).ParamName.ShouldBe("others");
     }
 
     [Fact]
@@ -348,7 +348,7 @@ public sealed class EnumerableQueryingTests
         Action act = () => new[] { 1 }.Interleave(new[] { 2 }, other);
 
         // Assert
-        act.Should().Throw<ArgumentNullException>().WithParameterName("others");
+        Should.Throw<ArgumentNullException>(act).ParamName.ShouldBe("others");
     }
 
     [Fact]
@@ -364,7 +364,7 @@ public sealed class EnumerableQueryingTests
             .ToList();
 
         // Assert
-        result.Should().Equal(("A", 5, 0), ("B", 2, 1), ("C", 0, 7));
+        result.ShouldBe(new (string?, int, int)[] { ("A", 5, 0), ("B", 2, 1), ("C", 0, 7) });
     }
 
     [Fact]
@@ -380,7 +380,7 @@ public sealed class EnumerableQueryingTests
             .ToList();
 
         // Assert
-        result.Should().Equal("1:1-a:1", "1:1-b:1", "0:2:2");
+        result.ShouldBe(new[] { "1:1-a:1", "1:1-b:1", "0:2:2" });
     }
 
     [Fact]
@@ -396,7 +396,7 @@ public sealed class EnumerableQueryingTests
             .ToList();
 
         // Assert
-        result.Should().Equal((3, 4));
+        result.ShouldBe(new[] { (3, 4) });
     }
 
     [Fact]
@@ -408,7 +408,7 @@ public sealed class EnumerableQueryingTests
             .ToList();
 
         // Assert
-        result.Should().Equal("aA");
+        result.ShouldBe(new[] { "aA" });
     }
 
     [Fact]
@@ -419,7 +419,7 @@ public sealed class EnumerableQueryingTests
             .FullOuterJoin(Array.Empty<int>(), o => o, i => i, (o, i, _) => o + i);
 
         // Assert
-        result.Should().BeEmpty();
+        result.ShouldBeEmpty();
     }
 
     [Fact]
@@ -432,7 +432,7 @@ public sealed class EnumerableQueryingTests
         Action act = () => new[] { 1 }.FullOuterJoin(inner, o => o, i => i, (o, i, _) => o + i);
 
         // Assert
-        act.Should().Throw<ArgumentNullException>().WithParameterName("inner");
+        Should.Throw<ArgumentNullException>(act).ParamName.ShouldBe("inner");
     }
 
     [Theory]
@@ -446,7 +446,7 @@ public sealed class EnumerableQueryingTests
         bool result = source.IsSorted();
 
         // Assert
-        result.Should().Be(expected);
+        result.ShouldBe(expected);
     }
 
     [Fact]
@@ -456,7 +456,7 @@ public sealed class EnumerableQueryingTests
         bool result = new[] { "a", "B", "c" }.IsSorted(StringComparer.OrdinalIgnoreCase);
 
         // Assert
-        result.Should().BeTrue();
+        result.ShouldBeTrue();
     }
 
     [Fact]
@@ -469,7 +469,7 @@ public sealed class EnumerableQueryingTests
         Action act = () => source.IsSorted();
 
         // Assert
-        act.Should().Throw<ArgumentNullException>().WithParameterName("source");
+        Should.Throw<ArgumentNullException>(act).ParamName.ShouldBe("source");
     }
 
     [Theory]
@@ -481,7 +481,7 @@ public sealed class EnumerableQueryingTests
         bool result = source.IsSortedBy(text => text.Length);
 
         // Assert
-        result.Should().Be(expected);
+        result.ShouldBe(expected);
     }
 
     [Fact]
@@ -491,7 +491,7 @@ public sealed class EnumerableQueryingTests
         bool result = new[] { 3, 2, 1 }.IsSortedBy(item => item, Comparer<int>.Create((x, y) => y.CompareTo(x)));
 
         // Assert
-        result.Should().BeTrue();
+        result.ShouldBeTrue();
     }
 
     [Fact]
@@ -504,7 +504,7 @@ public sealed class EnumerableQueryingTests
         Action act = () => new[] { 1 }.IsSortedBy(keySelector);
 
         // Assert
-        act.Should().Throw<ArgumentNullException>().WithParameterName("keySelector");
+        Should.Throw<ArgumentNullException>(act).ParamName.ShouldBe("keySelector");
     }
 
     [Fact]
@@ -514,9 +514,9 @@ public sealed class EnumerableQueryingTests
         Dictionary<char, int> result = "hello".Frequencies();
 
         // Assert
-        result.Keys.Should().Equal('h', 'e', 'l', 'o');
-        result['l'].Should().Be(2);
-        result['h'].Should().Be(1);
+        result.Keys.ShouldBe(new[] { 'h', 'e', 'l', 'o' });
+        result['l'].ShouldBe(2);
+        result['h'].ShouldBe(1);
     }
 
     [Fact]
@@ -526,7 +526,7 @@ public sealed class EnumerableQueryingTests
         Dictionary<int, int> result = new[] { "a", "bb", "cc", "d" }.Frequencies(text => text.Length);
 
         // Assert
-        result.Should().Equal(new Dictionary<int, int> { [1] = 2, [2] = 2 });
+        result.ShouldBe(new Dictionary<int, int> { [1] = 2, [2] = 2 });
     }
 
     [Fact]
@@ -536,8 +536,8 @@ public sealed class EnumerableQueryingTests
         Dictionary<string, int> result = new[] { "a", "A" }.Frequencies(text => text, StringComparer.OrdinalIgnoreCase);
 
         // Assert
-        result.Should().HaveCount(1);
-        result["a"].Should().Be(2);
+        result.Count().ShouldBe(1);
+        result["a"].ShouldBe(2);
     }
 
     [Fact]
@@ -547,7 +547,7 @@ public sealed class EnumerableQueryingTests
         Dictionary<int, int> result = Array.Empty<int>().Frequencies();
 
         // Assert
-        result.Should().BeEmpty();
+        result.ShouldBeEmpty();
     }
 
     [Fact]
@@ -560,7 +560,7 @@ public sealed class EnumerableQueryingTests
         Action act = () => source.Frequencies();
 
         // Assert
-        act.Should().Throw<ArgumentNullException>().WithParameterName("source");
+        Should.Throw<ArgumentNullException>(act).ParamName.ShouldBe("source");
     }
 
     [Fact]
@@ -573,7 +573,7 @@ public sealed class EnumerableQueryingTests
         Action act = () => new[] { 1 }.Frequencies(keySelector);
 
         // Assert
-        act.Should().Throw<ArgumentNullException>().WithParameterName("keySelector");
+        Should.Throw<ArgumentNullException>(act).ParamName.ShouldBe("keySelector");
     }
 
     [Fact]
@@ -583,7 +583,7 @@ public sealed class EnumerableQueryingTests
         IEnumerable<int> result = new[] { new[] { 1, 2 }, Array.Empty<int>(), new[] { 3 } }.Flatten();
 
         // Assert
-        result.Should().Equal(1, 2, 3);
+        result.ShouldBe(new[] { 1, 2, 3 });
     }
 
     [Fact]
@@ -596,7 +596,7 @@ public sealed class EnumerableQueryingTests
         IEnumerable<string> result = source.Flatten();
 
         // Assert
-        result.Should().Equal("a", "b");
+        result.ShouldBe(new[] { "a", "b" });
     }
 
     [Fact]
@@ -606,7 +606,7 @@ public sealed class EnumerableQueryingTests
         IEnumerable<int> result = Array.Empty<int[]>().Flatten();
 
         // Assert
-        result.Should().BeEmpty();
+        result.ShouldBeEmpty();
     }
 
     [Fact]
@@ -619,7 +619,7 @@ public sealed class EnumerableQueryingTests
         Action act = () => source.Flatten();
 
         // Assert
-        act.Should().Throw<ArgumentNullException>().WithParameterName("source");
+        Should.Throw<ArgumentNullException>(act).ParamName.ShouldBe("source");
     }
 
     [Fact]
@@ -629,7 +629,7 @@ public sealed class EnumerableQueryingTests
         string result = new object?[] { 1.5, null, new DateTime(2024, 5, 17), "x" }.JoinWith(", ");
 
         // Assert
-        result.Should().Be("1.5, , 05/17/2024 00:00:00, x");
+        result.ShouldBe("1.5, , 05/17/2024 00:00:00, x");
     }
 
     [Fact]
@@ -639,7 +639,7 @@ public sealed class EnumerableQueryingTests
         string result = new[] { 3, 7, 12 }.JoinWith(',');
 
         // Assert
-        result.Should().Be("3,7,12");
+        result.ShouldBe("3,7,12");
     }
 
     [Fact]
@@ -652,7 +652,7 @@ public sealed class EnumerableQueryingTests
         string result = new[] { 1.5, 2.25 }.JoinWith(";");
 
         // Assert
-        result.Should().Be("1.5;2.25");
+        result.ShouldBe("1.5;2.25");
     }
 
     [Fact]
@@ -662,7 +662,7 @@ public sealed class EnumerableQueryingTests
         string result = Array.Empty<int>().JoinWith(", ");
 
         // Assert
-        result.Should().BeEmpty();
+        result.ShouldBeEmpty();
     }
 
     [Fact]
@@ -675,7 +675,7 @@ public sealed class EnumerableQueryingTests
         Action act = () => new[] { 1 }.JoinWith(separator);
 
         // Assert
-        act.Should().Throw<ArgumentNullException>().WithParameterName("separator");
+        Should.Throw<ArgumentNullException>(act).ParamName.ShouldBe("separator");
     }
 
     [Fact]
@@ -688,7 +688,7 @@ public sealed class EnumerableQueryingTests
         Action act = () => source.JoinWith(',');
 
         // Assert
-        act.Should().Throw<ArgumentNullException>().WithParameterName("source");
+        Should.Throw<ArgumentNullException>(act).ParamName.ShouldBe("source");
     }
 
     [Fact]
@@ -702,9 +702,9 @@ public sealed class EnumerableQueryingTests
         (int min, int max) = source.MinMax();
 
         // Assert
-        min.Should().Be(-2);
-        max.Should().Be(9);
-        read.Should().Be(4);
+        min.ShouldBe(-2);
+        max.ShouldBe(9);
+        read.ShouldBe(4);
     }
 
     [Fact]
@@ -714,7 +714,7 @@ public sealed class EnumerableQueryingTests
         (int Min, int Max) result = new[] { 5 }.MinMax();
 
         // Assert
-        result.Should().Be((5, 5));
+        result.ShouldBe((5, 5));
     }
 
     [Fact]
@@ -725,7 +725,7 @@ public sealed class EnumerableQueryingTests
         (string Min, string Max) result = new[] { "bb", "a", "ccc" }.MinMax(byLength);
 
         // Assert
-        result.Should().Be(("a", "ccc"));
+        result.ShouldBe(("a", "ccc"));
     }
 
     [Fact]
@@ -735,7 +735,7 @@ public sealed class EnumerableQueryingTests
         Action act = () => Array.Empty<int>().MinMax();
 
         // Assert
-        act.Should().Throw<InvalidOperationException>().WithMessage("Sequence contains no elements*");
+        Should.Throw<InvalidOperationException>(act).Message.ShouldMatchWildcard("Sequence contains no elements*");
     }
 
     [Fact]
@@ -748,7 +748,7 @@ public sealed class EnumerableQueryingTests
         Action act = () => source.MinMax();
 
         // Assert
-        act.Should().Throw<ArgumentNullException>().WithParameterName("source");
+        Should.Throw<ArgumentNullException>(act).ParamName.ShouldBe("source");
     }
 
     [Fact]
@@ -762,9 +762,9 @@ public sealed class EnumerableQueryingTests
         List<int> second = source.InRandomOrder(new Random(42)).ToList();
 
         // Assert
-        first.Should().Equal(second);
-        first.Should().BeEquivalentTo(source);
-        first.Should().NotEqual(source);
+        first.ShouldBe(second);
+        first.ShouldBe(source, ignoreOrder: true);
+        first.SequenceEqual(source).ShouldBeFalse();
     }
 
     [Fact]
@@ -777,7 +777,7 @@ public sealed class EnumerableQueryingTests
         source.InRandomOrder(new Random(7)).ToList();
 
         // Assert
-        source.Should().Equal(1, 2, 3, 4, 5, 6, 7, 8);
+        source.ShouldBe(new[] { 1, 2, 3, 4, 5, 6, 7, 8 });
     }
 
     [Fact]
@@ -787,7 +787,7 @@ public sealed class EnumerableQueryingTests
         IEnumerable<int> result = Array.Empty<int>().InRandomOrder(new Random(1));
 
         // Assert
-        result.Should().BeEmpty();
+        result.ShouldBeEmpty();
     }
 
     [Fact]
@@ -801,7 +801,7 @@ public sealed class EnumerableQueryingTests
         source.InRandomOrder(new Random(1));
 
         // Assert
-        enumerated.Should().BeFalse();
+        enumerated.ShouldBeFalse();
     }
 
     [Fact]
@@ -814,7 +814,7 @@ public sealed class EnumerableQueryingTests
         Action act = () => new[] { 1 }.InRandomOrder(random);
 
         // Assert
-        act.Should().Throw<ArgumentNullException>().WithParameterName("random");
+        Should.Throw<ArgumentNullException>(act).ParamName.ShouldBe("random");
     }
 
     [Fact]
@@ -827,7 +827,7 @@ public sealed class EnumerableQueryingTests
         Action act = () => source.InRandomOrder(new Random(1));
 
         // Assert
-        act.Should().Throw<ArgumentNullException>().WithParameterName("source");
+        Should.Throw<ArgumentNullException>(act).ParamName.ShouldBe("source");
     }
 
     [Fact]
@@ -842,8 +842,8 @@ public sealed class EnumerableQueryingTests
         List<int> result = first.Interleave(second).Take(2).ToList();
 
         // Assert
-        result.Should().Equal(1, 2);
-        disposed.Should().BeEquivalentTo("first", "second");
+        result.ShouldBe(new[] { 1, 2 });
+        disposed.ShouldBe(new[] { "first", "second" }, ignoreOrder: true);
     }
 
     [Fact]
@@ -856,7 +856,7 @@ public sealed class EnumerableQueryingTests
         IEnumerable<int> result = source.Flatten();
 
         // Assert
-        result.Should().Equal(1, 2, 3);
+        result.ShouldBe(new[] { 1, 2, 3 });
     }
 
     private static IEnumerable<int> Track(Action onEnumerated)

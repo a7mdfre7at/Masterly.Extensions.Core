@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using FluentAssertions;
+using Shouldly;
 using Xunit;
 
 namespace Masterly.Extensions.Core.UnitTests.Objects;
@@ -18,7 +18,7 @@ public sealed class PropertyShapeTests
         string result = Logins.ToCsv();
 
         // Assert
-        result.Should().Be("Name,Age\r\nAnn,30\r\n");
+        result.ShouldBe("Name,Age\r\nAnn,30\r\n");
     }
 
     [Fact]
@@ -28,7 +28,7 @@ public sealed class PropertyShapeTests
         string result = Logins.ToHtmlTable();
 
         // Assert
-        result.Should().Be(
+        result.ShouldBe(
             "<table><thead><tr><th>Name</th><th>Age</th></tr></thead>"
             + "<tbody><tr><td>Ann</td><td>30</td></tr></tbody></table>");
     }
@@ -43,7 +43,7 @@ public sealed class PropertyShapeTests
         string result = Logins.ToTable();
 
         // Assert
-        result.Should().Be(string.Join(
+        result.ShouldBe(string.Join(
             Environment.NewLine,
             "┌──────┬─────┐",
             "│ Name │ Age │",
@@ -59,7 +59,7 @@ public sealed class PropertyShapeTests
         IDictionary<string, object?> result = Logins[0].AsDictionary();
 
         // Assert
-        result.Keys.Should().BeEquivalentTo("Name", "Age");
+        result.Keys.ShouldBe(new[] { "Name", "Age" }, ignoreOrder: true);
     }
 
     [Fact]
@@ -73,7 +73,7 @@ public sealed class PropertyShapeTests
         IReadOnlyList<PropertyChange> changes = before.CompareProperties(after);
 
         // Assert
-        changes.Select(change => change.ToString()).Should().Equal("Name: \"Rex\" -> \"Tom\"");
+        changes.Select(change => change.ToString()).ShouldBe(new[] { "Name: \"Rex\" -> \"Tom\"" });
     }
 
     public sealed class Login

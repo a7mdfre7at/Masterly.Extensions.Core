@@ -1,7 +1,7 @@
 using System;
 using System.Linq;
 using System.Text.Json;
-using FluentAssertions;
+using Shouldly;
 using Xunit;
 
 namespace Masterly.Extensions.Core.UnitTests.Strings;
@@ -18,7 +18,7 @@ public sealed class StringCompareTests
         string result = text.DiffLines(text);
 
         // Assert
-        result.Should().Be(string.Join(Environment.NewLine, "  name: api", string.Empty, "  port: 80"));
+        result.ShouldBe(string.Join(Environment.NewLine, "  name: api", string.Empty, "  port: 80"));
     }
 
     [Fact]
@@ -32,7 +32,7 @@ public sealed class StringCompareTests
         string result = oldText.DiffLines(newText);
 
         // Assert
-        result.Should().Be(string.Join(
+        result.ShouldBe(string.Join(
             Environment.NewLine,
             "  name: api",
             "- port: 80",
@@ -47,7 +47,7 @@ public sealed class StringCompareTests
         string result = "a\nb".DiffLines("a\nb\nc");
 
         // Assert
-        result.Should().Be(string.Join(Environment.NewLine, "  a", "  b", "+ c"));
+        result.ShouldBe(string.Join(Environment.NewLine, "  a", "  b", "+ c"));
     }
 
     [Fact]
@@ -57,7 +57,7 @@ public sealed class StringCompareTests
         string result = "x\na\nb".DiffLines("a\nb");
 
         // Assert
-        result.Should().Be(string.Join(Environment.NewLine, "- x", "  a", "  b"));
+        result.ShouldBe(string.Join(Environment.NewLine, "- x", "  a", "  b"));
     }
 
     [Fact]
@@ -67,7 +67,7 @@ public sealed class StringCompareTests
         string result = "a\nb\nc\nd".DiffLines("a\nx\nb\nd");
 
         // Assert
-        result.Should().Be(string.Join(Environment.NewLine, "  a", "+ x", "  b", "- c", "  d"));
+        result.ShouldBe(string.Join(Environment.NewLine, "  a", "+ x", "  b", "- c", "  d"));
     }
 
     [Fact]
@@ -77,7 +77,7 @@ public sealed class StringCompareTests
         string result = string.Empty.DiffLines("a\nb");
 
         // Assert
-        result.Should().Be(string.Join(Environment.NewLine, "+ a", "+ b"));
+        result.ShouldBe(string.Join(Environment.NewLine, "+ a", "+ b"));
     }
 
     [Fact]
@@ -87,7 +87,7 @@ public sealed class StringCompareTests
         string result = "a\nb".DiffLines(string.Empty);
 
         // Assert
-        result.Should().Be(string.Join(Environment.NewLine, "- a", "- b"));
+        result.ShouldBe(string.Join(Environment.NewLine, "- a", "- b"));
     }
 
     [Fact]
@@ -97,7 +97,7 @@ public sealed class StringCompareTests
         string result = string.Empty.DiffLines(string.Empty);
 
         // Assert
-        result.Should().BeEmpty();
+        result.ShouldBeEmpty();
     }
 
     [Fact]
@@ -107,7 +107,7 @@ public sealed class StringCompareTests
         string result = "a\r\nb\rc".DiffLines("a\nb\nc");
 
         // Assert
-        result.Should().Be(string.Join(Environment.NewLine, "  a", "  b", "  c"));
+        result.ShouldBe(string.Join(Environment.NewLine, "  a", "  b", "  c"));
     }
 
     [Fact]
@@ -117,7 +117,7 @@ public sealed class StringCompareTests
         string result = "foo".DiffLines("foo  ");
 
         // Assert
-        result.Should().Be(string.Join(Environment.NewLine, "- foo", "+ foo  "));
+        result.ShouldBe(string.Join(Environment.NewLine, "- foo", "+ foo  "));
     }
 
     [Fact]
@@ -127,7 +127,7 @@ public sealed class StringCompareTests
         string result = "x\t".DiffLines("x");
 
         // Assert
-        result.Should().Be(string.Join(Environment.NewLine, "- x\t", "+ x"));
+        result.ShouldBe(string.Join(Environment.NewLine, "- x\t", "+ x"));
     }
 
     [Fact]
@@ -137,7 +137,7 @@ public sealed class StringCompareTests
         string result = "a\n  \nb".DiffLines("a\n  \nb");
 
         // Assert
-        result.Should().Be(string.Join(Environment.NewLine, "  a", "    ", "  b"));
+        result.ShouldBe(string.Join(Environment.NewLine, "  a", "    ", "  b"));
     }
 
     [Fact]
@@ -147,7 +147,7 @@ public sealed class StringCompareTests
         string result = "a\n\nb".DiffLines("a\nb");
 
         // Assert
-        result.Should().Be(string.Join(Environment.NewLine, "  a", "-", "  b"));
+        result.ShouldBe(string.Join(Environment.NewLine, "  a", "-", "  b"));
     }
 
     [Fact]
@@ -157,7 +157,7 @@ public sealed class StringCompareTests
         string result = "a\nb".DiffLines("a\n\nb");
 
         // Assert
-        result.Should().Be(string.Join(Environment.NewLine, "  a", "+", "  b"));
+        result.ShouldBe(string.Join(Environment.NewLine, "  a", "+", "  b"));
     }
 
     [Fact]
@@ -170,7 +170,7 @@ public sealed class StringCompareTests
         Action act = () => oldText.DiffLines("a");
 
         // Assert
-        act.Should().Throw<ArgumentNullException>().WithParameterName("oldText");
+        Should.Throw<ArgumentNullException>(act).ParamName.ShouldBe("oldText");
     }
 
     [Fact]
@@ -180,7 +180,7 @@ public sealed class StringCompareTests
         Action act = () => "a".DiffLines(null!);
 
         // Assert
-        act.Should().Throw<ArgumentNullException>().WithParameterName("newText");
+        Should.Throw<ArgumentNullException>(act).ParamName.ShouldBe("newText");
     }
 
     [Fact]
@@ -193,7 +193,7 @@ public sealed class StringCompareTests
         string result = json.PrettyJson();
 
         // Assert
-        result.Should().Be(string.Join(
+        result.ShouldBe(string.Join(
             Environment.NewLine,
             "{",
             "  \"name\": \"أحمد\",",
@@ -217,7 +217,7 @@ public sealed class StringCompareTests
         string result = json.PrettyJson();
 
         // Assert
-        result.Should().Be(string.Join(
+        result.ShouldBe(string.Join(
             Environment.NewLine,
             "{",
             "  \"html\": \"\\u003Cimg src=x onerror=alert(1)\\u003E\"",
@@ -234,7 +234,7 @@ public sealed class StringCompareTests
         string result = json.PrettyJson();
 
         // Assert
-        result.Should().Be(string.Join(Environment.NewLine, "{", "  \"e\": \"\\uD83D\\uDE00\"", "}"));
+        result.ShouldBe(string.Join(Environment.NewLine, "{", "  \"e\": \"\\uD83D\\uDE00\"", "}"));
     }
 
     [Fact]
@@ -244,7 +244,7 @@ public sealed class StringCompareTests
         Action act = () => "\"\\ud800\"".PrettyJson();
 
         // Assert
-        act.Should().Throw<JsonException>();
+        Should.Throw<JsonException>(act);
     }
 
     [Fact]
@@ -254,7 +254,7 @@ public sealed class StringCompareTests
         string result = " 42 ".PrettyJson();
 
         // Assert
-        result.Should().Be("42");
+        result.ShouldBe("42");
     }
 
     [Fact]
@@ -264,7 +264,7 @@ public sealed class StringCompareTests
         Action act = () => "{\"a\":".PrettyJson();
 
         // Assert
-        act.Should().Throw<JsonException>();
+        Should.Throw<JsonException>(act);
     }
 
     [Fact]
@@ -277,7 +277,7 @@ public sealed class StringCompareTests
         Action act = () => json.PrettyJson();
 
         // Assert
-        act.Should().Throw<ArgumentNullException>().WithParameterName("json");
+        Should.Throw<ArgumentNullException>(act).ParamName.ShouldBe("json");
     }
 
     [Fact]
@@ -296,7 +296,7 @@ public sealed class StringCompareTests
         string result = json.MinifyJson();
 
         // Assert
-        result.Should().Be("{\"a\":[1,2],\"b\":\"x y\",\"c\":\"عربي\"}");
+        result.ShouldBe("{\"a\":[1,2],\"b\":\"x y\",\"c\":\"عربي\"}");
     }
 
     [Fact]
@@ -309,7 +309,7 @@ public sealed class StringCompareTests
         string result = json.MinifyJson();
 
         // Assert
-        result.Should().Be(
+        result.ShouldBe(
             "{\"a\":\"\\u003C/script\\u003E\\u003Cscript\\u003Ealert(1)\\u003C/script\\u003E\"}");
     }
 
@@ -323,7 +323,7 @@ public sealed class StringCompareTests
         string result = json.MinifyJson();
 
         // Assert
-        result.Should().Be("{\"a\":\"\\u003Cb\\u003E\\u0026\\u0027\"}");
+        result.ShouldBe("{\"a\":\"\\u003Cb\\u003E\\u0026\\u0027\"}");
     }
 
     [Fact]
@@ -333,7 +333,7 @@ public sealed class StringCompareTests
         Action act = () => "{\"a\":\"\\udc00\"}".MinifyJson();
 
         // Assert
-        act.Should().Throw<JsonException>();
+        Should.Throw<JsonException>(act);
     }
 
     [Fact]
@@ -346,7 +346,7 @@ public sealed class StringCompareTests
         Action act = () => json.MinifyJson();
 
         // Assert
-        act.Should().Throw<JsonException>();
+        Should.Throw<JsonException>(act);
     }
 
     [Fact]
@@ -356,7 +356,7 @@ public sealed class StringCompareTests
         Action act = () => "{'a': 1}".MinifyJson();
 
         // Assert
-        act.Should().Throw<JsonException>();
+        Should.Throw<JsonException>(act);
     }
 
     [Fact]
@@ -369,7 +369,7 @@ public sealed class StringCompareTests
         Action act = () => json.MinifyJson();
 
         // Assert
-        act.Should().Throw<ArgumentNullException>().WithParameterName("json");
+        Should.Throw<ArgumentNullException>(act).ParamName.ShouldBe("json");
     }
 
     [Theory]
@@ -391,7 +391,7 @@ public sealed class StringCompareTests
         string result = text.TruncateWords(maxWords);
 
         // Assert
-        result.Should().Be(expected);
+        result.ShouldBe(expected);
     }
 
     [Theory]
@@ -403,7 +403,7 @@ public sealed class StringCompareTests
         Action act = () => "one two".TruncateWords(maxWords);
 
         // Assert
-        act.Should().Throw<ArgumentOutOfRangeException>().WithParameterName("maxWords");
+        Should.Throw<ArgumentOutOfRangeException>(act).ParamName.ShouldBe("maxWords");
     }
 
     [Fact]
@@ -416,7 +416,7 @@ public sealed class StringCompareTests
         Action act = () => text.TruncateWords(3);
 
         // Assert
-        act.Should().Throw<ArgumentNullException>().WithParameterName("text");
+        Should.Throw<ArgumentNullException>(act).ParamName.ShouldBe("text");
     }
 
     [Fact]
@@ -426,7 +426,7 @@ public sealed class StringCompareTests
         string result = "Hello hello HELLO".Highlight("hello", "<mark>", "</mark>");
 
         // Assert
-        result.Should().Be("<mark>Hello</mark> <mark>hello</mark> <mark>HELLO</mark>");
+        result.ShouldBe("<mark>Hello</mark> <mark>hello</mark> <mark>HELLO</mark>");
     }
 
     [Fact]
@@ -436,7 +436,7 @@ public sealed class StringCompareTests
         string result = "<b>bold</b> text".Highlight("text", "<mark>", "</mark>");
 
         // Assert
-        result.Should().Be("&lt;b&gt;bold&lt;/b&gt; <mark>text</mark>");
+        result.ShouldBe("&lt;b&gt;bold&lt;/b&gt; <mark>text</mark>");
     }
 
     [Fact]
@@ -446,7 +446,7 @@ public sealed class StringCompareTests
         string result = "use <b> tags".Highlight("<b>", "<mark>", "</mark>");
 
         // Assert
-        result.Should().Be("use <mark>&lt;b&gt;</mark> tags");
+        result.ShouldBe("use <mark>&lt;b&gt;</mark> tags");
     }
 
     [Fact]
@@ -456,7 +456,7 @@ public sealed class StringCompareTests
         string result = "Tom & Jerry".Highlight("&", "<b>", "</b>");
 
         // Assert
-        result.Should().Be("Tom <b>&amp;</b> Jerry");
+        result.ShouldBe("Tom <b>&amp;</b> Jerry");
     }
 
     [Fact]
@@ -466,7 +466,7 @@ public sealed class StringCompareTests
         string result = "Fish & chips, damp".Highlight("amp", "<b>", "</b>");
 
         // Assert
-        result.Should().Be("Fish &amp; chips, d<b>amp</b>");
+        result.ShouldBe("Fish &amp; chips, d<b>amp</b>");
     }
 
     [Fact]
@@ -476,7 +476,7 @@ public sealed class StringCompareTests
         string result = "<i>x</i> and x".Highlight("x", "[", "]", htmlEncode: false);
 
         // Assert
-        result.Should().Be("<i>[x]</i> and [x]");
+        result.ShouldBe("<i>[x]</i> and [x]");
     }
 
     [Fact]
@@ -486,7 +486,7 @@ public sealed class StringCompareTests
         string result = "a < b".Highlight("zzz", "[", "]");
 
         // Assert
-        result.Should().Be("a &lt; b");
+        result.ShouldBe("a &lt; b");
     }
 
     [Fact]
@@ -496,7 +496,7 @@ public sealed class StringCompareTests
         string result = "a < b".Highlight(string.Empty, "[", "]");
 
         // Assert
-        result.Should().Be("a &lt; b");
+        result.ShouldBe("a &lt; b");
     }
 
     [Fact]
@@ -506,7 +506,7 @@ public sealed class StringCompareTests
         string result = "a < b".Highlight(string.Empty, "[", "]", htmlEncode: false);
 
         // Assert
-        result.Should().Be("a < b");
+        result.ShouldBe("a < b");
     }
 
     [Theory]
@@ -525,7 +525,7 @@ public sealed class StringCompareTests
         Action act = () => text!.Highlight(term!, before!, after!);
 
         // Assert
-        act.Should().Throw<ArgumentNullException>().WithParameterName(parameterName);
+        Should.Throw<ArgumentNullException>(act).ParamName.ShouldBe(parameterName);
     }
 
     [Fact]
@@ -544,14 +544,14 @@ public sealed class StringCompareTests
         string[] lines = oldText.DiffLines(newText).Split(Environment.NewLine);
 
         // Assert
-        lines.Should().HaveCount((2 * changedLines) + 2);
-        lines[0].Should().Be("  same");
+        lines.Count().ShouldBe((2 * changedLines) + 2);
+        lines[0].ShouldBe("  same");
         lines.Skip(1).Take(changedLines)
-            .Should().OnlyContain(line => line.StartsWith("- old ", StringComparison.Ordinal));
+            .ShouldAllBe(line => line.StartsWith("- old ", StringComparison.Ordinal));
         lines.Skip(1 + changedLines).Take(changedLines)
-            .Should().OnlyContain(line => line.StartsWith("+ new ", StringComparison.Ordinal));
-        lines[1].Should().Be("- old 0");
-        lines[1 + changedLines].Should().Be("+ new 0");
-        lines[^1].Should().Be("  end");
+            .ShouldAllBe(line => line.StartsWith("+ new ", StringComparison.Ordinal));
+        lines[1].ShouldBe("- old 0");
+        lines[1 + changedLines].ShouldBe("+ new 0");
+        lines[^1].ShouldBe("  end");
     }
 }

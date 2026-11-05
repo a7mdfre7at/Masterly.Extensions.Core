@@ -2,7 +2,7 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
-using FluentAssertions;
+using Shouldly;
 using Xunit;
 
 namespace Masterly.Extensions.Core.UnitTests.Collections;
@@ -19,7 +19,7 @@ public sealed class DictionaryFuzzyTests
         string? result = settings.GetClosestKey("tmeout");
 
         // Assert
-        result.Should().Be("timeout");
+        result.ShouldBe("timeout");
     }
 
     [Fact]
@@ -32,7 +32,7 @@ public sealed class DictionaryFuzzyTests
         string? result = settings.GetClosestKey("retry");
 
         // Assert
-        result.Should().Be("retry");
+        result.ShouldBe("retry");
     }
 
     [Fact]
@@ -48,7 +48,7 @@ public sealed class DictionaryFuzzyTests
         string? result = settings.GetClosestKey("TIMEOUT");
 
         // Assert
-        result.Should().Be("TIMEOUT");
+        result.ShouldBe("TIMEOUT");
     }
 
     [Fact]
@@ -61,7 +61,7 @@ public sealed class DictionaryFuzzyTests
         string? result = settings.GetClosestKey("zzzzzzzz");
 
         // Assert
-        result.Should().BeNull();
+        result.ShouldBeNull();
     }
 
     [Fact]
@@ -74,7 +74,7 @@ public sealed class DictionaryFuzzyTests
         string? result = settings.GetClosestKey("timeout");
 
         // Assert
-        result.Should().BeNull();
+        result.ShouldBeNull();
     }
 
     [Fact]
@@ -91,7 +91,7 @@ public sealed class DictionaryFuzzyTests
         string? result = pairs.GetClosestKey("retrys");
 
         // Assert
-        result.Should().Be("retries");
+        result.ShouldBe("retries");
     }
 
     [Fact]
@@ -105,8 +105,8 @@ public sealed class DictionaryFuzzyTests
         string? fuzzy = settings.GetClosestKey("retrys");
 
         // Assert
-        exact.Should().Be("timeout");
-        fuzzy.Should().Be("retries");
+        exact.ShouldBe("timeout");
+        fuzzy.ShouldBe("retries");
     }
 
     [Fact]
@@ -120,8 +120,8 @@ public sealed class DictionaryFuzzyTests
         string? strict = settings.GetClosestKey("tmout", 0.9);
 
         // Assert
-        loose.Should().Be("timeout");
-        strict.Should().BeNull();
+        loose.ShouldBe("timeout");
+        strict.ShouldBeNull();
     }
 
     [Theory]
@@ -136,7 +136,7 @@ public sealed class DictionaryFuzzyTests
         Action act = () => settings.GetClosestKey("timeout", minSimilarity);
 
         // Assert
-        act.Should().Throw<ArgumentOutOfRangeException>().WithParameterName("minSimilarity");
+        Should.Throw<ArgumentOutOfRangeException>(act).ParamName.ShouldBe("minSimilarity");
     }
 
     [Fact]
@@ -149,7 +149,7 @@ public sealed class DictionaryFuzzyTests
         Action act = () => settings.GetClosestKey("timeout");
 
         // Assert
-        act.Should().Throw<ArgumentNullException>().WithParameterName("source");
+        Should.Throw<ArgumentNullException>(act).ParamName.ShouldBe("source");
     }
 
     [Fact]
@@ -162,7 +162,7 @@ public sealed class DictionaryFuzzyTests
         Action act = () => settings.GetClosestKey(null!);
 
         // Assert
-        act.Should().Throw<ArgumentNullException>().WithParameterName("key");
+        Should.Throw<ArgumentNullException>(act).ParamName.ShouldBe("key");
     }
 
     [Fact]
@@ -175,7 +175,7 @@ public sealed class DictionaryFuzzyTests
         int result = settings.GetClosest("tmeout");
 
         // Assert
-        result.Should().Be(30);
+        result.ShouldBe(30);
     }
 
     [Fact]
@@ -192,7 +192,7 @@ public sealed class DictionaryFuzzyTests
         string? result = headers.GetClosest("Content-Length");
 
         // Assert
-        result.Should().Be("12");
+        result.ShouldBe("12");
     }
 
     [Fact]
@@ -205,7 +205,7 @@ public sealed class DictionaryFuzzyTests
         int result = settings.GetClosest("zzzzzzzz");
 
         // Assert
-        result.Should().Be(0);
+        result.ShouldBe(0);
     }
 
     [Fact]
@@ -219,8 +219,8 @@ public sealed class DictionaryFuzzyTests
         string? strict = settings.GetClosest("tmout", 0.9);
 
         // Assert
-        loose.Should().Be("30s");
-        strict.Should().BeNull();
+        loose.ShouldBe("30s");
+        strict.ShouldBeNull();
     }
 
     [Fact]
@@ -233,7 +233,7 @@ public sealed class DictionaryFuzzyTests
         Action act = () => settings.GetClosest("timeout");
 
         // Assert
-        act.Should().Throw<ArgumentNullException>().WithParameterName("source");
+        Should.Throw<ArgumentNullException>(act).ParamName.ShouldBe("source");
     }
 
     [Fact]
@@ -246,7 +246,7 @@ public sealed class DictionaryFuzzyTests
         Action act = () => settings.GetClosest(null!);
 
         // Assert
-        act.Should().Throw<ArgumentNullException>().WithParameterName("key");
+        Should.Throw<ArgumentNullException>(act).ParamName.ShouldBe("key");
     }
 
     [Fact]
@@ -263,7 +263,7 @@ public sealed class DictionaryFuzzyTests
         string? result = pairs.GetClosestKey("tmeout");
 
         // Assert
-        result.Should().Be("timeout");
+        result.ShouldBe("timeout");
     }
 
     [Fact]
@@ -280,7 +280,7 @@ public sealed class DictionaryFuzzyTests
         int result = pairs.GetClosest("timeout");
 
         // Assert
-        result.Should().Be(30);
+        result.ShouldBe(30);
     }
 
     [Fact]
@@ -295,8 +295,8 @@ public sealed class DictionaryFuzzyTests
         int value = settings.GetClosest("TIMEOUT");
 
         // Assert
-        exact.Should().Be("TIMEOUT");
-        value.Should().Be(30);
+        exact.ShouldBe("TIMEOUT");
+        value.ShouldBe(30);
     }
 
     private static Dictionary<string, int> CreateSettings()

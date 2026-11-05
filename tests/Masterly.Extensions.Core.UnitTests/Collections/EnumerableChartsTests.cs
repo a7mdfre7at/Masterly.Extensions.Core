@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
-using FluentAssertions;
+using Shouldly;
 using Xunit;
 
 namespace Masterly.Extensions.Core.UnitTests.Collections;
@@ -18,7 +18,7 @@ public sealed class EnumerableChartsTests
         string sparkline = new[] { 1, 5, 3, 8, 2 }.ToSparkline();
 
         // Assert
-        sparkline.Should().Be("▁▅▃█▂");
+        sparkline.ShouldBe("▁▅▃█▂");
     }
 
     [Fact]
@@ -28,7 +28,7 @@ public sealed class EnumerableChartsTests
         string sparkline = new[] { 0.0, 0.5, 1.0 }.ToSparkline();
 
         // Assert
-        sparkline.Should().Be("▁▅█");
+        sparkline.ShouldBe("▁▅█");
     }
 
     [Fact]
@@ -38,7 +38,7 @@ public sealed class EnumerableChartsTests
         string sparkline = new[] { 4, 4, 4 }.ToSparkline();
 
         // Assert
-        sparkline.Should().Be("▄▄▄");
+        sparkline.ShouldBe("▄▄▄");
     }
 
     [Fact]
@@ -48,7 +48,7 @@ public sealed class EnumerableChartsTests
         string sparkline = Array.Empty<double>().ToSparkline();
 
         // Assert
-        sparkline.Should().BeEmpty();
+        sparkline.ShouldBeEmpty();
     }
 
     [Fact]
@@ -58,7 +58,7 @@ public sealed class EnumerableChartsTests
         string sparkline = new[] { 1.0, double.NaN, 3.0 }.ToSparkline();
 
         // Assert
-        sparkline.Should().Be("▁ █");
+        sparkline.ShouldBe("▁ █");
     }
 
     [Fact]
@@ -68,7 +68,7 @@ public sealed class EnumerableChartsTests
         string sparkline = new[] { double.NaN, double.NaN }.ToSparkline();
 
         // Assert
-        sparkline.Should().Be("  ");
+        sparkline.ShouldBe("  ");
     }
 
     [Fact]
@@ -79,8 +79,8 @@ public sealed class EnumerableChartsTests
         string decimals = new[] { 1m, 4.5m, 8m }.ToSparkline();
 
         // Assert
-        longs.Should().Be("▁█");
-        decimals.Should().Be("▁▅█");
+        longs.ShouldBe("▁█");
+        decimals.ShouldBe("▁▅█");
     }
 
     [Fact]
@@ -95,8 +95,8 @@ public sealed class EnumerableChartsTests
         Action intsAct = () => ints.ToSparkline();
 
         // Assert
-        doublesAct.Should().Throw<ArgumentNullException>().WithParameterName("source");
-        intsAct.Should().Throw<ArgumentNullException>().WithParameterName("source");
+        Should.Throw<ArgumentNullException>(doublesAct).ParamName.ShouldBe("source");
+        Should.Throw<ArgumentNullException>(intsAct).ParamName.ShouldBe("source");
     }
 
     [Fact]
@@ -109,7 +109,7 @@ public sealed class EnumerableChartsTests
         string chart = requests.ToBarChart(20);
 
         // Assert
-        chart.Should().Be(Lines(
+        chart.ShouldBe(Lines(
             "GET   ████████████████████  1,240",
             "POST  ██████▋               410"));
     }
@@ -124,7 +124,7 @@ public sealed class EnumerableChartsTests
         string chart = hits.ToBarChart(hit => hit.Method, hit => hit.Count, 20);
 
         // Assert
-        chart.Should().Be(Lines(
+        chart.ShouldBe(Lines(
             "GET   ████████████████████  1,240",
             "POST  ██████▋               410"));
     }
@@ -139,7 +139,7 @@ public sealed class EnumerableChartsTests
         string chart = items.ToBarChart(10);
 
         // Assert
-        chart.Should().Be(Lines(
+        chart.ShouldBe(Lines(
             "a  █████▌      5.5",
             "b  ██████████  10"));
     }
@@ -152,8 +152,8 @@ public sealed class EnumerableChartsTests
         string pairChart = new[] { ("x", 1.0) }.ToBarChart();
 
         // Assert
-        chart.Should().Be($"x  {new string('█', 40)}  1");
-        pairChart.Should().Be(chart);
+        chart.ShouldBe($"x  {new string('█', 40)}  1");
+        pairChart.ShouldBe(chart);
     }
 
     [Fact]
@@ -166,7 +166,7 @@ public sealed class EnumerableChartsTests
         string chart = items.ToBarChart(4);
 
         // Assert
-        chart.Should().Be(Lines(
+        chart.ShouldBe(Lines(
             "neg        -5",
             "pos  ████  5"));
     }
@@ -181,7 +181,7 @@ public sealed class EnumerableChartsTests
         string chart = items.ToBarChart(4);
 
         // Assert
-        chart.Should().Be(Lines(
+        chart.ShouldBe(Lines(
             "a        0",
             "b        0"));
     }
@@ -193,7 +193,7 @@ public sealed class EnumerableChartsTests
         string chart = new[] { ("total", 1234567.891) }.ToBarChart(1);
 
         // Assert
-        chart.Should().Be("total  █  1,234,567.89");
+        chart.ShouldBe("total  █  1,234,567.89");
     }
 
     [Fact]
@@ -203,7 +203,7 @@ public sealed class EnumerableChartsTests
         string chart = new[] { ("a\r\nb\nc", 1.0) }.ToBarChart(1);
 
         // Assert
-        chart.Should().Be("a b c  █  1");
+        chart.ShouldBe("a b c  █  1");
     }
 
     [Fact]
@@ -213,7 +213,7 @@ public sealed class EnumerableChartsTests
         string chart = Array.Empty<(string, double)>().ToBarChart();
 
         // Assert
-        chart.Should().BeEmpty();
+        chart.ShouldBeEmpty();
     }
 
     [Fact]
@@ -224,8 +224,8 @@ public sealed class EnumerableChartsTests
         Action selectors = () => new[] { new Hit("a", 1) }.ToBarChart(hit => hit.Method, hit => hit.Count, 0);
 
         // Assert
-        pairs.Should().Throw<ArgumentOutOfRangeException>().WithParameterName("width");
-        selectors.Should().Throw<ArgumentOutOfRangeException>().WithParameterName("width");
+        Should.Throw<ArgumentOutOfRangeException>(pairs).ParamName.ShouldBe("width");
+        Should.Throw<ArgumentOutOfRangeException>(selectors).ParamName.ShouldBe("width");
     }
 
     [Fact]
@@ -240,8 +240,8 @@ public sealed class EnumerableChartsTests
         Action hitsAct = () => hits.ToBarChart(hit => hit.Method, hit => hit.Count);
 
         // Assert
-        pairsAct.Should().Throw<ArgumentNullException>().WithParameterName("source");
-        hitsAct.Should().Throw<ArgumentNullException>().WithParameterName("source");
+        Should.Throw<ArgumentNullException>(pairsAct).ParamName.ShouldBe("source");
+        Should.Throw<ArgumentNullException>(hitsAct).ParamName.ShouldBe("source");
     }
 
     [Fact]
@@ -255,8 +255,8 @@ public sealed class EnumerableChartsTests
         Action valueAct = () => hits.ToBarChart(hit => hit.Method, null!);
 
         // Assert
-        labelAct.Should().Throw<ArgumentNullException>().WithParameterName("label");
-        valueAct.Should().Throw<ArgumentNullException>().WithParameterName("value");
+        Should.Throw<ArgumentNullException>(labelAct).ParamName.ShouldBe("label");
+        Should.Throw<ArgumentNullException>(valueAct).ParamName.ShouldBe("value");
     }
 
     [Fact]
@@ -266,7 +266,7 @@ public sealed class EnumerableChartsTests
         string histogram = new[] { 1, 2, 2, 3, 8, 9 }.ToHistogram(2, 10);
 
         // Assert
-        histogram.Should().Be(Lines(
+        histogram.ShouldBe(Lines(
             "1 – 5  ██████████  4",
             "5 – 9  █████       2"));
     }
@@ -278,7 +278,7 @@ public sealed class EnumerableChartsTests
         string histogram = new[] { 0.0, 10.0 }.ToHistogram(2, 2);
 
         // Assert
-        histogram.Should().Be(Lines(
+        histogram.ShouldBe(Lines(
             " 0 – 5  ██  1",
             "5 – 10  ██  1"));
     }
@@ -290,7 +290,7 @@ public sealed class EnumerableChartsTests
         string histogram = new[] { 0.0, 1.0 }.ToHistogram(3, 3);
 
         // Assert
-        histogram.Should().Be(Lines(
+        histogram.ShouldBe(Lines(
             "   0 – 0.33  ███  1",
             "0.33 – 0.67       0",
             "   0.67 – 1  ███  1"));
@@ -303,7 +303,7 @@ public sealed class EnumerableChartsTests
         string histogram = new[] { 0.0, 0.1, 0.2, 0.3 }.ToHistogram(3, 2);
 
         // Assert
-        histogram.Should().Be(Lines(
+        histogram.ShouldBe(Lines(
             "  0 – 0.1  █   1",
             "0.1 – 0.2  █   1",
             "0.2 – 0.3  ██  2"));
@@ -316,7 +316,7 @@ public sealed class EnumerableChartsTests
         string histogram = new[] { 5L, 5L, 5L }.ToHistogram(3, 4);
 
         // Assert
-        histogram.Should().Be("5 – 5  ████  3");
+        histogram.ShouldBe("5 – 5  ████  3");
     }
 
     [Fact]
@@ -326,7 +326,7 @@ public sealed class EnumerableChartsTests
         string histogram = new[] { 7 }.ToHistogram(1);
 
         // Assert
-        histogram.Should().Be($"7 – 7  {new string('█', 40)}  1");
+        histogram.ShouldBe($"7 – 7  {new string('█', 40)}  1");
     }
 
     [Fact]
@@ -336,7 +336,7 @@ public sealed class EnumerableChartsTests
         string histogram = new[] { 1.0, double.NaN, 1.0 }.ToHistogram(2, 4);
 
         // Assert
-        histogram.Should().Be("1 – 1  ████  2");
+        histogram.ShouldBe("1 – 1  ████  2");
     }
 
     [Fact]
@@ -346,7 +346,7 @@ public sealed class EnumerableChartsTests
         string histogram = Array.Empty<int>().ToHistogram(3);
 
         // Assert
-        histogram.Should().BeEmpty();
+        histogram.ShouldBeEmpty();
     }
 
     [Theory]
@@ -361,7 +361,7 @@ public sealed class EnumerableChartsTests
         Action act = () => new[] { 1.0 }.ToHistogram(buckets, width);
 
         // Assert
-        act.Should().Throw<ArgumentOutOfRangeException>().WithParameterName(parameterName);
+        Should.Throw<ArgumentOutOfRangeException>(act).ParamName.ShouldBe(parameterName);
     }
 
     [Fact]
@@ -376,8 +376,8 @@ public sealed class EnumerableChartsTests
         Action longsAct = () => longs.ToHistogram(2, 10);
 
         // Assert
-        doublesAct.Should().Throw<ArgumentNullException>().WithParameterName("source");
-        longsAct.Should().Throw<ArgumentNullException>().WithParameterName("source");
+        Should.Throw<ArgumentNullException>(doublesAct).ParamName.ShouldBe("source");
+        Should.Throw<ArgumentNullException>(longsAct).ParamName.ShouldBe("source");
     }
 
     [Fact]
@@ -395,7 +395,7 @@ public sealed class EnumerableChartsTests
         string timeline = steps.ToTimeline(step => step.Name, step => step.Start, step => step.End, 20);
 
         // Assert
-        timeline.Should().Be(Lines(
+        timeline.ShouldBe(Lines(
             "restore  ████················  0ms → 1.2s",
             "build    ····█████████·······  1.2s → 3.9s",
             "test     ·············███████  3.9s → 6.0s"));
@@ -415,7 +415,7 @@ public sealed class EnumerableChartsTests
         string timeline = runs.ToTimeline(run => run.Name, run => run.Start, run => run.End, 13);
 
         // Assert
-        timeline.Should().Be(Lines(
+        timeline.ShouldBe(Lines(
             "build    ····█████████  1.2s → 3.9s",
             "restore  ████·········  0ms → 1.2s"));
     }
@@ -435,7 +435,7 @@ public sealed class EnumerableChartsTests
         string timeline = steps.ToTimeline(step => step.Name, step => step.Start, step => step.End, 4);
 
         // Assert
-        timeline.Should().Be(Lines(
+        timeline.ShouldBe(Lines(
             "a  █···  0ms → 250ms",
             "b  █···  3m 05s → 1h 02m",
             "c  ████  1h 02m → 2d 03h"));
@@ -455,7 +455,7 @@ public sealed class EnumerableChartsTests
         string timeline = steps.ToTimeline(step => step.Name, step => step.Start, step => step.End, 10);
 
         // Assert
-        timeline.Should().Be(Lines(
+        timeline.ShouldBe(Lines(
             "a  █·········  0ms → 0ms",
             "b  ██████████  0ms → 10.0s"));
     }
@@ -468,7 +468,7 @@ public sealed class EnumerableChartsTests
             .ToTimeline(step => step.Name, step => step.Start, step => step.End, 4);
 
         // Assert
-        timeline.Should().Be("a  █···  0ms → 0ms");
+        timeline.ShouldBe("a  █···  0ms → 0ms");
     }
 
     [Fact]
@@ -481,8 +481,8 @@ public sealed class EnumerableChartsTests
             .ToTimeline(run => run.Name, run => run.Start, run => run.End);
 
         // Assert
-        timeline.Should().Be($"a  {new string('█', 40)}  0ms → 1.0s");
-        dateTimeline.Should().Be(timeline);
+        timeline.ShouldBe($"a  {new string('█', 40)}  0ms → 1.0s");
+        dateTimeline.ShouldBe(timeline);
     }
 
     [Fact]
@@ -493,7 +493,7 @@ public sealed class EnumerableChartsTests
             .ToTimeline(step => step.Name, step => step.Start, step => step.End, 2);
 
         // Assert
-        timeline.Should().Be("a b  ██  0ms → 1.0s");
+        timeline.ShouldBe("a b  ██  0ms → 1.0s");
     }
 
     [Fact]
@@ -503,7 +503,7 @@ public sealed class EnumerableChartsTests
         string timeline = Array.Empty<Step>().ToTimeline(step => step.Name, step => step.Start, step => step.End);
 
         // Assert
-        timeline.Should().BeEmpty();
+        timeline.ShouldBeEmpty();
     }
 
     [Fact]
@@ -520,7 +520,9 @@ public sealed class EnumerableChartsTests
         Action act = () => steps.ToTimeline(step => step.Name, step => step.Start, step => step.End);
 
         // Assert
-        act.Should().Throw<ArgumentException>().WithParameterName("source").WithMessage("*index 1*");
+        Should.Throw<ArgumentException>(act).ShouldSatisfyAllConditions(
+            thrown => thrown.ParamName.ShouldBe("source"),
+            thrown => thrown.Message.ShouldMatchWildcard("*index 1*"));
     }
 
     [Fact]
@@ -533,7 +535,7 @@ public sealed class EnumerableChartsTests
         Action act = () => runs.ToTimeline(run => run.Name, run => run.Start, run => run.End, 0);
 
         // Assert
-        act.Should().Throw<ArgumentOutOfRangeException>().WithParameterName("width");
+        Should.Throw<ArgumentOutOfRangeException>(act).ParamName.ShouldBe("width");
     }
 
     [Fact]
@@ -550,10 +552,10 @@ public sealed class EnumerableChartsTests
         Action endAct = () => steps.ToTimeline(step => step.Name, step => step.Start, (Func<Step, TimeSpan>)null!);
 
         // Assert
-        sourceAct.Should().Throw<ArgumentNullException>().WithParameterName("source");
-        labelAct.Should().Throw<ArgumentNullException>().WithParameterName("label");
-        startAct.Should().Throw<ArgumentNullException>().WithParameterName("start");
-        endAct.Should().Throw<ArgumentNullException>().WithParameterName("end");
+        Should.Throw<ArgumentNullException>(sourceAct).ParamName.ShouldBe("source");
+        Should.Throw<ArgumentNullException>(labelAct).ParamName.ShouldBe("label");
+        Should.Throw<ArgumentNullException>(startAct).ParamName.ShouldBe("start");
+        Should.Throw<ArgumentNullException>(endAct).ParamName.ShouldBe("end");
     }
 
     [Fact]
@@ -563,7 +565,7 @@ public sealed class EnumerableChartsTests
         string columns = new[] { "alpha", "beta", "gamma", "delta", "epsilon" }.ToColumns(20);
 
         // Assert
-        columns.Should().Be(Lines(
+        columns.ShouldBe(Lines(
             "alpha  delta",
             "beta   epsilon",
             "gamma"));
@@ -576,7 +578,7 @@ public sealed class EnumerableChartsTests
         string columns = new[] { "a", "bb", "c" }.ToColumns(20);
 
         // Assert
-        columns.Should().Be("a  bb  c");
+        columns.ShouldBe("a  bb  c");
     }
 
     [Fact]
@@ -586,7 +588,7 @@ public sealed class EnumerableChartsTests
         string columns = new[] { "a", "b", "c", "d", "e", "f" }.ToColumns(7);
 
         // Assert
-        columns.Should().Be(Lines(
+        columns.ShouldBe(Lines(
             "a  c  e",
             "b  d  f"));
     }
@@ -598,7 +600,7 @@ public sealed class EnumerableChartsTests
         string columns = new[] { "a", "bbb", "c" }.ToColumns(6);
 
         // Assert
-        columns.Should().Be(Lines(
+        columns.ShouldBe(Lines(
             "a    c",
             "bbb"));
     }
@@ -610,7 +612,7 @@ public sealed class EnumerableChartsTests
         string columns = new[] { "short", "averylongitem", "x" }.ToColumns(5);
 
         // Assert
-        columns.Should().Be(Lines(
+        columns.ShouldBe(Lines(
             "short",
             "averylongitem",
             "x"));
@@ -623,7 +625,7 @@ public sealed class EnumerableChartsTests
         string columns = new[] { null, "a\nb" }.ToColumns(20);
 
         // Assert
-        columns.Should().Be("  a b");
+        columns.ShouldBe("  a b");
     }
 
     [Fact]
@@ -633,7 +635,7 @@ public sealed class EnumerableChartsTests
         string columns = Array.Empty<string>().ToColumns(10);
 
         // Assert
-        columns.Should().BeEmpty();
+        columns.ShouldBeEmpty();
     }
 
     [Fact]
@@ -643,7 +645,7 @@ public sealed class EnumerableChartsTests
         Action act = () => new[] { "a" }.ToColumns(0);
 
         // Assert
-        act.Should().Throw<ArgumentOutOfRangeException>().WithParameterName("totalWidth");
+        Should.Throw<ArgumentOutOfRangeException>(act).ParamName.ShouldBe("totalWidth");
     }
 
     [Fact]
@@ -656,7 +658,7 @@ public sealed class EnumerableChartsTests
         Action act = () => source.ToColumns(10);
 
         // Assert
-        act.Should().Throw<ArgumentNullException>().WithParameterName("source");
+        Should.Throw<ArgumentNullException>(act).ParamName.ShouldBe("source");
     }
 
     [Fact]
@@ -666,7 +668,7 @@ public sealed class EnumerableChartsTests
         string histogram = new[] { 1L, 9L }.ToHistogram(2);
 
         // Assert
-        histogram.Should().Be(Lines(
+        histogram.ShouldBe(Lines(
             $"1 – 5  {new string('█', 40)}  1",
             $"5 – 9  {new string('█', 40)}  1"));
     }
@@ -681,7 +683,7 @@ public sealed class EnumerableChartsTests
         string histogram = values.ToHistogram(9, 1);
 
         // Assert
-        BucketCounts(histogram).Should().Equal(1, 0, 0, 0, 0, 0, 0, 1, 1);
+        BucketCounts(histogram).ShouldBe(new[] { 1, 0, 0, 0, 0, 0, 0, 1, 1 });
     }
 
     [Fact]
@@ -694,7 +696,7 @@ public sealed class EnumerableChartsTests
         string histogram = values.ToHistogram(8, 1);
 
         // Assert
-        BucketCounts(histogram).Should().Equal(1, 0, 0, 0, 0, 0, 1, 1);
+        BucketCounts(histogram).ShouldBe(new[] { 1, 0, 0, 0, 0, 0, 1, 1 });
     }
 
     private static string Lines(params string[] lines)

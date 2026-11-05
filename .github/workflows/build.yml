@@ -75,11 +75,13 @@ jobs:
       - name: Build
         run: dotnet build --configuration Release --no-restore
 
+      # global.json runs dotnet test on Microsoft.Testing.Platform (xUnit v3): an xUnit TRX report
+      # and Cobertura coverage from Microsoft.Testing.Extensions.CodeCoverage.
       - name: Test
         run: >
           dotnet test --configuration Release --no-build
-          --logger "trx;LogFilePrefix=results"
-          --collect "XPlat Code Coverage"
+          --report-xunit-trx
+          --coverage --coverage-output-format cobertura
           --results-directory ./TestResults
 
       # One package is enough; the Ubuntu one is the one Publish ships.

@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
-using FluentAssertions;
+using System.Linq;
+using Shouldly;
 using Xunit;
 
 namespace Masterly.Extensions.Core.UnitTests.Strings;
@@ -14,7 +15,7 @@ public sealed class StringKeyValueTests
         IReadOnlyDictionary<string, string> result = "Server = db ; Database=app;".ParseKeyValuePairs();
 
         // Assert
-        result.Should().Equal(new Dictionary<string, string> { ["Server"] = "db", ["Database"] = "app" });
+        result.ShouldBe(new Dictionary<string, string> { ["Server"] = "db", ["Database"] = "app" });
     }
 
     [Fact]
@@ -24,7 +25,7 @@ public sealed class StringKeyValueTests
         IReadOnlyDictionary<string, string> result = "Server=db".ParseKeyValuePairs();
 
         // Assert
-        result["SERVER"].Should().Be("db");
+        result["SERVER"].ShouldBe("db");
     }
 
     [Fact]
@@ -34,7 +35,7 @@ public sealed class StringKeyValueTests
         IReadOnlyDictionary<string, string> result = "Trusted_Connection;Server=db".ParseKeyValuePairs();
 
         // Assert
-        result["Trusted_Connection"].Should().BeEmpty();
+        result["Trusted_Connection"].ShouldBeEmpty();
     }
 
     [Fact]
@@ -44,8 +45,8 @@ public sealed class StringKeyValueTests
         IReadOnlyDictionary<string, string> result = "a=1;A=2".ParseKeyValuePairs();
 
         // Assert
-        result.Should().HaveCount(1);
-        result["a"].Should().Be("2");
+        result.Count().ShouldBe(1);
+        result["a"].ShouldBe("2");
     }
 
     [Fact]
@@ -55,7 +56,7 @@ public sealed class StringKeyValueTests
         IReadOnlyDictionary<string, string> result = "Password=a=b=c".ParseKeyValuePairs();
 
         // Assert
-        result["Password"].Should().Be("a=b=c");
+        result["Password"].ShouldBe("a=b=c");
     }
 
     [Fact]
@@ -66,8 +67,8 @@ public sealed class StringKeyValueTests
         IReadOnlyDictionary<string, string> separators = ";; ;".ParseKeyValuePairs();
 
         // Assert
-        empty.Should().BeEmpty();
-        separators.Should().BeEmpty();
+        empty.ShouldBeEmpty();
+        separators.ShouldBeEmpty();
     }
 
     [Fact]
@@ -77,7 +78,7 @@ public sealed class StringKeyValueTests
         IReadOnlyDictionary<string, string> result = "a:1, b:2".ParseKeyValuePairs(',', ':');
 
         // Assert
-        result.Should().Equal(new Dictionary<string, string> { ["a"] = "1", ["b"] = "2" });
+        result.ShouldBe(new Dictionary<string, string> { ["a"] = "1", ["b"] = "2" });
     }
 
     [Fact]
@@ -87,7 +88,7 @@ public sealed class StringKeyValueTests
         Action act = () => "=value".ParseKeyValuePairs();
 
         // Assert
-        act.Should().Throw<FormatException>();
+        Should.Throw<FormatException>(act);
     }
 
     [Fact]
@@ -97,7 +98,7 @@ public sealed class StringKeyValueTests
         Action act = () => "a=1".ParseKeyValuePairs('=', '=');
 
         // Assert
-        act.Should().Throw<ArgumentException>().WithParameterName("keyValueSeparator");
+        Should.Throw<ArgumentException>(act).ParamName.ShouldBe("keyValueSeparator");
     }
 
     [Fact]
@@ -110,6 +111,6 @@ public sealed class StringKeyValueTests
         Action act = () => text.ParseKeyValuePairs();
 
         // Assert
-        act.Should().Throw<ArgumentNullException>().WithParameterName("text");
+        Should.Throw<ArgumentNullException>(act).ParamName.ShouldBe("text");
     }
 }

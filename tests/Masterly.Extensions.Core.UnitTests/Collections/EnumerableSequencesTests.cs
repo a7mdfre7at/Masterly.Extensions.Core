@@ -2,7 +2,7 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
-using FluentAssertions;
+using Shouldly;
 using Xunit;
 
 namespace Masterly.Extensions.Core.UnitTests.Collections;
@@ -16,7 +16,7 @@ public sealed class EnumerableSequencesTests
         IEnumerable<int> result = new[] { 1, 2, 3, 4 }.Scan((sum, item) => sum + item);
 
         // Assert
-        result.Should().Equal(1, 3, 6, 10);
+        result.ShouldBe(new[] { 1, 3, 6, 10 });
     }
 
     [Fact]
@@ -26,7 +26,7 @@ public sealed class EnumerableSequencesTests
         IEnumerable<int> result = new[] { 7 }.Scan((sum, item) => sum + item);
 
         // Assert
-        result.Should().Equal(7);
+        result.ShouldBe(new[] { 7 });
     }
 
     [Fact]
@@ -36,7 +36,7 @@ public sealed class EnumerableSequencesTests
         IEnumerable<int> result = Array.Empty<int>().Scan((sum, item) => sum + item);
 
         // Assert
-        result.Should().BeEmpty();
+        result.ShouldBeEmpty();
     }
 
     [Fact]
@@ -46,7 +46,7 @@ public sealed class EnumerableSequencesTests
         IEnumerable<int> result = new[] { 3, 1, 4, 1, 5 }.Scan(Math.Max);
 
         // Assert
-        result.Should().Equal(3, 3, 4, 4, 5);
+        result.ShouldBe(new[] { 3, 3, 4, 4, 5 });
     }
 
     [Fact]
@@ -59,7 +59,7 @@ public sealed class EnumerableSequencesTests
         Action act = () => source.Scan((sum, item) => sum + item);
 
         // Assert
-        act.Should().Throw<ArgumentNullException>().WithParameterName("source");
+        Should.Throw<ArgumentNullException>(act).ParamName.ShouldBe("source");
     }
 
     [Fact]
@@ -72,7 +72,7 @@ public sealed class EnumerableSequencesTests
         Action act = () => new[] { 1 }.Scan(accumulator);
 
         // Assert
-        act.Should().Throw<ArgumentNullException>().WithParameterName("accumulator");
+        Should.Throw<ArgumentNullException>(act).ParamName.ShouldBe("accumulator");
     }
 
     [Fact]
@@ -82,7 +82,7 @@ public sealed class EnumerableSequencesTests
         IEnumerable<int> result = new[] { 1, 2, 3 }.Scan(10, (sum, item) => sum + item);
 
         // Assert
-        result.Should().Equal(11, 13, 16);
+        result.ShouldBe(new[] { 11, 13, 16 });
     }
 
     [Fact]
@@ -92,7 +92,7 @@ public sealed class EnumerableSequencesTests
         IEnumerable<string> result = new[] { 'a', 'b', 'c' }.Scan(string.Empty, (text, letter) => $"{text}{letter}");
 
         // Assert
-        result.Should().Equal("a", "ab", "abc");
+        result.ShouldBe(new[] { "a", "ab", "abc" });
     }
 
     [Fact]
@@ -102,7 +102,7 @@ public sealed class EnumerableSequencesTests
         IEnumerable<decimal> result = Array.Empty<decimal>().Scan(100m, (balance, amount) => balance + amount);
 
         // Assert
-        result.Should().BeEmpty();
+        result.ShouldBeEmpty();
     }
 
     [Fact]
@@ -115,7 +115,7 @@ public sealed class EnumerableSequencesTests
         Action act = () => source.Scan(0, (sum, item) => sum + item);
 
         // Assert
-        act.Should().Throw<ArgumentNullException>().WithParameterName("source");
+        Should.Throw<ArgumentNullException>(act).ParamName.ShouldBe("source");
     }
 
     [Fact]
@@ -128,7 +128,7 @@ public sealed class EnumerableSequencesTests
         Action act = () => new[] { 1 }.Scan(0L, accumulator);
 
         // Assert
-        act.Should().Throw<ArgumentNullException>().WithParameterName("accumulator");
+        Should.Throw<ArgumentNullException>(act).ParamName.ShouldBe("accumulator");
     }
 
     [Fact]
@@ -138,10 +138,10 @@ public sealed class EnumerableSequencesTests
         List<IReadOnlyList<int>> result = new[] { 1, 2, 3, 4, 5 }.Window(3).ToList();
 
         // Assert
-        result.Should().HaveCount(3);
-        result[0].Should().Equal(1, 2, 3);
-        result[1].Should().Equal(2, 3, 4);
-        result[2].Should().Equal(3, 4, 5);
+        result.Count().ShouldBe(3);
+        result[0].ShouldBe(new[] { 1, 2, 3 });
+        result[1].ShouldBe(new[] { 2, 3, 4 });
+        result[2].ShouldBe(new[] { 3, 4, 5 });
     }
 
     [Fact]
@@ -151,9 +151,9 @@ public sealed class EnumerableSequencesTests
         List<IReadOnlyList<int>> result = new[] { 1, 2 }.Window(1).ToList();
 
         // Assert
-        result.Should().HaveCount(2);
-        result[0].Should().Equal(1);
-        result[1].Should().Equal(2);
+        result.Count().ShouldBe(2);
+        result[0].ShouldBe(new[] { 1 });
+        result[1].ShouldBe(new[] { 2 });
     }
 
     [Fact]
@@ -163,7 +163,7 @@ public sealed class EnumerableSequencesTests
         List<IReadOnlyList<int>> result = new[] { 1, 2, 3 }.Window(3).ToList();
 
         // Assert
-        result.Should().ContainSingle().Which.Should().Equal(1, 2, 3);
+        result.ShouldHaveSingleItem().ShouldBe(new[] { 1, 2, 3 });
     }
 
     [Fact]
@@ -173,7 +173,7 @@ public sealed class EnumerableSequencesTests
         IEnumerable<IReadOnlyList<int>> result = new[] { 1, 2 }.Window(3);
 
         // Assert
-        result.Should().BeEmpty();
+        result.ShouldBeEmpty();
     }
 
     [Fact]
@@ -183,10 +183,10 @@ public sealed class EnumerableSequencesTests
         List<IReadOnlyList<int>> result = new[] { 1, 2, 3, 4 }.Window(2).ToList();
 
         // Assert
-        result[0].Should().NotBeSameAs(result[1]);
-        result[0].Should().Equal(1, 2);
-        result[1].Should().Equal(2, 3);
-        result[2].Should().Equal(3, 4);
+        result[0].ShouldNotBeSameAs(result[1]);
+        result[0].ShouldBe(new[] { 1, 2 });
+        result[1].ShouldBe(new[] { 2, 3 });
+        result[2].ShouldBe(new[] { 3, 4 });
     }
 
     [Fact]
@@ -196,7 +196,7 @@ public sealed class EnumerableSequencesTests
         IEnumerable<double> result = new[] { 2.0, 4.0, 6.0, 8.0 }.Window(2).Select(window => window.Average());
 
         // Assert
-        result.Should().Equal(3.0, 5.0, 7.0);
+        result.ShouldBe(new[] { 3.0, 5.0, 7.0 });
     }
 
     [Theory]
@@ -208,7 +208,7 @@ public sealed class EnumerableSequencesTests
         Action act = () => new[] { 1, 2 }.Window(size);
 
         // Assert
-        act.Should().Throw<ArgumentOutOfRangeException>().WithParameterName("size");
+        Should.Throw<ArgumentOutOfRangeException>(act).ParamName.ShouldBe("size");
     }
 
     [Fact]
@@ -221,7 +221,7 @@ public sealed class EnumerableSequencesTests
         Action act = () => source.Window(2);
 
         // Assert
-        act.Should().Throw<ArgumentNullException>().WithParameterName("source");
+        Should.Throw<ArgumentNullException>(act).ParamName.ShouldBe("source");
     }
 
     [Fact]
@@ -231,7 +231,7 @@ public sealed class EnumerableSequencesTests
         IEnumerable<int> result = new[] { 1, 1, 2, 2, 2, 1 }.DistinctUntilChanged();
 
         // Assert
-        result.Should().Equal(1, 2, 1);
+        result.ShouldBe(new[] { 1, 2, 1 });
     }
 
     [Fact]
@@ -241,7 +241,7 @@ public sealed class EnumerableSequencesTests
         IEnumerable<int> result = Array.Empty<int>().DistinctUntilChanged();
 
         // Assert
-        result.Should().BeEmpty();
+        result.ShouldBeEmpty();
     }
 
     [Fact]
@@ -251,7 +251,7 @@ public sealed class EnumerableSequencesTests
         IEnumerable<string?> result = new[] { null, null, "a", null, null, "b" }.DistinctUntilChanged();
 
         // Assert
-        result.Should().Equal(null, "a", null, "b");
+        result.ShouldBe(new[] { null, "a", null, "b" });
     }
 
     [Fact]
@@ -261,7 +261,7 @@ public sealed class EnumerableSequencesTests
         IEnumerable<int> result = new[] { 0, 0, 1 }.DistinctUntilChanged();
 
         // Assert
-        result.Should().Equal(0, 1);
+        result.ShouldBe(new[] { 0, 1 });
     }
 
     [Fact]
@@ -274,7 +274,7 @@ public sealed class EnumerableSequencesTests
         Action act = () => source.DistinctUntilChanged();
 
         // Assert
-        act.Should().Throw<ArgumentNullException>().WithParameterName("source");
+        Should.Throw<ArgumentNullException>(act).ParamName.ShouldBe("source");
     }
 
     [Fact]
@@ -287,7 +287,7 @@ public sealed class EnumerableSequencesTests
         IEnumerable<int> result = events.DistinctUntilChanged(item => item.Status).Select(item => item.Id);
 
         // Assert
-        result.Should().Equal(1, 3, 4);
+        result.ShouldBe(new[] { 1, 3, 4 });
     }
 
     [Fact]
@@ -298,7 +298,7 @@ public sealed class EnumerableSequencesTests
             .DistinctUntilChanged(item => item, StringComparer.OrdinalIgnoreCase);
 
         // Assert
-        result.Should().Equal("a", "b", "a");
+        result.ShouldBe(new[] { "a", "b", "a" });
     }
 
     [Fact]
@@ -308,7 +308,7 @@ public sealed class EnumerableSequencesTests
         IEnumerable<string> result = new[] { "a", "A", "A" }.DistinctUntilChanged(item => item, comparer: null);
 
         // Assert
-        result.Should().Equal("a", "A");
+        result.ShouldBe(new[] { "a", "A" });
     }
 
     [Fact]
@@ -321,7 +321,7 @@ public sealed class EnumerableSequencesTests
         IEnumerable<string?> result = source.DistinctUntilChanged(item => item, StringComparer.OrdinalIgnoreCase);
 
         // Assert
-        result.Should().Equal("x", null, "y");
+        result.ShouldBe(new[] { "x", null, "y" });
     }
 
     [Fact]
@@ -334,7 +334,7 @@ public sealed class EnumerableSequencesTests
         Action act = () => source.DistinctUntilChanged(item => item.Length);
 
         // Assert
-        act.Should().Throw<ArgumentNullException>().WithParameterName("source");
+        Should.Throw<ArgumentNullException>(act).ParamName.ShouldBe("source");
     }
 
     [Fact]
@@ -347,7 +347,7 @@ public sealed class EnumerableSequencesTests
         Action act = () => new[] { "a" }.DistinctUntilChanged(keySelector);
 
         // Assert
-        act.Should().Throw<ArgumentNullException>().WithParameterName("keySelector");
+        Should.Throw<ArgumentNullException>(act).ParamName.ShouldBe("keySelector");
     }
 
     [Fact]
@@ -357,7 +357,7 @@ public sealed class EnumerableSequencesTests
         IEnumerable<(int First, string Second)> result = new[] { 1, 2 }.CartesianProduct(new[] { "a", "b" });
 
         // Assert
-        result.Should().Equal((1, "a"), (1, "b"), (2, "a"), (2, "b"));
+        result.ShouldBe(new[] { (1, "a"), (1, "b"), (2, "a"), (2, "b") });
     }
 
     [Fact]
@@ -367,7 +367,7 @@ public sealed class EnumerableSequencesTests
         IEnumerable<(int First, string Second)> result = Array.Empty<int>().CartesianProduct(new[] { "a" });
 
         // Assert
-        result.Should().BeEmpty();
+        result.ShouldBeEmpty();
     }
 
     [Fact]
@@ -377,7 +377,7 @@ public sealed class EnumerableSequencesTests
         IEnumerable<(int First, string Second)> result = new[] { 1, 2 }.CartesianProduct(Array.Empty<string>());
 
         // Assert
-        result.Should().BeEmpty();
+        result.ShouldBeEmpty();
     }
 
     [Fact]
@@ -390,8 +390,8 @@ public sealed class EnumerableSequencesTests
         List<(int First, string Second)> result = new[] { 1, 2, 3 }.CartesianProduct(other).ToList();
 
         // Assert
-        result.Should().HaveCount(6);
-        other.EnumerationCount.Should().Be(1);
+        result.Count().ShouldBe(6);
+        other.EnumerationCount.ShouldBe(1);
     }
 
     [Fact]
@@ -404,7 +404,7 @@ public sealed class EnumerableSequencesTests
         Action act = () => source.CartesianProduct(new[] { "a" });
 
         // Assert
-        act.Should().Throw<ArgumentNullException>().WithParameterName("source");
+        Should.Throw<ArgumentNullException>(act).ParamName.ShouldBe("source");
     }
 
     [Fact]
@@ -417,7 +417,7 @@ public sealed class EnumerableSequencesTests
         Action act = () => new[] { 1 }.CartesianProduct(other);
 
         // Assert
-        act.Should().Throw<ArgumentNullException>().WithParameterName("other");
+        Should.Throw<ArgumentNullException>(act).ParamName.ShouldBe("other");
     }
 
     [Fact]
@@ -429,7 +429,7 @@ public sealed class EnumerableSequencesTests
             (size, color) => $"{size}-{color}");
 
         // Assert
-        result.Should().Equal("S-Red", "S-Blue", "M-Red", "M-Blue");
+        result.ShouldBe(new[] { "S-Red", "S-Blue", "M-Red", "M-Blue" });
     }
 
     [Fact]
@@ -442,8 +442,8 @@ public sealed class EnumerableSequencesTests
         List<int> result = new[] { 1, 2, 3 }.CartesianProduct(other, (first, second) => first + second).ToList();
 
         // Assert
-        result.Should().Equal(11, 21, 12, 22, 13, 23);
-        other.EnumerationCount.Should().Be(1);
+        result.ShouldBe(new[] { 11, 21, 12, 22, 13, 23 });
+        other.EnumerationCount.ShouldBe(1);
     }
 
     [Fact]
@@ -456,7 +456,7 @@ public sealed class EnumerableSequencesTests
         Action act = () => source.CartesianProduct(new[] { 1 }, (first, second) => first + second);
 
         // Assert
-        act.Should().Throw<ArgumentNullException>().WithParameterName("source");
+        Should.Throw<ArgumentNullException>(act).ParamName.ShouldBe("source");
     }
 
     [Fact]
@@ -469,7 +469,7 @@ public sealed class EnumerableSequencesTests
         Action act = () => new[] { 1 }.CartesianProduct(other, (first, second) => first + second);
 
         // Assert
-        act.Should().Throw<ArgumentNullException>().WithParameterName("other");
+        Should.Throw<ArgumentNullException>(act).ParamName.ShouldBe("other");
     }
 
     [Fact]
@@ -482,7 +482,7 @@ public sealed class EnumerableSequencesTests
         Action act = () => new[] { 1 }.CartesianProduct(new[] { 2 }, resultSelector);
 
         // Assert
-        act.Should().Throw<ArgumentNullException>().WithParameterName("resultSelector");
+        Should.Throw<ArgumentNullException>(act).ParamName.ShouldBe("resultSelector");
     }
 
     [Fact]
@@ -495,7 +495,7 @@ public sealed class EnumerableSequencesTests
         string result = people.ToCsv();
 
         // Assert
-        result.Should().Be("Name,Age\r\nAnn,30\r\nBob,41\r\n");
+        result.ShouldBe("Name,Age\r\nAnn,30\r\nBob,41\r\n");
     }
 
     [Fact]
@@ -505,7 +505,7 @@ public sealed class EnumerableSequencesTests
         string result = Array.Empty<CsvPerson>().ToCsv();
 
         // Assert
-        result.Should().Be("Name,Age\r\n");
+        result.ShouldBe("Name,Age\r\n");
     }
 
     [Theory]
@@ -523,7 +523,7 @@ public sealed class EnumerableSequencesTests
         string result = people.ToCsv();
 
         // Assert
-        result.Should().Be($"Name,Age\r\n{expectedField},1\r\n");
+        result.ShouldBe($"Name,Age\r\n{expectedField},1\r\n");
     }
 
     [Fact]
@@ -536,7 +536,7 @@ public sealed class EnumerableSequencesTests
         string result = people.ToCsv(';');
 
         // Assert
-        result.Should().Be("Name;Age\r\n\"a;b\";1\r\nc,d;2\r\n");
+        result.ShouldBe("Name;Age\r\n\"a;b\";1\r\nc,d;2\r\n");
     }
 
     [Fact]
@@ -550,7 +550,7 @@ public sealed class EnumerableSequencesTests
         string result = rows.ToCsv();
 
         // Assert
-        result.Should().Be("Price,Ratio,TakenAt\r\n1234.5,0.25,2024-05-17T10:30:00.0000000\r\n");
+        result.ShouldBe("Price,Ratio,TakenAt\r\n1234.5,0.25,2024-05-17T10:30:00.0000000\r\n");
     }
 
     [Fact]
@@ -563,7 +563,7 @@ public sealed class EnumerableSequencesTests
         string result = rows.ToCsv();
 
         // Assert
-        result.Should().EndWith(",2024-01-02T03:04:05.0000000Z\r\n");
+        result.ShouldEndWith(",2024-01-02T03:04:05.0000000Z\r\n", Case.Sensitive);
     }
 
     [Fact]
@@ -576,7 +576,7 @@ public sealed class EnumerableSequencesTests
         string result = people.ToCsv();
 
         // Assert
-        result.Should().Be("Name,Age\r\n,5\r\n");
+        result.ShouldBe("Name,Age\r\n,5\r\n");
     }
 
     [Theory]
@@ -597,7 +597,7 @@ public sealed class EnumerableSequencesTests
         string result = people.ToCsv();
 
         // Assert
-        result.Should().Be($"Name,Age\r\n{expectedField},1\r\n");
+        result.ShouldBe($"Name,Age\r\n{expectedField},1\r\n");
     }
 
     [Fact]
@@ -610,7 +610,7 @@ public sealed class EnumerableSequencesTests
         string result = rows.ToCsv();
 
         // Assert
-        result.Should().Be("Price,Ratio,TakenAt\r\n-3,-0.5,2024-01-01T00:00:00.0000000\r\n");
+        result.ShouldBe("Price,Ratio,TakenAt\r\n-3,-0.5,2024-01-01T00:00:00.0000000\r\n");
     }
 
     [Fact]
@@ -623,7 +623,7 @@ public sealed class EnumerableSequencesTests
         string result = people.ToCsv(protectFormulas: false);
 
         // Assert
-        result.Should().Be("Name,Age\r\n=SUM(A1),1\r\n");
+        result.ShouldBe("Name,Age\r\n=SUM(A1),1\r\n");
     }
 
     [Fact]
@@ -636,7 +636,7 @@ public sealed class EnumerableSequencesTests
         string result = rows.ToCsv();
 
         // Assert
-        result.Should().Be("IsActive\r\ntrue\r\nfalse\r\n");
+        result.ShouldBe("IsActive\r\ntrue\r\nfalse\r\n");
     }
 
     [Fact]
@@ -649,7 +649,7 @@ public sealed class EnumerableSequencesTests
         Action act = () => source.ToCsv();
 
         // Assert
-        act.Should().Throw<ArgumentNullException>().WithParameterName("source");
+        Should.Throw<ArgumentNullException>(act).ParamName.ShouldBe("source");
     }
 
     [Fact]
@@ -659,7 +659,7 @@ public sealed class EnumerableSequencesTests
         IEnumerable<int> result = 1.Iterate(number => number * 2).Take(5);
 
         // Assert
-        result.Should().Equal(1, 2, 4, 8, 16);
+        result.ShouldBe(new[] { 1, 2, 4, 8, 16 });
     }
 
     [Fact]
@@ -677,8 +677,8 @@ public sealed class EnumerableSequencesTests
         List<int> result = 10.Iterate(next).Take(1).ToList();
 
         // Assert
-        result.Should().Equal(10);
-        calls.Should().Be(0);
+        result.ShouldBe(new[] { 10 });
+        calls.ShouldBe(0);
     }
 
     [Fact]
@@ -688,7 +688,7 @@ public sealed class EnumerableSequencesTests
         IEnumerable<int> result = 1.Iterate(number => number * 3).TakeWhile(number => number < 100);
 
         // Assert
-        result.Should().Equal(1, 3, 9, 27, 81);
+        result.ShouldBe(new[] { 1, 3, 9, 27, 81 });
     }
 
     [Fact]
@@ -702,11 +702,10 @@ public sealed class EnumerableSequencesTests
         IEnumerable<DateTime> result = start.Iterate(date => date.AddMonths(1)).TakeWhile(date => date <= end);
 
         // Assert
-        result.Should().Equal(
-            new DateTime(2024, 1, 31),
+        result.ShouldBe(new[] { new DateTime(2024, 1, 31),
             new DateTime(2024, 2, 29),
             new DateTime(2024, 3, 29),
-            new DateTime(2024, 4, 29));
+            new DateTime(2024, 4, 29) });
     }
 
     [Fact]
@@ -724,8 +723,8 @@ public sealed class EnumerableSequencesTests
         IEnumerable<int> result = 0.Iterate(next);
 
         // Assert
-        result.Should().NotBeNull();
-        calls.Should().Be(0);
+        result.ShouldNotBeNull();
+        calls.ShouldBe(0);
     }
 
     [Fact]
@@ -743,8 +742,8 @@ public sealed class EnumerableSequencesTests
         List<int> result = 0.Iterate(next).Take(5).ToList();
 
         // Assert
-        result.Should().Equal(0, 1, 2, 3, 4);
-        calls.Should().Be(4);
+        result.ShouldBe(new[] { 0, 1, 2, 3, 4 });
+        calls.ShouldBe(4);
     }
 
     [Fact]
@@ -754,7 +753,7 @@ public sealed class EnumerableSequencesTests
         IEnumerable<string?> result = "a".Iterate<string?>(_ => null).Take(3);
 
         // Assert
-        result.Should().Equal("a", null, null);
+        result.ShouldBe(new[] { "a", null, null });
     }
 
     [Fact]
@@ -767,7 +766,7 @@ public sealed class EnumerableSequencesTests
         Action act = () => 1.Iterate(next);
 
         // Assert
-        act.Should().Throw<ArgumentNullException>().WithParameterName("next");
+        Should.Throw<ArgumentNullException>(act).ParamName.ShouldBe("next");
     }
 
     private sealed record CsvPerson(string? Name, int Age);

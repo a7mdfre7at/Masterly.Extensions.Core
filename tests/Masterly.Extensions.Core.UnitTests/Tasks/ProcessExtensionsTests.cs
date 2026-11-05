@@ -2,7 +2,7 @@ using System;
 using System.Diagnostics;
 using System.Threading;
 using System.Threading.Tasks;
-using FluentAssertions;
+using Shouldly;
 using Xunit;
 
 namespace Masterly.Extensions.Core.UnitTests.Tasks;
@@ -21,8 +21,8 @@ public sealed class ProcessExtensionsTests
         int exitCode = await process;
 
         // Assert
-        exitCode.Should().Be(0);
-        process.HasExited.Should().BeTrue();
+        exitCode.ShouldBe(0);
+        process.HasExited.ShouldBeTrue();
     }
 
     [Fact]
@@ -35,8 +35,8 @@ public sealed class ProcessExtensionsTests
         int exitCode = await process;
 
         // Assert
-        exitCode.Should().NotBe(0);
-        exitCode.Should().Be(process.ExitCode);
+        exitCode.ShouldNotBe(0);
+        exitCode.ShouldBe(process.ExitCode);
     }
 
     [Fact]
@@ -49,7 +49,7 @@ public sealed class ProcessExtensionsTests
         Func<Task> act = async () => await process;
 
         // Assert
-        await act.Should().ThrowAsync<ArgumentNullException>().WithParameterName("process");
+        (await Should.ThrowAsync<ArgumentNullException>(act)).ParamName.ShouldBe("process");
     }
 
     [Fact]
@@ -63,7 +63,7 @@ public sealed class ProcessExtensionsTests
         int exitCode = await process.WaitForExitCodeAsync(timeout.Token);
 
         // Assert
-        exitCode.Should().Be(0);
+        exitCode.ShouldBe(0);
     }
 
     [Fact]
@@ -77,7 +77,7 @@ public sealed class ProcessExtensionsTests
         int exitCode = await process.WaitForExitCodeAsync(CancellationToken.None);
 
         // Assert
-        exitCode.Should().Be(0);
+        exitCode.ShouldBe(0);
     }
 
     [Fact]
@@ -90,7 +90,7 @@ public sealed class ProcessExtensionsTests
         Action act = () => process.WaitForExitCodeAsync(CancellationToken.None);
 
         // Assert
-        act.Should().Throw<ArgumentNullException>().WithParameterName("process");
+        Should.Throw<ArgumentNullException>(act).ParamName.ShouldBe("process");
     }
 
     [Fact]
@@ -106,7 +106,7 @@ public sealed class ProcessExtensionsTests
         Func<Task> act = () => running.Process.WaitForExitCodeAsync(cancelled);
 
         // Assert
-        await act.Should().ThrowAsync<OperationCanceledException>();
+        await Should.ThrowAsync<OperationCanceledException>(act);
     }
 
     [Fact]
@@ -120,8 +120,8 @@ public sealed class ProcessExtensionsTests
         Func<Task> act = () => running.Process.WaitForExitCodeAsync(cancellation.Token);
 
         // Assert
-        await act.Should().ThrowAsync<OperationCanceledException>();
-        running.Process.HasExited.Should().BeFalse();
+        await Should.ThrowAsync<OperationCanceledException>(act);
+        running.Process.HasExited.ShouldBeFalse();
     }
 
     [Fact]
@@ -137,8 +137,8 @@ public sealed class ProcessExtensionsTests
         int exitCode = await wait;
 
         // Assert
-        exitCode.Should().Be(running.Process.ExitCode);
-        running.Process.HasExited.Should().BeTrue();
+        exitCode.ShouldBe(running.Process.ExitCode);
+        running.Process.HasExited.ShouldBeTrue();
     }
 
     private static Process StartDotnet(string arguments)

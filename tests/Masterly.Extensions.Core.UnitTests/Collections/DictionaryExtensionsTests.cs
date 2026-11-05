@@ -2,7 +2,7 @@ using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Globalization;
-using FluentAssertions;
+using Shouldly;
 using Xunit;
 
 namespace Masterly.Extensions.Core.UnitTests.Collections;
@@ -57,11 +57,11 @@ public sealed class DictionaryExtensionsTests
         Settings result = source.ToObject<Settings>();
 
         // Assert
-        result.Name.Should().Be("app");
-        result.Count.Should().Be(42);
-        result.Day.Should().Be(DayOfWeek.Monday);
-        result.Optional.Should().Be(7);
-        result.Id.Should().Be(new Guid("7c9e6679-7425-40de-944b-e07fc1f90ae7"));
+        result.Name.ShouldBe("app");
+        result.Count.ShouldBe(42);
+        result.Day.ShouldBe(DayOfWeek.Monday);
+        result.Optional.ShouldBe(7);
+        result.Id.ShouldBe(new Guid("7c9e6679-7425-40de-944b-e07fc1f90ae7"));
     }
 
     [Fact]
@@ -80,8 +80,8 @@ public sealed class DictionaryExtensionsTests
         Settings result = source.ToObject<Settings>();
 
         // Assert
-        result.Count.Should().Be(3);
-        result.ReadOnly.Should().Be("fixed");
+        result.Count.ShouldBe(3);
+        result.ReadOnly.ShouldBe("fixed");
     }
 
     [Fact]
@@ -94,7 +94,7 @@ public sealed class DictionaryExtensionsTests
         Settings result = source.ToObject<Settings>();
 
         // Assert
-        result.Optional.Should().BeNull();
+        result.Optional.ShouldBeNull();
     }
 
     [Fact]
@@ -107,7 +107,7 @@ public sealed class DictionaryExtensionsTests
         Action act = () => source.ToObject<Settings>();
 
         // Assert
-        act.Should().Throw<InvalidCastException>();
+        Should.Throw<InvalidCastException>(act);
     }
 
     [Fact]
@@ -120,7 +120,7 @@ public sealed class DictionaryExtensionsTests
         Action act = () => source.ToObject<Settings>();
 
         // Assert
-        act.Should().Throw<InvalidCastException>();
+        Should.Throw<InvalidCastException>(act);
     }
 
     [Fact]
@@ -133,7 +133,7 @@ public sealed class DictionaryExtensionsTests
         Action act = () => source.ToObject<Settings>();
 
         // Assert
-        act.Should().Throw<ArgumentNullException>().WithParameterName("source");
+        Should.Throw<ArgumentNullException>(act).ParamName.ShouldBe("source");
     }
 
     [Fact]
@@ -146,7 +146,7 @@ public sealed class DictionaryExtensionsTests
         string result = source.ToQueryString();
 
         // Assert
-        result.Should().Be("q=a%26b%3Dc%20d");
+        result.ShouldBe("q=a%26b%3Dc%20d");
     }
 
     [Fact]
@@ -165,7 +165,7 @@ public sealed class DictionaryExtensionsTests
         string result = source.ToQueryString();
 
         // Assert
-        result.Should().Be("price=1.5&ratio=0.25&count=1000");
+        result.ShouldBe("price=1.5&ratio=0.25&count=1000");
     }
 
     [Fact]
@@ -181,7 +181,7 @@ public sealed class DictionaryExtensionsTests
         string result = source.ToQueryString();
 
         // Assert
-        result.Should().Be("at=2024-01-02T03%3A04%3A05.0000000Z");
+        result.ShouldBe("at=2024-01-02T03%3A04%3A05.0000000Z");
     }
 
     [Fact]
@@ -197,7 +197,7 @@ public sealed class DictionaryExtensionsTests
         string result = source.ToQueryString();
 
         // Assert
-        result.Should().Be("at=2024-01-02T03%3A04%3A05.0000000%2B02%3A00");
+        result.ShouldBe("at=2024-01-02T03%3A04%3A05.0000000%2B02%3A00");
     }
 
     [Fact]
@@ -216,7 +216,7 @@ public sealed class DictionaryExtensionsTests
         string result = source.ToQueryString();
 
         // Assert
-        result.Should().Be("active=true&missing=&day=Friday&my%20key=v");
+        result.ShouldBe("active=true&missing=&day=Friday&my%20key=v");
     }
 
     [Fact]
@@ -229,7 +229,7 @@ public sealed class DictionaryExtensionsTests
         string result = source.ToQueryString();
 
         // Assert
-        result.Should().Be("d=2026-11-04");
+        result.ShouldBe("d=2026-11-04");
     }
 
     [Fact]
@@ -242,7 +242,7 @@ public sealed class DictionaryExtensionsTests
         string result = source.ToQueryString();
 
         // Assert
-        result.Should().Be("t=14%3A30%3A45.123");
+        result.ShouldBe("t=14%3A30%3A45.123");
     }
 
     [Fact]
@@ -255,7 +255,7 @@ public sealed class DictionaryExtensionsTests
         string result = source.ToQueryString();
 
         // Assert
-        result.Should().Be("t=14%3A30%3A00");
+        result.ShouldBe("t=14%3A30%3A00");
     }
 
     [Fact]
@@ -271,7 +271,7 @@ public sealed class DictionaryExtensionsTests
         string result = source.ToQueryString();
 
         // Assert
-        result.Should().Be("ids=1&ids=2");
+        result.ShouldBe("ids=1&ids=2");
     }
 
     [Fact]
@@ -287,7 +287,9 @@ public sealed class DictionaryExtensionsTests
         Action act = () => source.ToQueryString();
 
         // Assert
-        act.Should().Throw<ArgumentException>().WithParameterName("source").WithMessage("*'matrix'*");
+        Should.Throw<ArgumentException>(act).ShouldSatisfyAllConditions(
+            thrown => thrown.ParamName.ShouldBe("source"),
+            thrown => thrown.Message.ShouldMatchWildcard("*'matrix'*"));
     }
 
     [Fact]
@@ -303,7 +305,7 @@ public sealed class DictionaryExtensionsTests
         string result = source.ToQueryString();
 
         // Assert
-        result.Should().Be("tags=a%20b&tags=c");
+        result.ShouldBe("tags=a%20b&tags=c");
     }
 
     [Fact]
@@ -320,7 +322,7 @@ public sealed class DictionaryExtensionsTests
         string result = source.ToQueryString();
 
         // Assert
-        result.Should().Be("amount=1%2C5");
+        result.ShouldBe("amount=1%2C5");
     }
 
     [Fact]
@@ -333,7 +335,7 @@ public sealed class DictionaryExtensionsTests
         string result = source.ToQueryString();
 
         // Assert
-        result.Should().BeEmpty();
+        result.ShouldBeEmpty();
     }
 
     [Fact]
@@ -346,7 +348,7 @@ public sealed class DictionaryExtensionsTests
         Action act = () => source.ToQueryString();
 
         // Assert
-        act.Should().Throw<ArgumentNullException>().WithParameterName("source");
+        Should.Throw<ArgumentNullException>(act).ParamName.ShouldBe("source");
     }
 
     [Fact]
@@ -359,8 +361,8 @@ public sealed class DictionaryExtensionsTests
         bool found = source.TryGetValue("count", out int value);
 
         // Assert
-        found.Should().BeTrue();
-        value.Should().Be(5);
+        found.ShouldBeTrue();
+        value.ShouldBe(5);
     }
 
     [Fact]
@@ -373,8 +375,8 @@ public sealed class DictionaryExtensionsTests
         bool found = source.TryGetValue("count", out int value);
 
         // Assert
-        found.Should().BeFalse();
-        value.Should().Be(0);
+        found.ShouldBeFalse();
+        value.ShouldBe(0);
     }
 
     [Fact]
@@ -387,8 +389,8 @@ public sealed class DictionaryExtensionsTests
         bool found = source.TryGetValue("missing", out string? value);
 
         // Assert
-        found.Should().BeFalse();
-        value.Should().BeNull();
+        found.ShouldBeFalse();
+        value.ShouldBeNull();
     }
 
     [Fact]
@@ -401,8 +403,8 @@ public sealed class DictionaryExtensionsTests
         bool found = source.TryGetValue("name", out string? value);
 
         // Assert
-        found.Should().BeFalse();
-        value.Should().BeNull();
+        found.ShouldBeFalse();
+        value.ShouldBeNull();
     }
 
     [Fact]
@@ -415,7 +417,7 @@ public sealed class DictionaryExtensionsTests
         Action act = () => source.TryGetValue("a", out int _);
 
         // Assert
-        act.Should().Throw<ArgumentNullException>().WithParameterName("source");
+        Should.Throw<ArgumentNullException>(act).ParamName.ShouldBe("source");
     }
 
     [Fact]
@@ -428,7 +430,7 @@ public sealed class DictionaryExtensionsTests
         Action act = () => source.TryGetValue(null!, out int _);
 
         // Assert
-        act.Should().Throw<ArgumentNullException>().WithParameterName("key");
+        Should.Throw<ArgumentNullException>(act).ParamName.ShouldBe("key");
     }
 
     [Fact]
@@ -441,7 +443,7 @@ public sealed class DictionaryExtensionsTests
         int result = source.GetOrDefault("a");
 
         // Assert
-        result.Should().Be(1);
+        result.ShouldBe(1);
     }
 
     [Fact]
@@ -454,7 +456,7 @@ public sealed class DictionaryExtensionsTests
         string? result = source.GetOrDefault("b");
 
         // Assert
-        result.Should().BeNull();
+        result.ShouldBeNull();
     }
 
     [Fact]
@@ -468,8 +470,8 @@ public sealed class DictionaryExtensionsTests
         int missing = source.GetOrDefault("b");
 
         // Assert
-        found.Should().Be(1);
-        missing.Should().Be(0);
+        found.ShouldBe(1);
+        missing.ShouldBe(0);
     }
 
     [Fact]
@@ -483,8 +485,8 @@ public sealed class DictionaryExtensionsTests
         int missing = source.GetOrDefault("b");
 
         // Assert
-        found.Should().Be(1);
-        missing.Should().Be(0);
+        found.ShouldBe(1);
+        missing.ShouldBe(0);
     }
 
     [Fact]
@@ -499,8 +501,8 @@ public sealed class DictionaryExtensionsTests
         int missing = source.GetOrDefault("b");
 
         // Assert
-        found.Should().Be(1);
-        missing.Should().Be(0);
+        found.ShouldBe(1);
+        missing.ShouldBe(0);
     }
 
     [Fact]
@@ -513,7 +515,7 @@ public sealed class DictionaryExtensionsTests
         Action act = () => source.GetOrDefault("a");
 
         // Assert
-        act.Should().Throw<ArgumentNullException>().WithParameterName("source");
+        Should.Throw<ArgumentNullException>(act).ParamName.ShouldBe("source");
     }
 
     [Fact]
@@ -526,7 +528,7 @@ public sealed class DictionaryExtensionsTests
         Action act = () => source.GetOrDefault("a");
 
         // Assert
-        act.Should().Throw<ArgumentNullException>().WithParameterName("source");
+        Should.Throw<ArgumentNullException>(act).ParamName.ShouldBe("source");
     }
 
     [Fact]
@@ -539,7 +541,7 @@ public sealed class DictionaryExtensionsTests
         Action act = () => source.GetOrDefault("a");
 
         // Assert
-        act.Should().Throw<ArgumentNullException>().WithParameterName("source");
+        Should.Throw<ArgumentNullException>(act).ParamName.ShouldBe("source");
     }
 
     [Fact]
@@ -552,7 +554,7 @@ public sealed class DictionaryExtensionsTests
         Action act = () => source.GetOrDefault("a");
 
         // Assert
-        act.Should().Throw<ArgumentNullException>().WithParameterName("source");
+        Should.Throw<ArgumentNullException>(act).ParamName.ShouldBe("source");
     }
 
     [Fact]
@@ -565,7 +567,7 @@ public sealed class DictionaryExtensionsTests
         Action act = () => source.GetOrDefault(null!);
 
         // Assert
-        act.Should().Throw<ArgumentNullException>().WithParameterName("key");
+        Should.Throw<ArgumentNullException>(act).ParamName.ShouldBe("key");
     }
 
     [Fact]
@@ -578,7 +580,7 @@ public sealed class DictionaryExtensionsTests
         Action act = () => source.GetOrDefault(null!);
 
         // Assert
-        act.Should().Throw<ArgumentNullException>().WithParameterName("key");
+        Should.Throw<ArgumentNullException>(act).ParamName.ShouldBe("key");
     }
 
     [Fact]
@@ -591,8 +593,8 @@ public sealed class DictionaryExtensionsTests
         int result = source.GetOrAdd("abc", key => key.Length);
 
         // Assert
-        result.Should().Be(3);
-        source.Should().Contain("abc", 3);
+        result.ShouldBe(3);
+        source.ShouldContainKeyAndValue("abc", 3);
     }
 
     [Fact]
@@ -606,8 +608,8 @@ public sealed class DictionaryExtensionsTests
         int result = source.GetOrAdd("abc", _ => ++factoryCalls);
 
         // Assert
-        result.Should().Be(10);
-        factoryCalls.Should().Be(0);
+        result.ShouldBe(10);
+        factoryCalls.ShouldBe(0);
     }
 
     [Fact]
@@ -621,8 +623,8 @@ public sealed class DictionaryExtensionsTests
         List<int> second = source.GetOrAdd("k", () => new List<int>());
 
         // Assert
-        second.Should().BeSameAs(first);
-        source.Should().ContainKey("k");
+        second.ShouldBeSameAs(first);
+        source.ShouldContainKey("k");
     }
 
     [Fact]
@@ -635,7 +637,7 @@ public sealed class DictionaryExtensionsTests
         Action act = () => source.GetOrAdd("k", (Func<string, int>)null!);
 
         // Assert
-        act.Should().Throw<ArgumentNullException>().WithParameterName("factory");
+        Should.Throw<ArgumentNullException>(act).ParamName.ShouldBe("factory");
     }
 
     [Fact]
@@ -648,7 +650,7 @@ public sealed class DictionaryExtensionsTests
         Action act = () => source.GetOrAdd("k", (Func<int>)null!);
 
         // Assert
-        act.Should().Throw<ArgumentNullException>().WithParameterName("factory");
+        Should.Throw<ArgumentNullException>(act).ParamName.ShouldBe("factory");
     }
 
     [Fact]
@@ -661,7 +663,7 @@ public sealed class DictionaryExtensionsTests
         Action act = () => source.GetOrAdd("k", () => 1);
 
         // Assert
-        act.Should().Throw<ArgumentNullException>().WithParameterName("source");
+        Should.Throw<ArgumentNullException>(act).ParamName.ShouldBe("source");
     }
 
     [Fact]
@@ -674,7 +676,7 @@ public sealed class DictionaryExtensionsTests
         Action act = () => source.GetOrAdd(null!, () => 1);
 
         // Assert
-        act.Should().Throw<ArgumentNullException>().WithParameterName("key");
+        Should.Throw<ArgumentNullException>(act).ParamName.ShouldBe("key");
     }
 
     [Fact]
@@ -688,9 +690,9 @@ public sealed class DictionaryExtensionsTests
         int existing = source.GetOrAdd("k", () => 99);
 
         // Assert
-        created.Should().Be(7);
-        existing.Should().Be(7);
-        source.Should().ContainSingle();
+        created.ShouldBe(7);
+        existing.ShouldBe(7);
+        source.ShouldHaveSingleItem();
     }
 
     [Fact]
@@ -703,7 +705,7 @@ public sealed class DictionaryExtensionsTests
         Action act = () => source.GetOrAdd("k", (Func<int>)null!);
 
         // Assert
-        act.Should().Throw<ArgumentNullException>().WithParameterName("factory");
+        Should.Throw<ArgumentNullException>(act).ParamName.ShouldBe("factory");
     }
 
     [Fact]
@@ -716,7 +718,7 @@ public sealed class DictionaryExtensionsTests
         Action act = () => source.GetOrAdd("k", () => 1);
 
         // Assert
-        act.Should().Throw<ArgumentNullException>().WithParameterName("source");
+        Should.Throw<ArgumentNullException>(act).ParamName.ShouldBe("source");
     }
 
     [Fact]
@@ -729,7 +731,7 @@ public sealed class DictionaryExtensionsTests
         Action act = () => source.GetOrAdd(null!, () => 1);
 
         // Assert
-        act.Should().Throw<ArgumentNullException>().WithParameterName("key");
+        Should.Throw<ArgumentNullException>(act).ParamName.ShouldBe("key");
     }
 
     [Fact]
@@ -743,12 +745,12 @@ public sealed class DictionaryExtensionsTests
         Dictionary<string, string> merged = defaults.Merge(user);
 
         // Assert
-        merged.Should().BeEquivalentTo(new Dictionary<string, string>
+        merged.ShouldBe(new Dictionary<string, string>
         {
             ["theme"] = "dark",
             ["lang"] = "en",
             ["font"] = "mono",
-        });
+        }, ignoreOrder: true);
     }
 
     [Fact]
@@ -762,9 +764,10 @@ public sealed class DictionaryExtensionsTests
         Dictionary<string, int> merged = source.Merge(other);
 
         // Assert
-        merged.Should().NotBeSameAs(source).And.NotBeSameAs(other);
-        source.Should().BeEquivalentTo(new Dictionary<string, int> { ["a"] = 1 });
-        other.Should().BeEquivalentTo(new Dictionary<string, int> { ["a"] = 2, ["b"] = 3 });
+        merged.ShouldNotBeSameAs(source);
+        merged.ShouldNotBeSameAs(other);
+        source.ShouldBe(new Dictionary<string, int> { ["a"] = 1 }, ignoreOrder: true);
+        other.ShouldBe(new Dictionary<string, int> { ["a"] = 2, ["b"] = 3 }, ignoreOrder: true);
     }
 
     [Fact]
@@ -774,7 +777,7 @@ public sealed class DictionaryExtensionsTests
         Dictionary<string, int> merged = new Dictionary<string, int>().Merge(new Dictionary<string, int>());
 
         // Assert
-        merged.Should().BeEmpty();
+        merged.ShouldBeEmpty();
     }
 
     [Fact]
@@ -788,7 +791,7 @@ public sealed class DictionaryExtensionsTests
         Dictionary<string, int> merged = stockA.Merge(stockB, (sku, existing, incoming) => existing + incoming);
 
         // Assert
-        merged.Should().BeEquivalentTo(new Dictionary<string, int> { ["apple"] = 7, ["pear"] = 1, ["plum"] = 2 });
+        merged.ShouldBe(new Dictionary<string, int> { ["apple"] = 7, ["pear"] = 1, ["plum"] = 2 }, ignoreOrder: true);
     }
 
     [Fact]
@@ -807,7 +810,7 @@ public sealed class DictionaryExtensionsTests
         });
 
         // Assert
-        calls.Should().Equal(("k", 1, 2));
+        calls.ShouldBe(new[] { ("k", 1, 2) });
     }
 
     [Fact]
@@ -820,7 +823,7 @@ public sealed class DictionaryExtensionsTests
         Action act = () => source.Merge(new Dictionary<string, int>());
 
         // Assert
-        act.Should().Throw<ArgumentNullException>().WithParameterName("source");
+        Should.Throw<ArgumentNullException>(act).ParamName.ShouldBe("source");
     }
 
     [Fact]
@@ -830,7 +833,7 @@ public sealed class DictionaryExtensionsTests
         Action act = () => new Dictionary<string, int>().Merge(null!);
 
         // Assert
-        act.Should().Throw<ArgumentNullException>().WithParameterName("other");
+        Should.Throw<ArgumentNullException>(act).ParamName.ShouldBe("other");
     }
 
     [Fact]
@@ -840,7 +843,7 @@ public sealed class DictionaryExtensionsTests
         Action act = () => new Dictionary<string, int>().Merge(new Dictionary<string, int>(), null!);
 
         // Assert
-        act.Should().Throw<ArgumentNullException>().WithParameterName("resolveConflict");
+        Should.Throw<ArgumentNullException>(act).ParamName.ShouldBe("resolveConflict");
     }
 
     [Fact]
@@ -853,7 +856,7 @@ public sealed class DictionaryExtensionsTests
         Dictionary<string, string> inverted = countries.Invert();
 
         // Assert
-        inverted.Should().BeEquivalentTo(new Dictionary<string, string> { ["Jordan"] = "JO", ["Egypt"] = "EG" });
+        inverted.ShouldBe(new Dictionary<string, string> { ["Jordan"] = "JO", ["Egypt"] = "EG" }, ignoreOrder: true);
     }
 
     [Fact]
@@ -863,7 +866,7 @@ public sealed class DictionaryExtensionsTests
         Dictionary<int, string> inverted = new Dictionary<string, int>().Invert();
 
         // Assert
-        inverted.Should().BeEmpty();
+        inverted.ShouldBeEmpty();
     }
 
     [Fact]
@@ -876,7 +879,7 @@ public sealed class DictionaryExtensionsTests
         Action act = () => source.Invert();
 
         // Assert
-        act.Should().Throw<ArgumentException>().WithParameterName("source");
+        Should.Throw<ArgumentException>(act).ParamName.ShouldBe("source");
     }
 
     [Fact]
@@ -890,7 +893,7 @@ public sealed class DictionaryExtensionsTests
         Action act = () => source.Invert();
 
         // Assert
-        act.Should().Throw<ArgumentException>().WithParameterName("source");
+        Should.Throw<ArgumentException>(act).ParamName.ShouldBe("source");
     }
 
     [Fact]
@@ -903,6 +906,6 @@ public sealed class DictionaryExtensionsTests
         Action act = () => source.Invert();
 
         // Assert
-        act.Should().Throw<ArgumentNullException>().WithParameterName("source");
+        Should.Throw<ArgumentNullException>(act).ParamName.ShouldBe("source");
     }
 }

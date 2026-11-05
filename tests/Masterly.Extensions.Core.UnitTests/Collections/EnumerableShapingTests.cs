@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Linq.Expressions;
-using FluentAssertions;
+using Shouldly;
 using Xunit;
 
 namespace Masterly.Extensions.Core.UnitTests.Collections;
@@ -16,7 +16,7 @@ public sealed class EnumerableShapingTests
         IEnumerable<int> result = new[] { 1, 2, 3 }.WhereIf(true, x => x > 1);
 
         // Assert
-        result.Should().Equal(2, 3);
+        result.ShouldBe(new[] { 2, 3 });
     }
 
     [Fact]
@@ -29,7 +29,7 @@ public sealed class EnumerableShapingTests
         IEnumerable<int> result = source.WhereIf(false, x => x > 1);
 
         // Assert
-        result.Should().BeSameAs(source);
+        result.ShouldBeSameAs(source);
     }
 
     [Fact]
@@ -42,7 +42,7 @@ public sealed class EnumerableShapingTests
         Action act = () => source.WhereIf(true, x => x > 1);
 
         // Assert
-        act.Should().Throw<ArgumentNullException>().WithParameterName("source");
+        Should.Throw<ArgumentNullException>(act).ParamName.ShouldBe("source");
     }
 
     [Fact]
@@ -52,7 +52,7 @@ public sealed class EnumerableShapingTests
         Action act = () => new[] { 1 }.WhereIf(false, (Func<int, bool>)null!);
 
         // Assert
-        act.Should().Throw<ArgumentNullException>().WithParameterName("predicate");
+        Should.Throw<ArgumentNullException>(act).ParamName.ShouldBe("predicate");
     }
 
     [Fact]
@@ -65,9 +65,8 @@ public sealed class EnumerableShapingTests
         IQueryable<int> result = source.WhereIf(true, x => x > 1);
 
         // Assert
-        result.Expression.Should().BeAssignableTo<MethodCallExpression>()
-            .Which.Method.Name.Should().Be("Where");
-        result.Should().Equal(2, 3);
+        result.Expression.ShouldBeAssignableTo<MethodCallExpression>().Method.Name.ShouldBe("Where");
+        result.ShouldBe(new[] { 2, 3 });
     }
 
     [Fact]
@@ -80,7 +79,7 @@ public sealed class EnumerableShapingTests
         IQueryable<int> result = source.WhereIf(false, x => x > 1);
 
         // Assert
-        result.Should().BeSameAs(source);
+        result.ShouldBeSameAs(source);
     }
 
     [Fact]
@@ -93,7 +92,7 @@ public sealed class EnumerableShapingTests
         Action act = () => source.WhereIf(true, x => x > 1);
 
         // Assert
-        act.Should().Throw<ArgumentNullException>().WithParameterName("source");
+        Should.Throw<ArgumentNullException>(act).ParamName.ShouldBe("source");
     }
 
     [Fact]
@@ -106,7 +105,7 @@ public sealed class EnumerableShapingTests
         Action act = () => source.WhereIf(true, (Expression<Func<int, bool>>)null!);
 
         // Assert
-        act.Should().Throw<ArgumentNullException>().WithParameterName("predicate");
+        Should.Throw<ArgumentNullException>(act).ParamName.ShouldBe("predicate");
     }
 
     [Fact]
@@ -117,8 +116,8 @@ public sealed class EnumerableShapingTests
             new[] { 1, 2, 3, 4, 5 }.Partition(x => x % 2 == 0);
 
         // Assert
-        matched.Should().Equal(2, 4);
-        unmatched.Should().Equal(1, 3, 5);
+        matched.ShouldBe(new[] { 2, 4 });
+        unmatched.ShouldBe(new[] { 1, 3, 5 });
     }
 
     [Fact]
@@ -129,8 +128,8 @@ public sealed class EnumerableShapingTests
             Array.Empty<int>().Partition(x => x > 0);
 
         // Assert
-        matched.Should().BeEmpty();
-        unmatched.Should().BeEmpty();
+        matched.ShouldBeEmpty();
+        unmatched.ShouldBeEmpty();
     }
 
     [Fact]
@@ -143,7 +142,7 @@ public sealed class EnumerableShapingTests
         Action act = () => source.Partition(x => x > 0);
 
         // Assert
-        act.Should().Throw<ArgumentNullException>().WithParameterName("source");
+        Should.Throw<ArgumentNullException>(act).ParamName.ShouldBe("source");
     }
 
     [Fact]
@@ -153,7 +152,7 @@ public sealed class EnumerableShapingTests
         Action act = () => new[] { 1 }.Partition(null!);
 
         // Assert
-        act.Should().Throw<ArgumentNullException>().WithParameterName("predicate");
+        Should.Throw<ArgumentNullException>(act).ParamName.ShouldBe("predicate");
     }
 
     [Fact]
@@ -163,7 +162,7 @@ public sealed class EnumerableShapingTests
         List<(int Previous, int Current)> result = new[] { 1, 2, 3 }.Pairwise().ToList();
 
         // Assert
-        result.Should().Equal((1, 2), (2, 3));
+        result.ShouldBe(new[] { (1, 2), (2, 3) });
     }
 
     [Theory]
@@ -175,7 +174,7 @@ public sealed class EnumerableShapingTests
         IEnumerable<(int Previous, int Current)> result = source.Pairwise();
 
         // Assert
-        result.Should().BeEmpty();
+        result.ShouldBeEmpty();
     }
 
     [Fact]
@@ -185,7 +184,7 @@ public sealed class EnumerableShapingTests
         IEnumerable<int> result = new[] { 1, 4, 9, 16 }.Pairwise((before, after) => after - before);
 
         // Assert
-        result.Should().Equal(3, 5, 7);
+        result.ShouldBe(new[] { 3, 5, 7 });
     }
 
     [Fact]
@@ -195,7 +194,7 @@ public sealed class EnumerableShapingTests
         IEnumerable<int> result = new[] { 1 }.Pairwise((before, after) => after - before);
 
         // Assert
-        result.Should().BeEmpty();
+        result.ShouldBeEmpty();
     }
 
     [Fact]
@@ -208,7 +207,7 @@ public sealed class EnumerableShapingTests
         Action act = () => source.Pairwise();
 
         // Assert
-        act.Should().Throw<ArgumentNullException>().WithParameterName("source");
+        Should.Throw<ArgumentNullException>(act).ParamName.ShouldBe("source");
     }
 
     [Fact]
@@ -218,6 +217,6 @@ public sealed class EnumerableShapingTests
         Action act = () => new[] { 1 }.Pairwise((Func<int, int, int>)null!);
 
         // Assert
-        act.Should().Throw<ArgumentNullException>().WithParameterName("resultSelector");
+        Should.Throw<ArgumentNullException>(act).ParamName.ShouldBe("resultSelector");
     }
 }

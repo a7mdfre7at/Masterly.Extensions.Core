@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.ComponentModel;
-using FluentAssertions;
+using Shouldly;
 using Xunit;
 
 namespace Masterly.Extensions.Core.UnitTests.Types;
@@ -55,7 +55,7 @@ public sealed class EnumExtensionsTests
         string result = OrderStatus.Pending.GetDescription();
 
         // Assert
-        result.Should().Be("Waiting for payment");
+        result.ShouldBe("Waiting for payment");
     }
 
     [Fact]
@@ -65,7 +65,7 @@ public sealed class EnumExtensionsTests
         string result = OrderStatus.Shipped.GetDescription();
 
         // Assert
-        result.Should().Be("Shipped");
+        result.ShouldBe("Shipped");
     }
 
     [Fact]
@@ -78,7 +78,7 @@ public sealed class EnumExtensionsTests
         string result = value.GetDescription();
 
         // Assert
-        result.Should().Be("Can read, Write, Can execute");
+        result.ShouldBe("Can read, Write, Can execute");
     }
 
     [Fact]
@@ -91,7 +91,7 @@ public sealed class EnumExtensionsTests
         string result = value.GetDescription();
 
         // Assert
-        result.Should().Be("Read and write");
+        result.ShouldBe("Read and write");
     }
 
     [Fact]
@@ -104,7 +104,7 @@ public sealed class EnumExtensionsTests
         string result = value.GetDescription();
 
         // Assert
-        result.Should().Be("8");
+        result.ShouldBe("8");
     }
 
     [Fact]
@@ -117,7 +117,7 @@ public sealed class EnumExtensionsTests
         string result = value.GetDescription();
 
         // Assert
-        result.Should().Be("99");
+        result.ShouldBe("99");
     }
 
     [Fact]
@@ -130,7 +130,7 @@ public sealed class EnumExtensionsTests
         Action act = () => value.GetDescription();
 
         // Assert
-        act.Should().Throw<ArgumentNullException>().WithParameterName("value");
+        Should.Throw<ArgumentNullException>(act).ParamName.ShouldBe("value");
     }
 
     [Fact]
@@ -143,7 +143,7 @@ public sealed class EnumExtensionsTests
         IReadOnlyList<Permissions> result = value.GetFlags();
 
         // Assert
-        result.Should().Equal(Permissions.Read, Permissions.Execute);
+        result.ShouldBe(new[] { Permissions.Read, Permissions.Execute });
     }
 
     [Fact]
@@ -153,7 +153,7 @@ public sealed class EnumExtensionsTests
         IReadOnlyList<Permissions> result = Permissions.ReadWrite.GetFlags();
 
         // Assert
-        result.Should().Equal(Permissions.Read, Permissions.Write);
+        result.ShouldBe(new[] { Permissions.Read, Permissions.Write });
     }
 
     [Fact]
@@ -163,7 +163,7 @@ public sealed class EnumExtensionsTests
         IReadOnlyList<Permissions> result = Permissions.None.GetFlags();
 
         // Assert
-        result.Should().BeEmpty();
+        result.ShouldBeEmpty();
     }
 
     [Fact]
@@ -176,7 +176,7 @@ public sealed class EnumExtensionsTests
         IReadOnlyList<SignedFlags> result = value.GetFlags();
 
         // Assert
-        result.Should().Equal(SignedFlags.One, SignedFlags.Two);
+        result.ShouldBe(new[] { SignedFlags.One, SignedFlags.Two });
     }
 
     [Fact]
@@ -186,7 +186,7 @@ public sealed class EnumExtensionsTests
         Func<IReadOnlyList<SignedFlags>> act = () => SignedFlags.Negative.GetFlags();
 
         // Assert
-        act.Should().NotThrow();
+        Should.NotThrow(act);
     }
 
     [Fact]
@@ -199,6 +199,6 @@ public sealed class EnumExtensionsTests
         IReadOnlyList<WideFlags> result = value.GetFlags();
 
         // Assert
-        result.Should().Equal(WideFlags.Low, WideFlags.High);
+        result.ShouldBe(new[] { WideFlags.Low, WideFlags.High });
     }
 }

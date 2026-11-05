@@ -1,5 +1,5 @@
 using System;
-using FluentAssertions;
+using Shouldly;
 using Xunit;
 
 namespace Masterly.Extensions.Core.UnitTests.Numbers;
@@ -18,7 +18,7 @@ public sealed class ComparableExtensionsTests
         bool result = value.IsBetween(min, max);
 
         // Assert
-        result.Should().Be(expected);
+        result.ShouldBe(expected);
     }
 
     [Fact]
@@ -31,7 +31,7 @@ public sealed class ComparableExtensionsTests
         bool result = value.IsBetween(new DateTime(2024, 1, 1), new DateTime(2024, 12, 31));
 
         // Assert
-        result.Should().BeTrue();
+        result.ShouldBeTrue();
     }
 
     [Fact]
@@ -44,7 +44,7 @@ public sealed class ComparableExtensionsTests
         Action act = () => value.IsBetween("a", "z");
 
         // Assert
-        act.Should().Throw<ArgumentNullException>().WithParameterName("value");
+        Should.Throw<ArgumentNullException>(act).ParamName.ShouldBe("value");
     }
 
     [Theory]
@@ -59,7 +59,7 @@ public sealed class ComparableExtensionsTests
         int result = value.Clamp(min, max);
 
         // Assert
-        result.Should().Be(expected);
+        result.ShouldBe(expected);
     }
 
     [Fact]
@@ -69,7 +69,7 @@ public sealed class ComparableExtensionsTests
         string result = "m".Clamp("a", "f");
 
         // Assert
-        result.Should().Be("f");
+        result.ShouldBe("f");
     }
 
     [Fact]
@@ -79,7 +79,7 @@ public sealed class ComparableExtensionsTests
         Action act = () => 5.Clamp(10, 1);
 
         // Assert
-        act.Should().Throw<ArgumentException>().WithParameterName("min");
+        Should.Throw<ArgumentException>(act).ParamName.ShouldBe("min");
     }
 
     [Fact]
@@ -92,7 +92,7 @@ public sealed class ComparableExtensionsTests
         Action act = () => value.Clamp("a", "z");
 
         // Assert
-        act.Should().Throw<ArgumentNullException>().WithParameterName("value");
+        Should.Throw<ArgumentNullException>(act).ParamName.ShouldBe("value");
     }
 
     [Fact]
@@ -102,7 +102,7 @@ public sealed class ComparableExtensionsTests
         Action act = () => "m".Clamp(null!, "z");
 
         // Assert
-        act.Should().Throw<ArgumentNullException>().WithParameterName("min");
+        Should.Throw<ArgumentNullException>(act).ParamName.ShouldBe("min");
     }
 
     [Theory]
@@ -129,7 +129,7 @@ public sealed class ComparableExtensionsTests
         bool result = (start, end).Overlaps((otherStart, otherEnd));
 
         // Assert
-        result.Should().Be(expected);
+        result.ShouldBe(expected);
     }
 
     [Theory]
@@ -141,7 +141,7 @@ public sealed class ComparableExtensionsTests
         bool result = (start, end).Overlaps((otherStart, otherEnd));
 
         // Assert
-        result.Should().BeFalse();
+        result.ShouldBeFalse();
     }
 
     [Fact]
@@ -156,7 +156,7 @@ public sealed class ComparableExtensionsTests
         bool result = (nine, two).Overlaps((two, five));
 
         // Assert
-        result.Should().BeFalse();
+        result.ShouldBeFalse();
     }
 
     [Fact]
@@ -172,7 +172,7 @@ public sealed class ComparableExtensionsTests
         bool result = (nine, two).Overlaps((one, five));
 
         // Assert
-        result.Should().BeTrue();
+        result.ShouldBeTrue();
     }
 
     [Fact]
@@ -186,7 +186,7 @@ public sealed class ComparableExtensionsTests
         bool result = morning.Overlaps(brunch);
 
         // Assert
-        result.Should().BeTrue();
+        result.ShouldBeTrue();
     }
 
     [Fact]
@@ -196,7 +196,7 @@ public sealed class ComparableExtensionsTests
         Action act = () => (5, 1).Overlaps((1, 3));
 
         // Assert
-        act.Should().Throw<ArgumentException>().WithParameterName("range");
+        Should.Throw<ArgumentException>(act).ParamName.ShouldBe("range");
     }
 
     [Fact]
@@ -206,7 +206,7 @@ public sealed class ComparableExtensionsTests
         Action act = () => (1, 3).Overlaps((5, 1));
 
         // Assert
-        act.Should().Throw<ArgumentException>().WithParameterName("other");
+        Should.Throw<ArgumentException>(act).ParamName.ShouldBe("other");
     }
 
     [Fact]
@@ -219,7 +219,7 @@ public sealed class ComparableExtensionsTests
         Action act = () => range.Overlaps(("a", "z"));
 
         // Assert
-        act.Should().Throw<ArgumentException>().WithParameterName("range");
+        Should.Throw<ArgumentException>(act).ParamName.ShouldBe("range");
     }
 
     [Theory]
@@ -235,7 +235,7 @@ public sealed class ComparableExtensionsTests
         bool result = (9, 17).Includes(hour);
 
         // Assert
-        result.Should().Be(expected);
+        result.ShouldBe(expected);
     }
 
     [Fact]
@@ -245,7 +245,7 @@ public sealed class ComparableExtensionsTests
         bool result = (5, 5).Includes(5);
 
         // Assert
-        result.Should().BeFalse();
+        result.ShouldBeFalse();
     }
 
     [Fact]
@@ -258,7 +258,7 @@ public sealed class ComparableExtensionsTests
         bool result = january.Includes(new DateTime(2024, 1, 31, 23, 59, 59));
 
         // Assert
-        result.Should().BeTrue();
+        result.ShouldBeTrue();
     }
 
     [Fact]
@@ -268,7 +268,7 @@ public sealed class ComparableExtensionsTests
         Action act = () => ("a", "m").Includes(null!);
 
         // Assert
-        act.Should().Throw<ArgumentNullException>().WithParameterName("value");
+        Should.Throw<ArgumentNullException>(act).ParamName.ShouldBe("value");
     }
 
     [Fact]
@@ -278,6 +278,6 @@ public sealed class ComparableExtensionsTests
         Action act = () => (17, 9).Includes(10);
 
         // Assert
-        act.Should().Throw<ArgumentException>().WithParameterName("range");
+        Should.Throw<ArgumentException>(act).ParamName.ShouldBe("range");
     }
 }

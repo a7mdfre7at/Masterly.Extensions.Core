@@ -1,7 +1,7 @@
 using System;
 using System.Threading;
 using System.Threading.Tasks;
-using FluentAssertions;
+using Shouldly;
 using Xunit;
 
 namespace Masterly.Extensions.Core.UnitTests.Tasks;
@@ -27,8 +27,8 @@ public sealed class RetryTests
         int result = await Retry.ExecuteAsync(operation, maxAttempts: 3, NoDelay);
 
         // Assert
-        result.Should().Be(42);
-        calls.Should().Be(1);
+        result.ShouldBe(42);
+        calls.ShouldBe(1);
     }
 
     [Fact]
@@ -41,8 +41,8 @@ public sealed class RetryTests
         int result = await Retry.ExecuteAsync(flaky.RunAsync, maxAttempts: 3, TinyDelay);
 
         // Assert
-        result.Should().Be(3);
-        flaky.Calls.Should().Be(3);
+        result.ShouldBe(3);
+        flaky.Calls.ShouldBe(3);
     }
 
     [Fact]
@@ -55,8 +55,8 @@ public sealed class RetryTests
         Func<Task> act = () => Retry.ExecuteAsync(flaky.RunAsync, maxAttempts: 4, NoDelay);
 
         // Assert
-        await act.Should().ThrowAsync<InvalidOperationException>().WithMessage("attempt 4");
-        flaky.Calls.Should().Be(4);
+        (await Should.ThrowAsync<InvalidOperationException>(act)).Message.ShouldMatchWildcard("attempt 4");
+        flaky.Calls.ShouldBe(4);
     }
 
     [Fact]
@@ -69,8 +69,8 @@ public sealed class RetryTests
         Func<Task> act = () => Retry.ExecuteAsync(flaky.RunAsync, maxAttempts: 1, NoDelay);
 
         // Assert
-        await act.Should().ThrowAsync<InvalidOperationException>().WithMessage("attempt 1");
-        flaky.Calls.Should().Be(1);
+        (await Should.ThrowAsync<InvalidOperationException>(act)).Message.ShouldMatchWildcard("attempt 1");
+        flaky.Calls.ShouldBe(1);
     }
 
     [Fact]
@@ -88,8 +88,8 @@ public sealed class RetryTests
             CancellationToken.None);
 
         // Assert
-        await act.Should().ThrowAsync<InvalidOperationException>().WithMessage("attempt 1");
-        flaky.Calls.Should().Be(1);
+        (await Should.ThrowAsync<InvalidOperationException>(act)).Message.ShouldMatchWildcard("attempt 1");
+        flaky.Calls.ShouldBe(1);
     }
 
     [Fact]
@@ -113,8 +113,8 @@ public sealed class RetryTests
             CancellationToken.None);
 
         // Assert
-        await act.Should().ThrowAsync<InvalidOperationException>().WithMessage("broken");
-        calls.Should().Be(2);
+        (await Should.ThrowAsync<InvalidOperationException>(act)).Message.ShouldMatchWildcard("broken");
+        calls.ShouldBe(2);
     }
 
     [Fact]
@@ -132,7 +132,7 @@ public sealed class RetryTests
             CancellationToken.None);
 
         // Assert
-        result.Should().Be(3);
+        result.ShouldBe(3);
     }
 
     [Fact]
@@ -151,7 +151,7 @@ public sealed class RetryTests
         await Retry.ExecuteAsync(operation, maxAttempts: 1, NoDelay, shouldRetry: null, cancellation.Token);
 
         // Assert
-        received.Should().Be(cancellation.Token);
+        received.ShouldBe(cancellation.Token);
     }
 
     [Fact]
@@ -181,8 +181,8 @@ public sealed class RetryTests
         Func<Task> act = () => running.WithTimeout(GenerousTimeout);
 
         // Assert
-        await act.Should().ThrowAsync<OperationCanceledException>();
-        calls.Should().Be(1);
+        await Should.ThrowAsync<OperationCanceledException>(act);
+        calls.ShouldBe(1);
     }
 
     [Fact]
@@ -207,8 +207,8 @@ public sealed class RetryTests
             cancellation.Token);
 
         // Assert
-        await act.Should().ThrowAsync<InvalidOperationException>().WithMessage("boom");
-        calls.Should().Be(1);
+        (await Should.ThrowAsync<InvalidOperationException>(act)).Message.ShouldMatchWildcard("boom");
+        calls.ShouldBe(1);
     }
 
     [Fact]
@@ -228,8 +228,8 @@ public sealed class RetryTests
         Func<Task> act = () => Retry.ExecuteAsync(operation, maxAttempts: 3, NoDelay, shouldRetry: null, cancelled);
 
         // Assert
-        await act.Should().ThrowAsync<OperationCanceledException>();
-        calls.Should().Be(1);
+        await Should.ThrowAsync<OperationCanceledException>(act);
+        calls.ShouldBe(1);
     }
 
     [Theory]
@@ -244,7 +244,7 @@ public sealed class RetryTests
         Action act = () => Retry.ExecuteAsync(operation, maxAttempts, NoDelay);
 
         // Assert
-        act.Should().Throw<ArgumentOutOfRangeException>().WithParameterName("maxAttempts");
+        Should.Throw<ArgumentOutOfRangeException>(act).ParamName.ShouldBe("maxAttempts");
     }
 
     [Fact]
@@ -257,7 +257,7 @@ public sealed class RetryTests
         Action act = () => Retry.ExecuteAsync(operation, maxAttempts: 3, TimeSpan.FromMilliseconds(-1));
 
         // Assert
-        act.Should().Throw<ArgumentOutOfRangeException>().WithParameterName("initialDelay");
+        Should.Throw<ArgumentOutOfRangeException>(act).ParamName.ShouldBe("initialDelay");
     }
 
     [Fact]
@@ -270,7 +270,7 @@ public sealed class RetryTests
         Action act = () => Retry.ExecuteAsync(operation, maxAttempts: 3, NoDelay);
 
         // Assert
-        act.Should().Throw<ArgumentNullException>().WithParameterName("operation");
+        Should.Throw<ArgumentNullException>(act).ParamName.ShouldBe("operation");
     }
 
     [Fact]
@@ -283,7 +283,7 @@ public sealed class RetryTests
         Action act = () => Retry.ExecuteAsync(operation, 3, NoDelay, null, CancellationToken.None);
 
         // Assert
-        act.Should().Throw<ArgumentNullException>().WithParameterName("operation");
+        Should.Throw<ArgumentNullException>(act).ParamName.ShouldBe("operation");
     }
 
     [Fact]
@@ -296,7 +296,7 @@ public sealed class RetryTests
         Action act = () => Retry.ExecuteAsync(operation, 0, NoDelay, null, CancellationToken.None);
 
         // Assert
-        act.Should().Throw<ArgumentOutOfRangeException>().WithParameterName("maxAttempts");
+        Should.Throw<ArgumentOutOfRangeException>(act).ParamName.ShouldBe("maxAttempts");
     }
 
     [Fact]
@@ -314,7 +314,7 @@ public sealed class RetryTests
         await Retry.ExecuteAsync(operation, maxAttempts: 3, NoDelay);
 
         // Assert
-        calls.Should().Be(1);
+        calls.ShouldBe(1);
     }
 
     [Fact]
@@ -328,7 +328,7 @@ public sealed class RetryTests
         await Retry.ExecuteAsync(operation, maxAttempts: 3, TinyDelay);
 
         // Assert
-        flaky.Calls.Should().Be(3);
+        flaky.Calls.ShouldBe(3);
     }
 
     [Fact]
@@ -342,8 +342,8 @@ public sealed class RetryTests
         Func<Task> act = () => Retry.ExecuteAsync(operation, maxAttempts: 3, NoDelay);
 
         // Assert
-        await act.Should().ThrowAsync<InvalidOperationException>().WithMessage("attempt 3");
-        flaky.Calls.Should().Be(3);
+        (await Should.ThrowAsync<InvalidOperationException>(act)).Message.ShouldMatchWildcard("attempt 3");
+        flaky.Calls.ShouldBe(3);
     }
 
     [Fact]
@@ -357,8 +357,8 @@ public sealed class RetryTests
         Func<Task> act = () => Retry.ExecuteAsync(operation, 5, NoDelay, _ => false, CancellationToken.None);
 
         // Assert
-        await act.Should().ThrowAsync<InvalidOperationException>().WithMessage("attempt 1");
-        flaky.Calls.Should().Be(1);
+        (await Should.ThrowAsync<InvalidOperationException>(act)).Message.ShouldMatchWildcard("attempt 1");
+        flaky.Calls.ShouldBe(1);
     }
 
     [Fact]
@@ -381,7 +381,7 @@ public sealed class RetryTests
         Func<Task> act = () => running.WithTimeout(GenerousTimeout);
 
         // Assert
-        await act.Should().ThrowAsync<OperationCanceledException>();
+        await Should.ThrowAsync<OperationCanceledException>(act);
     }
 
     [Fact]
@@ -394,7 +394,7 @@ public sealed class RetryTests
         Action act = () => Retry.ExecuteAsync(operation, maxAttempts: 0, NoDelay);
 
         // Assert
-        act.Should().Throw<ArgumentOutOfRangeException>().WithParameterName("maxAttempts");
+        Should.Throw<ArgumentOutOfRangeException>(act).ParamName.ShouldBe("maxAttempts");
     }
 
     [Fact]
@@ -407,7 +407,7 @@ public sealed class RetryTests
         Action act = () => Retry.ExecuteAsync(operation, 3, TimeSpan.FromSeconds(-1), null, CancellationToken.None);
 
         // Assert
-        act.Should().Throw<ArgumentOutOfRangeException>().WithParameterName("initialDelay");
+        Should.Throw<ArgumentOutOfRangeException>(act).ParamName.ShouldBe("initialDelay");
     }
 
     [Fact]
@@ -420,7 +420,7 @@ public sealed class RetryTests
         Action act = () => Retry.ExecuteAsync(operation, maxAttempts: 3, NoDelay);
 
         // Assert
-        act.Should().Throw<ArgumentNullException>().WithParameterName("operation");
+        Should.Throw<ArgumentNullException>(act).ParamName.ShouldBe("operation");
     }
 
     [Fact]
@@ -433,7 +433,7 @@ public sealed class RetryTests
         Action act = () => Retry.ExecuteAsync(operation, 3, NoDelay, null, CancellationToken.None);
 
         // Assert
-        act.Should().Throw<ArgumentNullException>().WithParameterName("operation");
+        Should.Throw<ArgumentNullException>(act).ParamName.ShouldBe("operation");
     }
 
     /// <summary>

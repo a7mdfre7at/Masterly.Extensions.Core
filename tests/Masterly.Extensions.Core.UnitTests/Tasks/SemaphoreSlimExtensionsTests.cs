@@ -1,7 +1,7 @@
 using System;
 using System.Threading;
 using System.Threading.Tasks;
-using FluentAssertions;
+using Shouldly;
 using Xunit;
 
 namespace Masterly.Extensions.Core.UnitTests.Tasks;
@@ -24,8 +24,8 @@ public sealed class SemaphoreSlimExtensionsTests
         }
 
         // Assert
-        countInside.Should().Be(0);
-        semaphore.CurrentCount.Should().Be(1);
+        countInside.ShouldBe(0);
+        semaphore.CurrentCount.ShouldBe(1);
     }
 
     [Fact]
@@ -42,8 +42,8 @@ public sealed class SemaphoreSlimExtensionsTests
         using IDisposable secondHandle = await secondWaiter.WithTimeout(GenerousTimeout);
 
         // Assert
-        secondCompletedWhileHeld.Should().BeFalse();
-        semaphore.CurrentCount.Should().Be(0);
+        secondCompletedWhileHeld.ShouldBeFalse();
+        semaphore.CurrentCount.ShouldBe(0);
     }
 
     [Fact]
@@ -58,8 +58,8 @@ public sealed class SemaphoreSlimExtensionsTests
         Action act = () => handle.Dispose();
 
         // Assert
-        act.Should().NotThrow();
-        semaphore.CurrentCount.Should().Be(1);
+        Should.NotThrow(act);
+        semaphore.CurrentCount.ShouldBe(1);
     }
 
     [Fact]
@@ -75,7 +75,7 @@ public sealed class SemaphoreSlimExtensionsTests
         firstHandle.Dispose();
 
         // Assert
-        semaphore.CurrentCount.Should().Be(0);
+        semaphore.CurrentCount.ShouldBe(0);
     }
 
     [Fact]
@@ -90,7 +90,7 @@ public sealed class SemaphoreSlimExtensionsTests
         Func<Task> act = () => semaphore.LockAsync(cancelled);
 
         // Assert
-        await act.Should().ThrowAsync<OperationCanceledException>();
+        await Should.ThrowAsync<OperationCanceledException>(act);
     }
 
     [Fact]
@@ -107,8 +107,8 @@ public sealed class SemaphoreSlimExtensionsTests
         Func<Task> act = () => waiter.WithTimeout(GenerousTimeout);
 
         // Assert
-        await act.Should().ThrowAsync<OperationCanceledException>();
-        semaphore.CurrentCount.Should().Be(0);
+        await Should.ThrowAsync<OperationCanceledException>(act);
+        semaphore.CurrentCount.ShouldBe(0);
     }
 
     [Fact]
@@ -121,7 +121,7 @@ public sealed class SemaphoreSlimExtensionsTests
         Action act = () => semaphore.LockAsync();
 
         // Assert
-        act.Should().Throw<ArgumentNullException>().WithParameterName("semaphore");
+        Should.Throw<ArgumentNullException>(act).ParamName.ShouldBe("semaphore");
     }
 
     [Fact]
@@ -138,8 +138,8 @@ public sealed class SemaphoreSlimExtensionsTests
         }
 
         // Assert
-        countInside.Should().Be(0);
-        semaphore.CurrentCount.Should().Be(1);
+        countInside.ShouldBe(0);
+        semaphore.CurrentCount.ShouldBe(1);
     }
 
     [Fact]
@@ -156,8 +156,8 @@ public sealed class SemaphoreSlimExtensionsTests
         using IDisposable secondHandle = await secondWaiter.WithTimeout(GenerousTimeout);
 
         // Assert
-        secondCompletedWhileHeld.Should().BeFalse();
-        semaphore.CurrentCount.Should().Be(0);
+        secondCompletedWhileHeld.ShouldBeFalse();
+        semaphore.CurrentCount.ShouldBe(0);
     }
 
     [Fact]
@@ -172,8 +172,8 @@ public sealed class SemaphoreSlimExtensionsTests
         Action act = () => handle.Dispose();
 
         // Assert
-        act.Should().NotThrow();
-        semaphore.CurrentCount.Should().Be(1);
+        Should.NotThrow(act);
+        semaphore.CurrentCount.ShouldBe(1);
     }
 
     [Fact]
@@ -188,7 +188,7 @@ public sealed class SemaphoreSlimExtensionsTests
         Action act = () => semaphore.Lock(cancelled);
 
         // Assert
-        act.Should().Throw<OperationCanceledException>();
+        Should.Throw<OperationCanceledException>(act);
     }
 
     [Fact]
@@ -201,7 +201,7 @@ public sealed class SemaphoreSlimExtensionsTests
         Action act = () => semaphore.Lock();
 
         // Assert
-        act.Should().Throw<ArgumentNullException>().WithParameterName("semaphore");
+        Should.Throw<ArgumentNullException>(act).ParamName.ShouldBe("semaphore");
     }
 
     private static async Task<bool> CompletesWithinAsync(Task task, TimeSpan timeout)

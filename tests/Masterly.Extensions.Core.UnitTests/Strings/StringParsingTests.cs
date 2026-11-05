@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
-using FluentAssertions;
+using Shouldly;
 using Xunit;
 
 namespace Masterly.Extensions.Core.UnitTests.Strings;
@@ -30,7 +30,7 @@ public sealed class StringParsingTests
         TimeSpan result = text.ToTimeSpan();
 
         // Assert
-        result.Should().Be(TimeSpan.Parse(expected, CultureInfo.InvariantCulture));
+        result.ShouldBe(TimeSpan.Parse(expected, CultureInfo.InvariantCulture));
     }
 
     [Theory]
@@ -49,7 +49,7 @@ public sealed class StringParsingTests
         Action act = () => text.ToTimeSpan();
 
         // Assert
-        act.Should().Throw<FormatException>();
+        Should.Throw<FormatException>(act);
     }
 
     [Fact]
@@ -62,7 +62,7 @@ public sealed class StringParsingTests
         Action act = () => text.ToTimeSpan();
 
         // Assert
-        act.Should().Throw<ArgumentNullException>().WithParameterName("text");
+        Should.Throw<ArgumentNullException>(act).ParamName.ShouldBe("text");
     }
 
     [Theory]
@@ -83,7 +83,7 @@ public sealed class StringParsingTests
         long result = text.ToByteCount();
 
         // Assert
-        result.Should().Be(expected);
+        result.ShouldBe(expected);
     }
 
     [Theory]
@@ -102,7 +102,7 @@ public sealed class StringParsingTests
         Action act = () => text.ToByteCount();
 
         // Assert
-        act.Should().Throw<FormatException>();
+        Should.Throw<FormatException>(act);
     }
 
     [Theory]
@@ -114,7 +114,7 @@ public sealed class StringParsingTests
         Action act = () => text.ToByteCount();
 
         // Assert
-        act.Should().Throw<OverflowException>();
+        Should.Throw<OverflowException>(act);
     }
 
     [Fact]
@@ -127,7 +127,7 @@ public sealed class StringParsingTests
         Action act = () => text.ToByteCount();
 
         // Assert
-        act.Should().Throw<ArgumentNullException>().WithParameterName("text");
+        Should.Throw<ArgumentNullException>(act).ParamName.ShouldBe("text");
     }
 
     [Fact]
@@ -137,7 +137,7 @@ public sealed class StringParsingTests
         IReadOnlyDictionary<string, string>? values = "/users/7/orders/99".ExtractWith("/users/{id}/orders/{orderId}");
 
         // Assert
-        values.Should().BeEquivalentTo(new Dictionary<string, string> { ["id"] = "7", ["orderId"] = "99" });
+        values.ShouldBe(new Dictionary<string, string> { ["id"] = "7", ["orderId"] = "99" }, ignoreOrder: true);
     }
 
     [Fact]
@@ -147,7 +147,7 @@ public sealed class StringParsingTests
         IReadOnlyDictionary<string, string>? values = "/products/7".ExtractWith("/users/{id}");
 
         // Assert
-        values.Should().BeNull();
+        values.ShouldBeNull();
     }
 
     [Fact]
@@ -157,7 +157,7 @@ public sealed class StringParsingTests
         IReadOnlyDictionary<string, string>? values = "/Users/7".ExtractWith("/users/{id}");
 
         // Assert
-        values.Should().BeNull();
+        values.ShouldBeNull();
     }
 
     [Fact]
@@ -167,7 +167,7 @@ public sealed class StringParsingTests
         IReadOnlyDictionary<string, string>? values = "v1.2+(beta)".ExtractWith("v{major}.{minor}+(beta)");
 
         // Assert
-        values.Should().BeEquivalentTo(new Dictionary<string, string> { ["major"] = "1", ["minor"] = "2" });
+        values.ShouldBe(new Dictionary<string, string> { ["major"] = "1", ["minor"] = "2" }, ignoreOrder: true);
     }
 
     [Fact]
@@ -177,7 +177,7 @@ public sealed class StringParsingTests
         IReadOnlyDictionary<string, string>? values = "v1x2+(beta)".ExtractWith("v{major}.{minor}+(beta)");
 
         // Assert
-        values.Should().BeNull();
+        values.ShouldBeNull();
     }
 
     [Fact]
@@ -187,8 +187,7 @@ public sealed class StringParsingTests
         IReadOnlyDictionary<string, string>? values = "files/docs/2024/report.pdf".ExtractWith("files/{path}.{ext}");
 
         // Assert
-        values.Should().BeEquivalentTo(
-            new Dictionary<string, string> { ["path"] = "docs/2024/report", ["ext"] = "pdf" });
+        values.ShouldBe(new Dictionary<string, string> { ["path"] = "docs/2024/report", ["ext"] = "pdf" }, ignoreOrder: true);
     }
 
     [Fact]
@@ -198,7 +197,8 @@ public sealed class StringParsingTests
         IReadOnlyDictionary<string, string>? values = "health".ExtractWith("health");
 
         // Assert
-        values.Should().NotBeNull().And.BeEmpty();
+        values.ShouldNotBeNull();
+        values.ShouldBeEmpty();
     }
 
     [Fact]
@@ -208,7 +208,7 @@ public sealed class StringParsingTests
         IReadOnlyDictionary<string, string>? values = "id=42".ExtractWith("id={_user_id2}");
 
         // Assert
-        values.Should().BeEquivalentTo(new Dictionary<string, string> { ["_user_id2"] = "42" });
+        values.ShouldBe(new Dictionary<string, string> { ["_user_id2"] = "42" }, ignoreOrder: true);
     }
 
     [Theory]
@@ -227,7 +227,7 @@ public sealed class StringParsingTests
         Action act = () => "/users/7".ExtractWith(template);
 
         // Assert
-        act.Should().Throw<FormatException>();
+        Should.Throw<FormatException>(act);
     }
 
     [Fact]
@@ -237,7 +237,7 @@ public sealed class StringParsingTests
         Action act = () => "ab".ExtractWith("{a}{b}");
 
         // Assert
-        act.Should().Throw<FormatException>().WithMessage("*'{a}' and '{b}'*");
+        Should.Throw<FormatException>(act).Message.ShouldMatchWildcard("*'{a}' and '{b}'*");
     }
 
     [Fact]
@@ -247,7 +247,7 @@ public sealed class StringParsingTests
         IReadOnlyDictionary<string, string>? values = "/users/7\n".ExtractWith("/users/{id}");
 
         // Assert
-        values.Should().BeEquivalentTo(new Dictionary<string, string> { ["id"] = "7\n" });
+        values.ShouldBe(new Dictionary<string, string> { ["id"] = "7\n" }, ignoreOrder: true);
     }
 
     [Fact]
@@ -257,7 +257,7 @@ public sealed class StringParsingTests
         IReadOnlyDictionary<string, string>? values = "report.pdf\n".ExtractWith("{name}.pdf");
 
         // Assert
-        values.Should().BeNull();
+        values.ShouldBeNull();
     }
 
     [Fact]
@@ -267,7 +267,7 @@ public sealed class StringParsingTests
         IReadOnlyDictionary<string, string>? values = "files/a.b.txt".ExtractWith("files/{name}.{ext}");
 
         // Assert
-        values.Should().BeEquivalentTo(new Dictionary<string, string> { ["name"] = "a", ["ext"] = "b.txt" });
+        values.ShouldBe(new Dictionary<string, string> { ["name"] = "a", ["ext"] = "b.txt" }, ignoreOrder: true);
     }
 
     [Fact]
@@ -277,7 +277,7 @@ public sealed class StringParsingTests
         IReadOnlyDictionary<string, string>? values = "a.txt.txt".ExtractWith("{name}.txt");
 
         // Assert
-        values.Should().BeEquivalentTo(new Dictionary<string, string> { ["name"] = "a.txt" });
+        values.ShouldBe(new Dictionary<string, string> { ["name"] = "a.txt" }, ignoreOrder: true);
     }
 
     [Fact]
@@ -287,8 +287,7 @@ public sealed class StringParsingTests
         IReadOnlyDictionary<string, string>? values = "2024-01-05.log".ExtractWith("{y}-{m}-{d}.log");
 
         // Assert
-        values.Should().BeEquivalentTo(
-            new Dictionary<string, string> { ["y"] = "2024", ["m"] = "01", ["d"] = "05" });
+        values.ShouldBe(new Dictionary<string, string> { ["y"] = "2024", ["m"] = "01", ["d"] = "05" }, ignoreOrder: true);
     }
 
     [Theory]
@@ -305,7 +304,7 @@ public sealed class StringParsingTests
         IReadOnlyDictionary<string, string>? values = text.ExtractWith(template);
 
         // Assert
-        values.Should().BeNull();
+        values.ShouldBeNull();
     }
 
     [Fact]
@@ -315,7 +314,8 @@ public sealed class StringParsingTests
         IReadOnlyDictionary<string, string>? values = string.Empty.ExtractWith(string.Empty);
 
         // Assert
-        values.Should().NotBeNull().And.BeEmpty();
+        values.ShouldNotBeNull();
+        values.ShouldBeEmpty();
     }
 
     [Fact]
@@ -328,7 +328,7 @@ public sealed class StringParsingTests
         IReadOnlyDictionary<string, string>? values = text.ExtractWith("/files/{a}/{b}/{c}.txt");
 
         // Assert
-        values.Should().BeNull();
+        values.ShouldBeNull();
     }
 
     [Fact]
@@ -341,7 +341,7 @@ public sealed class StringParsingTests
         IReadOnlyDictionary<string, string>? values = text.ExtractWith("{y}-{m}-{d}.log");
 
         // Assert
-        values.Should().BeNull();
+        values.ShouldBeNull();
     }
 
     [Fact]
@@ -354,7 +354,7 @@ public sealed class StringParsingTests
         Action act = () => text.ExtractWith("{id}");
 
         // Assert
-        act.Should().Throw<ArgumentNullException>().WithParameterName("text");
+        Should.Throw<ArgumentNullException>(act).ParamName.ShouldBe("text");
     }
 
     [Fact]
@@ -364,7 +364,7 @@ public sealed class StringParsingTests
         Action act = () => "7".ExtractWith(null!);
 
         // Assert
-        act.Should().Throw<ArgumentNullException>().WithParameterName("template");
+        Should.Throw<ArgumentNullException>(act).ParamName.ShouldBe("template");
     }
 
     [Fact]
@@ -377,7 +377,7 @@ public sealed class StringParsingTests
         IReadOnlyList<string> emails = text.ExtractEmails();
 
         // Assert
-        emails.Should().Equal("ann@example.com", "bob.smith+tag@mail.example.org");
+        emails.ShouldBe(new[] { "ann@example.com", "bob.smith+tag@mail.example.org" });
     }
 
     [Fact]
@@ -387,7 +387,7 @@ public sealed class StringParsingTests
         IReadOnlyList<string> emails = "no mail here, just an @ sign".ExtractEmails();
 
         // Assert
-        emails.Should().BeEmpty();
+        emails.ShouldBeEmpty();
     }
 
     [Fact]
@@ -400,7 +400,7 @@ public sealed class StringParsingTests
         Action act = () => text.ExtractEmails();
 
         // Assert
-        act.Should().Throw<ArgumentNullException>().WithParameterName("text");
+        Should.Throw<ArgumentNullException>(act).ParamName.ShouldBe("text");
     }
 
     [Fact]
@@ -413,7 +413,7 @@ public sealed class StringParsingTests
         IReadOnlyList<string> urls = text.ExtractUrls();
 
         // Assert
-        urls.Should().Equal("https://example.com/a?b=1", "http://test.org/path", "https://x.io/y");
+        urls.ShouldBe(new[] { "https://example.com/a?b=1", "http://test.org/path", "https://x.io/y" });
     }
 
     [Fact]
@@ -423,7 +423,7 @@ public sealed class StringParsingTests
         IReadOnlyList<string> urls = "Did you open https://example.com/docs?!".ExtractUrls();
 
         // Assert
-        urls.Should().Equal("https://example.com/docs");
+        urls.ShouldBe(new[] { "https://example.com/docs" });
     }
 
     [Fact]
@@ -433,7 +433,7 @@ public sealed class StringParsingTests
         IReadOnlyList<string> urls = "Go to HTTPS://EXAMPLE.COM now".ExtractUrls();
 
         // Assert
-        urls.Should().Equal("HTTPS://EXAMPLE.COM");
+        urls.ShouldBe(new[] { "HTTPS://EXAMPLE.COM" });
     }
 
     [Fact]
@@ -443,7 +443,7 @@ public sealed class StringParsingTests
         IReadOnlyList<string> urls = "ftp://files.example.com and example.com".ExtractUrls();
 
         // Assert
-        urls.Should().BeEmpty();
+        urls.ShouldBeEmpty();
     }
 
     [Fact]
@@ -456,6 +456,6 @@ public sealed class StringParsingTests
         Action act = () => text.ExtractUrls();
 
         // Assert
-        act.Should().Throw<ArgumentNullException>().WithParameterName("text");
+        Should.Throw<ArgumentNullException>(act).ParamName.ShouldBe("text");
     }
 }

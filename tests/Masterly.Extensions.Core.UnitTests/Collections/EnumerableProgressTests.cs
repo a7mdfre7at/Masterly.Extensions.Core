@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using FluentAssertions;
+using Shouldly;
 using Xunit;
 
 namespace Masterly.Extensions.Core.UnitTests.Collections;
@@ -18,13 +18,13 @@ public sealed class EnumerableProgressTests
         List<(string Item, EnumerationProgress Progress)> result = files.WithProgress().ToList();
 
         // Assert
-        result.Select(pair => pair.Item).Should().Equal("a", "b", "c");
-        result.Select(pair => pair.Progress.Index).Should().Equal(0, 1, 2);
-        result.Select(pair => pair.Progress.Total).Should().OnlyContain(total => total == 3);
-        result[0].Progress.Fraction.Should().Be(0);
-        result[1].Progress.Percent.Should().BeApproximately(33.3, 0.1);
-        result[2].Progress.IsLast.Should().BeTrue();
-        result[2].Progress.Remaining.Should().Be(0);
+        result.Select(pair => pair.Item).ShouldBe(new[] { "a", "b", "c" });
+        result.Select(pair => pair.Progress.Index).ShouldBe(new[] { 0, 1, 2 });
+        result.Select(pair => pair.Progress.Total).ShouldAllBe(total => total == 3);
+        result[0].Progress.Fraction.ShouldBe(0);
+        result[1].Progress.Percent.ShouldBe(33.3, 0.1);
+        result[2].Progress.IsLast.ShouldBeTrue();
+        result[2].Progress.Remaining.ShouldBe(0);
     }
 
     [Fact]
@@ -37,8 +37,8 @@ public sealed class EnumerableProgressTests
         List<(int Item, EnumerationProgress Progress)> result = source.WithProgress().ToList();
 
         // Assert
-        result.Select(pair => pair.Item).Should().Equal(2, 4);
-        result.Select(pair => pair.Progress.Total).Should().OnlyContain(total => total == 2);
+        result.Select(pair => pair.Item).ShouldBe(new[] { 2, 4 });
+        result.Select(pair => pair.Progress.Total).ShouldAllBe(total => total == 2);
     }
 
     [Fact]
@@ -48,7 +48,7 @@ public sealed class EnumerableProgressTests
         List<(int Item, EnumerationProgress Progress)> result = Array.Empty<int>().WithProgress().ToList();
 
         // Assert
-        result.Should().BeEmpty();
+        result.ShouldBeEmpty();
     }
 
     [Fact]
@@ -61,7 +61,7 @@ public sealed class EnumerableProgressTests
         Action act = () => source.WithProgress();
 
         // Assert
-        act.Should().Throw<ArgumentNullException>().WithParameterName("source");
+        Should.Throw<ArgumentNullException>(act).ParamName.ShouldBe("source");
     }
 
     [Fact]
@@ -71,8 +71,8 @@ public sealed class EnumerableProgressTests
         List<TimeSpan> elapsed = Enumerable.Range(0, 5).WithProgress().Select(pair => pair.Progress.Elapsed).ToList();
 
         // Assert
-        elapsed.Should().BeInAscendingOrder();
-        elapsed.Should().OnlyContain(span => span >= TimeSpan.Zero);
+        elapsed.ShouldBeInOrder();
+        elapsed.ShouldAllBe(span => span >= TimeSpan.Zero);
     }
 
     [Fact]
@@ -82,7 +82,7 @@ public sealed class EnumerableProgressTests
         EnumerationProgress first = new EnumerationProgress(0, 10, TimeSpan.FromSeconds(1));
 
         // Assert
-        first.EstimatedRemaining.Should().BeNull();
+        first.EstimatedRemaining.ShouldBeNull();
     }
 
     [Fact]
@@ -92,8 +92,8 @@ public sealed class EnumerableProgressTests
         EnumerationProgress progress = new EnumerationProgress(4, 10, TimeSpan.FromSeconds(2));
 
         // Assert
-        progress.Completed.Should().Be(4);
-        progress.EstimatedRemaining.Should().Be(TimeSpan.FromSeconds(3));
+        progress.Completed.ShouldBe(4);
+        progress.EstimatedRemaining.ShouldBe(TimeSpan.FromSeconds(3));
     }
 
     [Theory]
@@ -113,7 +113,7 @@ public sealed class EnumerableProgressTests
         string result = progress.ToString();
 
         // Assert
-        result.Should().Be(expected);
+        result.ShouldBe(expected);
     }
 
     [Fact]
@@ -123,7 +123,7 @@ public sealed class EnumerableProgressTests
         Action act = () => new EnumerationProgress(3, 3, TimeSpan.Zero);
 
         // Assert
-        act.Should().Throw<ArgumentOutOfRangeException>().WithParameterName("index");
+        Should.Throw<ArgumentOutOfRangeException>(act).ParamName.ShouldBe("index");
     }
 
     [Fact]
@@ -134,9 +134,9 @@ public sealed class EnumerableProgressTests
         EnumerationProgress right = new EnumerationProgress(1, 2, TimeSpan.FromSeconds(1));
 
         // Assert
-        (left == right).Should().BeTrue();
-        (left != right).Should().BeFalse();
-        left.GetHashCode().Should().Be(right.GetHashCode());
+        (left == right).ShouldBeTrue();
+        (left != right).ShouldBeFalse();
+        left.GetHashCode().ShouldBe(right.GetHashCode());
     }
 
     [Fact]
@@ -146,7 +146,7 @@ public sealed class EnumerableProgressTests
         Action act = () => new EnumerationProgress(0, -1, TimeSpan.Zero);
 
         // Assert
-        act.Should().Throw<ArgumentOutOfRangeException>().WithParameterName("total");
+        Should.Throw<ArgumentOutOfRangeException>(act).ParamName.ShouldBe("total");
     }
 
     [Fact]
@@ -156,7 +156,7 @@ public sealed class EnumerableProgressTests
         Action act = () => new EnumerationProgress(-1, 3, TimeSpan.Zero);
 
         // Assert
-        act.Should().Throw<ArgumentOutOfRangeException>().WithParameterName("index");
+        Should.Throw<ArgumentOutOfRangeException>(act).ParamName.ShouldBe("index");
     }
 
     [Theory]
@@ -173,8 +173,8 @@ public sealed class EnumerableProgressTests
         bool equal = left.Equals(right);
 
         // Assert
-        equal.Should().BeFalse();
-        (left != right).Should().BeTrue();
+        equal.ShouldBeFalse();
+        (left != right).ShouldBeTrue();
     }
 
     [Fact]
@@ -188,7 +188,7 @@ public sealed class EnumerableProgressTests
         bool result = progress.Equals(boxed);
 
         // Assert
-        result.Should().BeTrue();
+        result.ShouldBeTrue();
     }
 
     [Fact]
@@ -202,7 +202,7 @@ public sealed class EnumerableProgressTests
         bool equalsNull = progress.Equals(null);
 
         // Assert
-        equalsText.Should().BeFalse();
-        equalsNull.Should().BeFalse();
+        equalsText.ShouldBeFalse();
+        equalsNull.ShouldBeFalse();
     }
 }

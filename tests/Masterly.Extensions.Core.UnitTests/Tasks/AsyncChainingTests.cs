@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
-using FluentAssertions;
+using Shouldly;
 using Xunit;
 
 namespace Masterly.Extensions.Core.UnitTests.Tasks;
@@ -23,7 +23,7 @@ public sealed class AsyncChainingTests
         int result = await task.Then(value => value * 2);
 
         // Assert
-        result.Should().Be(42);
+        result.ShouldBe(42);
     }
 
     [Fact]
@@ -37,7 +37,7 @@ public sealed class AsyncChainingTests
         int result = await chained;
 
         // Assert
-        result.Should().Be(42);
+        result.ShouldBe(42);
     }
 
     [Fact]
@@ -59,7 +59,7 @@ public sealed class AsyncChainingTests
         await chained.WithTimeout(GenerousTimeout);
 
         // Assert
-        seen.Should().Be(7);
+        seen.ShouldBe(7);
     }
 
     [Fact]
@@ -73,7 +73,7 @@ public sealed class AsyncChainingTests
         await task.Then(value => { seen = value; });
 
         // Assert
-        seen.Should().Be("done");
+        seen.ShouldBe("done");
     }
 
     [Fact]
@@ -86,7 +86,7 @@ public sealed class AsyncChainingTests
         int result = await task.Then(() => 5);
 
         // Assert
-        result.Should().Be(5);
+        result.ShouldBe(5);
     }
 
     [Fact]
@@ -100,7 +100,7 @@ public sealed class AsyncChainingTests
         int result = await chained;
 
         // Assert
-        result.Should().Be(5);
+        result.ShouldBe(5);
     }
 
     [Fact]
@@ -122,7 +122,7 @@ public sealed class AsyncChainingTests
         await chained.WithTimeout(GenerousTimeout);
 
         // Assert
-        ran.Should().BeTrue();
+        ran.ShouldBeTrue();
     }
 
     [Fact]
@@ -136,7 +136,7 @@ public sealed class AsyncChainingTests
         await task.Then(() => { ran = true; });
 
         // Assert
-        ran.Should().BeTrue();
+        ran.ShouldBeTrue();
     }
 
     [Fact]
@@ -154,8 +154,8 @@ public sealed class AsyncChainingTests
         });
 
         // Assert
-        await act.Should().ThrowAsync<InvalidOperationException>().WithMessage("boom");
-        nextRan.Should().BeFalse();
+        (await Should.ThrowAsync<InvalidOperationException>(act)).Message.ShouldMatchWildcard("boom");
+        nextRan.ShouldBeFalse();
     }
 
     [Fact]
@@ -169,8 +169,8 @@ public sealed class AsyncChainingTests
         Func<Task> act = () => cancelled.Then(_ => nextRan = true);
 
         // Assert
-        await act.Should().ThrowAsync<TaskCanceledException>();
-        nextRan.Should().BeFalse();
+        await Should.ThrowAsync<TaskCanceledException>(act);
+        nextRan.ShouldBeFalse();
     }
 
     [Fact]
@@ -184,7 +184,7 @@ public sealed class AsyncChainingTests
         Func<Task> act = () => task.Then(failing);
 
         // Assert
-        await act.Should().ThrowAsync<FormatException>().WithMessage("bad");
+        (await Should.ThrowAsync<FormatException>(act)).Message.ShouldMatchWildcard("bad");
     }
 
     [Fact]
@@ -197,7 +197,7 @@ public sealed class AsyncChainingTests
         Action act = () => task.Then(value => value);
 
         // Assert
-        act.Should().Throw<ArgumentNullException>().WithParameterName("task");
+        Should.Throw<ArgumentNullException>(act).ParamName.ShouldBe("task");
     }
 
     [Fact]
@@ -211,7 +211,7 @@ public sealed class AsyncChainingTests
         Action act = () => task.Then(next);
 
         // Assert
-        act.Should().Throw<ArgumentNullException>().WithParameterName("next");
+        Should.Throw<ArgumentNullException>(act).ParamName.ShouldBe("next");
     }
 
     [Fact]
@@ -224,7 +224,7 @@ public sealed class AsyncChainingTests
         int result = await failing.Catch<TimeoutException, int>(_ => -1);
 
         // Assert
-        result.Should().Be(-1);
+        result.ShouldBe(-1);
     }
 
     [Fact]
@@ -239,7 +239,7 @@ public sealed class AsyncChainingTests
             .Catch<ArgumentException, string>(exception => exception.ParamName ?? "");
 
         // Assert
-        result.Should().Be("value");
+        result.ShouldBe("value");
     }
 
     [Fact]
@@ -257,8 +257,8 @@ public sealed class AsyncChainingTests
         });
 
         // Assert
-        await act.Should().ThrowAsync<InvalidOperationException>().WithMessage("boom");
-        handlerRan.Should().BeFalse();
+        (await Should.ThrowAsync<InvalidOperationException>(act)).Message.ShouldMatchWildcard("boom");
+        handlerRan.ShouldBeFalse();
     }
 
     [Fact]
@@ -276,8 +276,8 @@ public sealed class AsyncChainingTests
         });
 
         // Assert
-        result.Should().Be(3);
-        handlerRan.Should().BeFalse();
+        result.ShouldBe(3);
+        handlerRan.ShouldBeFalse();
     }
 
     [Fact]
@@ -290,7 +290,7 @@ public sealed class AsyncChainingTests
         Func<Task> act = () => cancelled.Catch<TimeoutException, int>(_ => -1);
 
         // Assert
-        await act.Should().ThrowAsync<OperationCanceledException>();
+        await Should.ThrowAsync<OperationCanceledException>(act);
     }
 
     [Fact]
@@ -303,7 +303,7 @@ public sealed class AsyncChainingTests
         int result = await cancelled.Catch<OperationCanceledException, int>(_ => -1);
 
         // Assert
-        result.Should().Be(-1);
+        result.ShouldBe(-1);
     }
 
     [Fact]
@@ -317,7 +317,7 @@ public sealed class AsyncChainingTests
         await failing.Catch<TimeoutException>(exception => seen = exception);
 
         // Assert
-        seen.Should().BeOfType<TimeoutException>().Which.Message.Should().Be("slow");
+        seen.ShouldBeOfType<TimeoutException>().Message.ShouldBe("slow");
     }
 
     [Fact]
@@ -330,7 +330,7 @@ public sealed class AsyncChainingTests
         Func<Task> act = () => failing.Catch<TimeoutException>(_ => { });
 
         // Assert
-        await act.Should().ThrowAsync<InvalidOperationException>().WithMessage("boom");
+        (await Should.ThrowAsync<InvalidOperationException>(act)).Message.ShouldMatchWildcard("boom");
     }
 
     [Fact]
@@ -344,7 +344,7 @@ public sealed class AsyncChainingTests
         await task.Catch<Exception>(_ => handlerRan = true).WithTimeout(GenerousTimeout);
 
         // Assert
-        handlerRan.Should().BeFalse();
+        handlerRan.ShouldBeFalse();
     }
 
     [Fact]
@@ -363,8 +363,8 @@ public sealed class AsyncChainingTests
         Func<Task> act = () => failing.Then(next);
 
         // Assert
-        await act.Should().ThrowAsync<InvalidOperationException>().WithMessage("boom");
-        nextRan.Should().BeFalse();
+        (await Should.ThrowAsync<InvalidOperationException>(act)).Message.ShouldMatchWildcard("boom");
+        nextRan.ShouldBeFalse();
     }
 
     [Fact]
@@ -378,7 +378,7 @@ public sealed class AsyncChainingTests
         Func<Task> act = () => task.Then(next);
 
         // Assert
-        await act.Should().ThrowAsync<FormatException>().WithMessage("bad");
+        (await Should.ThrowAsync<FormatException>(act)).Message.ShouldMatchWildcard("bad");
     }
 
     [Fact]
@@ -392,7 +392,7 @@ public sealed class AsyncChainingTests
         Action act = () => task.Then(next);
 
         // Assert
-        act.Should().Throw<ArgumentNullException>().WithParameterName("task");
+        Should.Throw<ArgumentNullException>(act).ParamName.ShouldBe("task");
     }
 
     [Fact]
@@ -409,8 +409,8 @@ public sealed class AsyncChainingTests
         Action plainAct = () => plainTask.Then(plainNext);
 
         // Assert
-        typedAct.Should().Throw<ArgumentNullException>().WithParameterName("next");
-        plainAct.Should().Throw<ArgumentNullException>().WithParameterName("next");
+        Should.Throw<ArgumentNullException>(typedAct).ParamName.ShouldBe("next");
+        Should.Throw<ArgumentNullException>(plainAct).ParamName.ShouldBe("next");
     }
 
     [Fact]
@@ -424,7 +424,7 @@ public sealed class AsyncChainingTests
         Action act = () => task.Then(next);
 
         // Assert
-        act.Should().Throw<ArgumentNullException>().WithParameterName("task");
+        Should.Throw<ArgumentNullException>(act).ParamName.ShouldBe("task");
     }
 
     [Fact]
@@ -439,8 +439,8 @@ public sealed class AsyncChainingTests
         int fallback = await bad.Then(ParseInt).Catch<FormatException, int>(_ => 0);
 
         // Assert
-        parsed.Should().Be(4);
-        fallback.Should().Be(0);
+        parsed.ShouldBe(4);
+        fallback.ShouldBe(0);
     }
 
     [Fact]
@@ -453,7 +453,7 @@ public sealed class AsyncChainingTests
         Action act = () => task.Catch<Exception, int>(_ => 0);
 
         // Assert
-        act.Should().Throw<ArgumentNullException>().WithParameterName("task");
+        Should.Throw<ArgumentNullException>(act).ParamName.ShouldBe("task");
     }
 
     [Fact]
@@ -466,7 +466,7 @@ public sealed class AsyncChainingTests
         Action act = () => task.Catch<Exception>(null!);
 
         // Assert
-        act.Should().Throw<ArgumentNullException>().WithParameterName("handler");
+        Should.Throw<ArgumentNullException>(act).ParamName.ShouldBe("handler");
     }
 
     [Fact]
@@ -486,7 +486,7 @@ public sealed class AsyncChainingTests
         string[] results = await Task.WhenAll(ordered).WithTimeout(GenerousTimeout);
 
         // Assert
-        results.Should().Equal("c", "a", "b");
+        results.ShouldBe(new[] { "c", "a", "b" });
     }
 
     [Fact]
@@ -501,8 +501,8 @@ public sealed class AsyncChainingTests
         Func<Task> act = () => ordered[0].WithTimeout(GenerousTimeout);
 
         // Assert
-        await act.Should().ThrowAsync<InvalidOperationException>().WithMessage("boom");
-        ordered[1].IsCompleted.Should().BeFalse();
+        (await Should.ThrowAsync<InvalidOperationException>(act)).Message.ShouldMatchWildcard("boom");
+        ordered[1].IsCompleted.ShouldBeFalse();
     }
 
     [Fact]
@@ -516,8 +516,8 @@ public sealed class AsyncChainingTests
         Func<Task> act = () => first.WithTimeout(GenerousTimeout);
 
         // Assert
-        await act.Should().ThrowAsync<TaskCanceledException>();
-        first.IsCanceled.Should().BeTrue();
+        await Should.ThrowAsync<TaskCanceledException>(act);
+        first.IsCanceled.ShouldBeTrue();
     }
 
     [Fact]
@@ -527,7 +527,7 @@ public sealed class AsyncChainingTests
         IEnumerable<Task<int>> ordered = Enumerable.Empty<Task<int>>().InCompletionOrder();
 
         // Assert
-        ordered.Should().BeEmpty();
+        ordered.ShouldBeEmpty();
     }
 
     [Fact]
@@ -546,8 +546,8 @@ public sealed class AsyncChainingTests
         int count = ordered.Count() + ordered.Count();
 
         // Assert
-        count.Should().Be(6);
-        enumerations.Should().Be(3);
+        count.ShouldBe(6);
+        enumerations.ShouldBe(3);
     }
 
     [Fact]
@@ -560,7 +560,7 @@ public sealed class AsyncChainingTests
         Action act = () => tasks.InCompletionOrder();
 
         // Assert
-        act.Should().Throw<ArgumentNullException>().WithParameterName("tasks");
+        Should.Throw<ArgumentNullException>(act).ParamName.ShouldBe("tasks");
     }
 
     [Fact]
@@ -573,7 +573,7 @@ public sealed class AsyncChainingTests
         Action act = () => tasks.InCompletionOrder();
 
         // Assert
-        act.Should().Throw<ArgumentException>().WithParameterName("tasks");
+        Should.Throw<ArgumentException>(act).ParamName.ShouldBe("tasks");
     }
 
     private static int ParseInt(string text)

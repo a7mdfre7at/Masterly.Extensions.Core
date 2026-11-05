@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
-using FluentAssertions;
+using System.Linq;
+using Shouldly;
 using Xunit;
 
 namespace Masterly.Extensions.Core.UnitTests.Language;
@@ -22,7 +23,7 @@ public sealed class ExtensionMembersTests
         bool result = text.IsBlank;
 
         // Assert
-        result.Should().Be(expected);
+        result.ShouldBe(expected);
     }
 
     [Fact]
@@ -32,7 +33,7 @@ public sealed class ExtensionMembersTests
         string result = "ab" * 3;
 
         // Assert
-        result.Should().Be("ababab");
+        result.ShouldBe("ababab");
     }
 
     [Fact]
@@ -42,7 +43,7 @@ public sealed class ExtensionMembersTests
         Action act = () => _ = "ab" * -1;
 
         // Assert
-        act.Should().Throw<ArgumentOutOfRangeException>().WithParameterName("count");
+        Should.Throw<ArgumentOutOfRangeException>(act).ParamName.ShouldBe("count");
     }
 
     [Fact]
@@ -53,8 +54,8 @@ public sealed class ExtensionMembersTests
         Guid value = Guid.NewGuid();
 
         // Assert
-        empty.IsEmpty.Should().BeTrue();
-        value.IsEmpty.Should().BeFalse();
+        empty.IsEmpty.ShouldBeTrue();
+        value.IsEmpty.ShouldBeFalse();
     }
 
     [Fact]
@@ -64,8 +65,8 @@ public sealed class ExtensionMembersTests
         string id = Guid.NewShortId();
 
         // Assert
-        id.Should().HaveLength(22);
-        id.FromShortId().ToShortId().Should().Be(id);
+        id.Length.ShouldBe(22);
+        id.FromShortId().ToShortId().ShouldBe(id);
     }
 
     [Fact]
@@ -75,7 +76,7 @@ public sealed class ExtensionMembersTests
         TimeSpan result = TimeSpan.FromWeeks(2);
 
         // Assert
-        result.Should().Be(TimeSpan.FromDays(14));
+        result.ShouldBe(TimeSpan.FromDays(14));
     }
 
     [Fact]
@@ -88,9 +89,9 @@ public sealed class ExtensionMembersTests
         DateTime result = DateTime.FromUnixTimeSeconds(seconds);
 
         // Assert
-        result.Should().Be(DateTimeOffset.FromUnixTimeSeconds(seconds).UtcDateTime);
-        result.Kind.Should().Be(DateTimeKind.Utc);
-        DateTime.FromUnixTimeMilliseconds(seconds * 1000).Should().Be(result);
+        result.ShouldBe(DateTimeOffset.FromUnixTimeSeconds(seconds).UtcDateTime);
+        result.Kind.ShouldBe(DateTimeKind.Utc);
+        DateTime.FromUnixTimeMilliseconds(seconds * 1000).ShouldBe(result);
     }
 
     [Fact]
@@ -104,7 +105,7 @@ public sealed class ExtensionMembersTests
         Dictionary<string, int> merged = defaults + overrides;
 
         // Assert
-        merged.Should().Equal(new Dictionary<string, int> { ["timeout"] = 5, ["retries"] = 3, ["verbose"] = 1 });
-        defaults.Should().HaveCount(2, "the operands are not modified");
+        merged.ShouldBe(new Dictionary<string, int> { ["timeout"] = 5, ["retries"] = 3, ["verbose"] = 1 });
+        defaults.Count().ShouldBe(2, "the operands are not modified");
     }
 }

@@ -1,5 +1,5 @@
 using System;
-using FluentAssertions;
+using Shouldly;
 using Xunit;
 
 namespace Masterly.Extensions.Core.UnitTests.Time;
@@ -24,7 +24,7 @@ public sealed class TimeSpanRoundingTests
         TimeSpan result = value.RoundTo(1.Minutes());
 
         // Assert
-        result.Should().Be(TimeSpan.FromSeconds(expectedSeconds));
+        result.ShouldBe(TimeSpan.FromSeconds(expectedSeconds));
     }
 
     [Fact]
@@ -39,8 +39,8 @@ public sealed class TimeSpanRoundingTests
         TimeSpan largeResult = large.RoundTo(1.Hours());
 
         // Assert
-        smallResult.Should().Be(TimeSpan.Zero);
-        largeResult.Should().Be(1.Hours());
+        smallResult.ShouldBe(TimeSpan.Zero);
+        largeResult.ShouldBe(1.Hours());
     }
 
     [Fact]
@@ -50,7 +50,7 @@ public sealed class TimeSpanRoundingTests
         Action act = () => 90.Seconds().RoundTo(TimeSpan.Zero);
 
         // Assert
-        act.Should().Throw<ArgumentOutOfRangeException>().WithParameterName("interval");
+        Should.Throw<ArgumentOutOfRangeException>(act).ParamName.ShouldBe("interval");
     }
 
     [Fact]
@@ -60,7 +60,7 @@ public sealed class TimeSpanRoundingTests
         Action act = () => 90.Seconds().RoundTo(-1.Minutes());
 
         // Assert
-        act.Should().Throw<ArgumentOutOfRangeException>().WithParameterName("interval");
+        Should.Throw<ArgumentOutOfRangeException>(act).ParamName.ShouldBe("interval");
     }
 
     [Theory]
@@ -79,7 +79,7 @@ public sealed class TimeSpanRoundingTests
         TimeSpan result = value.FloorTo(1.Minutes());
 
         // Assert
-        result.Should().Be(TimeSpan.FromSeconds(expectedSeconds));
+        result.ShouldBe(TimeSpan.FromSeconds(expectedSeconds));
     }
 
     [Fact]
@@ -89,7 +89,7 @@ public sealed class TimeSpanRoundingTests
         Action act = () => 90.Seconds().FloorTo(TimeSpan.Zero);
 
         // Assert
-        act.Should().Throw<ArgumentOutOfRangeException>().WithParameterName("interval");
+        Should.Throw<ArgumentOutOfRangeException>(act).ParamName.ShouldBe("interval");
     }
 
     [Theory]
@@ -108,7 +108,7 @@ public sealed class TimeSpanRoundingTests
         TimeSpan result = value.CeilingTo(1.Minutes());
 
         // Assert
-        result.Should().Be(TimeSpan.FromSeconds(expectedSeconds));
+        result.ShouldBe(TimeSpan.FromSeconds(expectedSeconds));
     }
 
     [Fact]
@@ -118,7 +118,7 @@ public sealed class TimeSpanRoundingTests
         Action act = () => 90.Seconds().CeilingTo(-1.Seconds());
 
         // Assert
-        act.Should().Throw<ArgumentOutOfRangeException>().WithParameterName("interval");
+        Should.Throw<ArgumentOutOfRangeException>(act).ParamName.ShouldBe("interval");
     }
 
     [Fact]
@@ -129,8 +129,8 @@ public sealed class TimeSpanRoundingTests
         TimeSpan floor = TimeSpan.MaxValue.FloorTo(1.Hours());
 
         // Assert
-        ceiling.Ticks.Should().Be(TimeSpan.MinValue.Ticks - (TimeSpan.MinValue.Ticks % TimeSpan.TicksPerHour));
-        floor.Ticks.Should().Be(TimeSpan.MaxValue.Ticks - (TimeSpan.MaxValue.Ticks % TimeSpan.TicksPerHour));
+        ceiling.Ticks.ShouldBe(TimeSpan.MinValue.Ticks - (TimeSpan.MinValue.Ticks % TimeSpan.TicksPerHour));
+        floor.Ticks.ShouldBe(TimeSpan.MaxValue.Ticks - (TimeSpan.MaxValue.Ticks % TimeSpan.TicksPerHour));
     }
 
     [Fact]
@@ -141,7 +141,7 @@ public sealed class TimeSpanRoundingTests
         Action ceilingAboveMax = () => TimeSpan.MaxValue.CeilingTo(1.Hours());
 
         // Assert
-        floorBelowMin.Should().Throw<OverflowException>();
-        ceilingAboveMax.Should().Throw<OverflowException>();
+        Should.Throw<OverflowException>(floorBelowMin);
+        Should.Throw<OverflowException>(ceilingAboveMax);
     }
 }

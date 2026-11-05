@@ -1,5 +1,5 @@
 using System;
-using FluentAssertions;
+using Shouldly;
 using Xunit;
 
 namespace Masterly.Extensions.Core.UnitTests.Time;
@@ -13,9 +13,9 @@ public sealed class DateTimeDeconstructionTests
         (int year, int month, int day) = new DateTime(2024, 5, 17);
 
         // Assert
-        year.Should().Be(2024);
-        month.Should().Be(5);
-        day.Should().Be(17);
+        year.ShouldBe(2024);
+        month.ShouldBe(5);
+        day.ShouldBe(17);
     }
 
     [Fact]
@@ -25,9 +25,9 @@ public sealed class DateTimeDeconstructionTests
         (int year, int month, int day) = new DateTime(2024, 12, 31, 23, 59, 59, DateTimeKind.Utc);
 
         // Assert
-        year.Should().Be(2024);
-        month.Should().Be(12);
-        day.Should().Be(31);
+        year.ShouldBe(2024);
+        month.ShouldBe(12);
+        day.ShouldBe(31);
     }
 
     [Fact]
@@ -38,12 +38,12 @@ public sealed class DateTimeDeconstructionTests
             new DateTime(2024, 5, 17, 14, 30, 15, 999);
 
         // Assert
-        year.Should().Be(2024);
-        month.Should().Be(5);
-        day.Should().Be(17);
-        hour.Should().Be(14);
-        minute.Should().Be(30);
-        second.Should().Be(15);
+        year.ShouldBe(2024);
+        month.ShouldBe(5);
+        day.ShouldBe(17);
+        hour.ShouldBe(14);
+        minute.ShouldBe(30);
+        second.ShouldBe(15);
     }
 
     [Fact]
@@ -56,8 +56,8 @@ public sealed class DateTimeDeconstructionTests
         DateTimeExtensions.Deconstruct(value, out int year, out int month, out int day);
 
         // Assert
-        year.Should().Be(2024);
-        month.Should().Be(5);
-        day.Should().Be(17);
+        year.ShouldBe(2024);
+        month.ShouldBe(5);
+        day.ShouldBe(17);
     }
 }

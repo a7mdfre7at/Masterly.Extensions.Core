@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using FluentAssertions;
+using Shouldly;
 using Xunit;
 
 namespace Masterly.Extensions.Core.UnitTests.Collections;
@@ -15,13 +15,13 @@ public sealed class EnumerableCombinatoricsTests
         List<IReadOnlyList<int>> result = new[] { 1, 2, 3 }.Permutations().ToList();
 
         // Assert
-        result.Should().HaveCount(6);
-        result[0].Should().Equal(1, 2, 3);
-        result[1].Should().Equal(1, 3, 2);
-        result[2].Should().Equal(2, 1, 3);
-        result[3].Should().Equal(2, 3, 1);
-        result[4].Should().Equal(3, 1, 2);
-        result[5].Should().Equal(3, 2, 1);
+        result.Count().ShouldBe(6);
+        result[0].ShouldBe(new[] { 1, 2, 3 });
+        result[1].ShouldBe(new[] { 1, 3, 2 });
+        result[2].ShouldBe(new[] { 2, 1, 3 });
+        result[3].ShouldBe(new[] { 2, 3, 1 });
+        result[4].ShouldBe(new[] { 3, 1, 2 });
+        result[5].ShouldBe(new[] { 3, 2, 1 });
     }
 
     [Fact]
@@ -31,8 +31,8 @@ public sealed class EnumerableCombinatoricsTests
         List<string> result = "abcd".Permutations().Select(p => new string(p.ToArray())).ToList();
 
         // Assert
-        result.Should().HaveCount(24);
-        result.Should().OnlyHaveUniqueItems();
+        result.Count().ShouldBe(24);
+        result.ShouldBeUnique();
     }
 
     [Fact]
@@ -42,7 +42,7 @@ public sealed class EnumerableCombinatoricsTests
         List<IReadOnlyList<int>> result = Array.Empty<int>().Permutations().ToList();
 
         // Assert
-        result.Should().ContainSingle().Which.Should().BeEmpty();
+        result.ShouldHaveSingleItem().ShouldBeEmpty();
     }
 
     [Fact]
@@ -52,7 +52,7 @@ public sealed class EnumerableCombinatoricsTests
         List<IReadOnlyList<int>> result = new[] { 7 }.Permutations().ToList();
 
         // Assert
-        result.Should().ContainSingle().Which.Should().Equal(7);
+        result.ShouldHaveSingleItem().ShouldBe(new[] { 7 });
     }
 
     [Fact]
@@ -62,8 +62,8 @@ public sealed class EnumerableCombinatoricsTests
         List<IReadOnlyList<int>> result = new[] { 1, 2 }.Permutations().ToList();
 
         // Assert
-        result[0].Should().NotBeSameAs(result[1]);
-        result[0].Should().Equal(1, 2);
+        result[0].ShouldNotBeSameAs(result[1]);
+        result[0].ShouldBe(new[] { 1, 2 });
     }
 
     [Fact]
@@ -76,7 +76,7 @@ public sealed class EnumerableCombinatoricsTests
         Action act = () => source.Permutations();
 
         // Assert
-        act.Should().Throw<ArgumentNullException>().WithParameterName("source");
+        Should.Throw<ArgumentNullException>(act).ParamName.ShouldBe("source");
     }
 
     [Fact]
@@ -86,10 +86,10 @@ public sealed class EnumerableCombinatoricsTests
         List<IReadOnlyList<string>> result = new[] { "a", "b", "c" }.Combinations(2).ToList();
 
         // Assert
-        result.Should().HaveCount(3);
-        result[0].Should().Equal("a", "b");
-        result[1].Should().Equal("a", "c");
-        result[2].Should().Equal("b", "c");
+        result.Count().ShouldBe(3);
+        result[0].ShouldBe(new[] { "a", "b" });
+        result[1].ShouldBe(new[] { "a", "c" });
+        result[2].ShouldBe(new[] { "b", "c" });
     }
 
     [Fact]
@@ -99,9 +99,12 @@ public sealed class EnumerableCombinatoricsTests
         List<IReadOnlyList<int>> result = Enumerable.Range(1, 5).Combinations(3).ToList();
 
         // Assert
-        result.Should().HaveCount(10);
-        result.Select(c => string.Join("", c)).Should().OnlyHaveUniqueItems();
-        result.Should().AllSatisfy(c => c.Should().BeInAscendingOrder());
+        result.Count().ShouldBe(10);
+        result.Select(c => string.Join("", c)).ShouldBeUnique();
+        foreach (IReadOnlyList<int> combination in result)
+        {
+            combination.ShouldBeInOrder();
+        }
     }
 
     [Fact]
@@ -111,7 +114,7 @@ public sealed class EnumerableCombinatoricsTests
         List<IReadOnlyList<int>> result = new[] { 1, 2 }.Combinations(2).ToList();
 
         // Assert
-        result.Should().ContainSingle().Which.Should().Equal(1, 2);
+        result.ShouldHaveSingleItem().ShouldBe(new[] { 1, 2 });
     }
 
     [Fact]
@@ -121,7 +124,7 @@ public sealed class EnumerableCombinatoricsTests
         List<IReadOnlyList<int>> result = new[] { 1, 2 }.Combinations(0).ToList();
 
         // Assert
-        result.Should().ContainSingle().Which.Should().BeEmpty();
+        result.ShouldHaveSingleItem().ShouldBeEmpty();
     }
 
     [Fact]
@@ -131,7 +134,7 @@ public sealed class EnumerableCombinatoricsTests
         IEnumerable<IReadOnlyList<int>> result = new[] { 1, 2 }.Combinations(3);
 
         // Assert
-        result.Should().BeEmpty();
+        result.ShouldBeEmpty();
     }
 
     [Fact]
@@ -141,7 +144,7 @@ public sealed class EnumerableCombinatoricsTests
         Action act = () => new[] { 1 }.Combinations(-1);
 
         // Assert
-        act.Should().Throw<ArgumentOutOfRangeException>().WithParameterName("size");
+        Should.Throw<ArgumentOutOfRangeException>(act).ParamName.ShouldBe("size");
     }
 
     [Fact]
@@ -154,7 +157,7 @@ public sealed class EnumerableCombinatoricsTests
         Action act = () => source.Combinations(1);
 
         // Assert
-        act.Should().Throw<ArgumentNullException>().WithParameterName("source");
+        Should.Throw<ArgumentNullException>(act).ParamName.ShouldBe("source");
     }
 
     [Fact]
@@ -164,11 +167,11 @@ public sealed class EnumerableCombinatoricsTests
         List<IReadOnlyList<int>> result = new[] { 1, 2 }.PowerSet().ToList();
 
         // Assert
-        result.Should().HaveCount(4);
-        result[0].Should().BeEmpty();
-        result[1].Should().Equal(1);
-        result[2].Should().Equal(2);
-        result[3].Should().Equal(1, 2);
+        result.Count().ShouldBe(4);
+        result[0].ShouldBeEmpty();
+        result[1].ShouldBe(new[] { 1 });
+        result[2].ShouldBe(new[] { 2 });
+        result[3].ShouldBe(new[] { 1, 2 });
     }
 
     [Fact]
@@ -178,7 +181,7 @@ public sealed class EnumerableCombinatoricsTests
         List<IReadOnlyList<int>> result = Array.Empty<int>().PowerSet().ToList();
 
         // Assert
-        result.Should().ContainSingle().Which.Should().BeEmpty();
+        result.ShouldHaveSingleItem().ShouldBeEmpty();
     }
 
     [Fact]
@@ -188,7 +191,7 @@ public sealed class EnumerableCombinatoricsTests
         int count = Enumerable.Range(1, 10).PowerSet().Count();
 
         // Assert
-        count.Should().Be(1024);
+        count.ShouldBe(1024);
     }
 
     [Fact]
@@ -198,7 +201,7 @@ public sealed class EnumerableCombinatoricsTests
         Action act = () => Enumerable.Range(1, 31).PowerSet();
 
         // Assert
-        act.Should().Throw<ArgumentException>().WithParameterName("source");
+        Should.Throw<ArgumentException>(act).ParamName.ShouldBe("source");
     }
 
     [Fact]
@@ -211,6 +214,6 @@ public sealed class EnumerableCombinatoricsTests
         Action act = () => source.PowerSet();
 
         // Assert
-        act.Should().Throw<ArgumentNullException>().WithParameterName("source");
+        Should.Throw<ArgumentNullException>(act).ParamName.ShouldBe("source");
     }
 }

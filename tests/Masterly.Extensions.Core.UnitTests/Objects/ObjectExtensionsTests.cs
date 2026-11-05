@@ -1,8 +1,9 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Reflection;
 using System.Text.Json;
-using FluentAssertions;
+using Shouldly;
 using Xunit;
 using SystemObjectExtensions = System.ObjectExtensions;
 
@@ -48,7 +49,7 @@ public sealed class ObjectExtensionsTests
         bool result = value.Is<string>();
 
         // Assert
-        result.Should().BeTrue();
+        result.ShouldBeTrue();
     }
 
     [Fact]
@@ -61,7 +62,7 @@ public sealed class ObjectExtensionsTests
         bool result = value.Is<Animal>();
 
         // Assert
-        result.Should().BeTrue();
+        result.ShouldBeTrue();
     }
 
     [Fact]
@@ -74,7 +75,7 @@ public sealed class ObjectExtensionsTests
         bool result = value.Is<IEnumerable<int>>();
 
         // Assert
-        result.Should().BeTrue();
+        result.ShouldBeTrue();
     }
 
     [Fact]
@@ -87,7 +88,7 @@ public sealed class ObjectExtensionsTests
         bool result = value.Is<string>();
 
         // Assert
-        result.Should().BeFalse();
+        result.ShouldBeFalse();
     }
 
     [Fact]
@@ -100,7 +101,7 @@ public sealed class ObjectExtensionsTests
         bool result = value.Is<string>();
 
         // Assert
-        result.Should().BeFalse();
+        result.ShouldBeFalse();
     }
 
     [Theory]
@@ -117,7 +118,7 @@ public sealed class ObjectExtensionsTests
         bool result = value.Is(type);
 
         // Assert
-        result.Should().Be(expected);
+        result.ShouldBe(expected);
     }
 
     [Fact]
@@ -130,7 +131,7 @@ public sealed class ObjectExtensionsTests
         bool result = value.Is(typeof(object));
 
         // Assert
-        result.Should().BeFalse();
+        result.ShouldBeFalse();
     }
 
     [Fact]
@@ -143,7 +144,7 @@ public sealed class ObjectExtensionsTests
         Action act = () => value.Is(null!);
 
         // Assert
-        act.Should().Throw<ArgumentNullException>().WithParameterName("type");
+        Should.Throw<ArgumentNullException>(act).ParamName.ShouldBe("type");
     }
 
     [Fact]
@@ -156,7 +157,7 @@ public sealed class ObjectExtensionsTests
         Animal result = SystemObjectExtensions.As<Animal>(value);
 
         // Assert
-        result.Should().BeSameAs(value);
+        result.ShouldBeSameAs(value);
     }
 
     [Fact]
@@ -169,7 +170,7 @@ public sealed class ObjectExtensionsTests
         Action act = () => SystemObjectExtensions.As<string>(value);
 
         // Assert
-        act.Should().Throw<InvalidCastException>();
+        Should.Throw<InvalidCastException>(act);
     }
 
     [Fact]
@@ -182,7 +183,7 @@ public sealed class ObjectExtensionsTests
         Action act = () => SystemObjectExtensions.As<string>(value);
 
         // Assert
-        act.Should().Throw<ArgumentNullException>().WithParameterName("obj");
+        Should.Throw<ArgumentNullException>(act).ParamName.ShouldBe("obj");
     }
 
     [Theory]
@@ -196,7 +197,7 @@ public sealed class ObjectExtensionsTests
         DayOfWeek result = value.To<DayOfWeek>();
 
         // Assert
-        result.Should().Be(DayOfWeek.Monday);
+        result.ShouldBe(DayOfWeek.Monday);
     }
 
     [Fact]
@@ -206,7 +207,7 @@ public sealed class ObjectExtensionsTests
         DayOfWeek result = 5L.To<DayOfWeek>();
 
         // Assert
-        result.Should().Be(DayOfWeek.Friday);
+        result.ShouldBe(DayOfWeek.Friday);
     }
 
     [Fact]
@@ -216,7 +217,7 @@ public sealed class ObjectExtensionsTests
         Guid result = "7c9e6679-7425-40de-944b-e07fc1f90ae7".To<Guid>();
 
         // Assert
-        result.Should().Be(new Guid("7c9e6679-7425-40de-944b-e07fc1f90ae7"));
+        result.ShouldBe(new Guid("7c9e6679-7425-40de-944b-e07fc1f90ae7"));
     }
 
     [Fact]
@@ -226,7 +227,7 @@ public sealed class ObjectExtensionsTests
         TimeSpan result = "01:30:00".To<TimeSpan>();
 
         // Assert
-        result.Should().Be(TimeSpan.FromMinutes(90));
+        result.ShouldBe(TimeSpan.FromMinutes(90));
     }
 
     [Fact]
@@ -236,7 +237,7 @@ public sealed class ObjectExtensionsTests
         DateTimeOffset result = "2024-01-02T03:04:05+02:00".To<DateTimeOffset>();
 
         // Assert
-        result.Should().Be(new DateTimeOffset(2024, 1, 2, 3, 4, 5, TimeSpan.FromHours(2)));
+        result.ShouldBe(new DateTimeOffset(2024, 1, 2, 3, 4, 5, TimeSpan.FromHours(2)));
     }
 
     [Fact]
@@ -247,8 +248,8 @@ public sealed class ObjectExtensionsTests
         long fromInt = 42.To<long>();
 
         // Assert
-        fromText.Should().Be(42);
-        fromInt.Should().Be(42L);
+        fromText.ShouldBe(42);
+        fromInt.ShouldBe(42L);
     }
 
     [Fact]
@@ -261,7 +262,7 @@ public sealed class ObjectExtensionsTests
         decimal result = "1.5".To<decimal>();
 
         // Assert
-        result.Should().Be(1.5m);
+        result.ShouldBe(1.5m);
     }
 
     [Fact]
@@ -271,7 +272,7 @@ public sealed class ObjectExtensionsTests
         Action act = () => "abc".To<int>();
 
         // Assert
-        act.Should().Throw<FormatException>();
+        Should.Throw<FormatException>(act);
     }
 
     [Fact]
@@ -284,7 +285,7 @@ public sealed class ObjectExtensionsTests
         Action act = () => value.To<int>();
 
         // Assert
-        act.Should().Throw<InvalidCastException>();
+        Should.Throw<InvalidCastException>(act);
     }
 
     [Fact]
@@ -297,7 +298,7 @@ public sealed class ObjectExtensionsTests
         Action act = () => value.To<int>();
 
         // Assert
-        act.Should().Throw<ArgumentNullException>().WithParameterName("obj");
+        Should.Throw<ArgumentNullException>(act).ParamName.ShouldBe("obj");
     }
 
     [Fact]
@@ -307,7 +308,7 @@ public sealed class ObjectExtensionsTests
         object result = "5".To(typeof(int?));
 
         // Assert
-        result.Should().Be(5);
+        result.ShouldBe(5);
     }
 
     [Fact]
@@ -320,7 +321,7 @@ public sealed class ObjectExtensionsTests
         object result = value.To(typeof(Animal));
 
         // Assert
-        result.Should().BeSameAs(value);
+        result.ShouldBeSameAs(value);
     }
 
     [Fact]
@@ -333,7 +334,7 @@ public sealed class ObjectExtensionsTests
         Action act = () => value.To(typeof(int));
 
         // Assert
-        act.Should().Throw<ArgumentNullException>().WithParameterName("obj");
+        Should.Throw<ArgumentNullException>(act).ParamName.ShouldBe("obj");
     }
 
     [Fact]
@@ -343,7 +344,7 @@ public sealed class ObjectExtensionsTests
         Action act = () => "1".To(null!);
 
         // Assert
-        act.Should().Throw<ArgumentNullException>().WithParameterName("type");
+        Should.Throw<ArgumentNullException>(act).ParamName.ShouldBe("type");
     }
 
     [Theory]
@@ -355,7 +356,7 @@ public sealed class ObjectExtensionsTests
         bool result = day.IsIn(DayOfWeek.Monday, DayOfWeek.Friday);
 
         // Assert
-        result.Should().Be(expected);
+        result.ShouldBe(expected);
     }
 
     [Fact]
@@ -368,7 +369,7 @@ public sealed class ObjectExtensionsTests
         bool result = item.IsIn("a", null);
 
         // Assert
-        result.Should().BeTrue();
+        result.ShouldBeTrue();
     }
 
     [Fact]
@@ -381,7 +382,7 @@ public sealed class ObjectExtensionsTests
         bool result = 2.IsIn(items);
 
         // Assert
-        result.Should().BeTrue();
+        result.ShouldBeTrue();
     }
 
     [Fact]
@@ -391,7 +392,7 @@ public sealed class ObjectExtensionsTests
         Action act = () => 1.IsIn((IEnumerable<int>)null!);
 
         // Assert
-        act.Should().Throw<ArgumentNullException>().WithParameterName("items");
+        Should.Throw<ArgumentNullException>(act).ParamName.ShouldBe("items");
     }
 
     [Fact]
@@ -401,7 +402,7 @@ public sealed class ObjectExtensionsTests
         Action act = () => 1.IsIn((int[])null!);
 
         // Assert
-        act.Should().Throw<ArgumentNullException>();
+        Should.Throw<ArgumentNullException>(act);
     }
 
     [Fact]
@@ -411,7 +412,7 @@ public sealed class ObjectExtensionsTests
         Action act = () => 1.IsIn((int[])null!);
 
         // Assert
-        act.Should().Throw<ArgumentNullException>().WithParameterName("list");
+        Should.Throw<ArgumentNullException>(act).ParamName.ShouldBe("list");
     }
 
     [Theory]
@@ -423,7 +424,7 @@ public sealed class ObjectExtensionsTests
         int result = 5.If(condition, x => x * 2);
 
         // Assert
-        result.Should().Be(expected);
+        result.ShouldBe(expected);
     }
 
     [Theory]
@@ -438,8 +439,8 @@ public sealed class ObjectExtensionsTests
         List<int> result = calls.If(condition, list => list.Add(1));
 
         // Assert
-        result.Should().BeSameAs(calls);
-        calls.Should().HaveCount(expectedCalls);
+        result.ShouldBeSameAs(calls);
+        calls.Count().ShouldBe(expectedCalls);
     }
 
     [Fact]
@@ -449,7 +450,7 @@ public sealed class ObjectExtensionsTests
         Action act = () => 5.If(false, (Func<int, int>)null!);
 
         // Assert
-        act.Should().Throw<ArgumentNullException>().WithParameterName("func");
+        Should.Throw<ArgumentNullException>(act).ParamName.ShouldBe("func");
     }
 
     [Fact]
@@ -459,7 +460,7 @@ public sealed class ObjectExtensionsTests
         Action act = () => 5.If(false, (Action<int>)null!);
 
         // Assert
-        act.Should().Throw<ArgumentNullException>().WithParameterName("action");
+        Should.Throw<ArgumentNullException>(act).ParamName.ShouldBe("action");
     }
 
     [Fact]
@@ -472,13 +473,13 @@ public sealed class ObjectExtensionsTests
         IDictionary<string, object?> result = profile.AsDictionary();
 
         // Assert
-        result.Should().BeEquivalentTo(new Dictionary<string, object?>
+        result.ShouldBe(new Dictionary<string, object?>
         {
             ["Name"] = "Ahmad",
             ["Email"] = null,
             ["Age"] = 30,
             ["Fixed"] = "  fixed  ",
-        });
+        }, ignoreOrder: true);
     }
 
     [Fact]
@@ -492,8 +493,8 @@ public sealed class ObjectExtensionsTests
             profile.AsDictionary(BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic);
 
         // Assert
-        result.Should().Contain("Secret", "hidden");
-        result.Should().NotContainKey("Item");
+        result.ShouldContainKeyAndValue("Secret", "hidden");
+        result.ShouldNotContainKey("Item");
     }
 
     [Fact]
@@ -506,7 +507,7 @@ public sealed class ObjectExtensionsTests
         Action act = () => source.AsDictionary();
 
         // Assert
-        act.Should().Throw<ArgumentNullException>().WithParameterName("source");
+        Should.Throw<ArgumentNullException>(act).ParamName.ShouldBe("source");
     }
 
     [Fact]
@@ -519,9 +520,9 @@ public sealed class ObjectExtensionsTests
         profile.TrimStringProperties();
 
         // Assert
-        profile.Name.Should().Be("Ahmad");
-        profile.Email.Should().BeNull();
-        profile.Fixed.Should().Be("  fixed  ");
+        profile.Name.ShouldBe("Ahmad");
+        profile.Email.ShouldBeNull();
+        profile.Fixed.ShouldBe("  fixed  ");
     }
 
     [Fact]
@@ -534,7 +535,7 @@ public sealed class ObjectExtensionsTests
         Action act = () => source.TrimStringProperties();
 
         // Assert
-        act.Should().Throw<ArgumentNullException>().WithParameterName("source");
+        Should.Throw<ArgumentNullException>(act).ParamName.ShouldBe("source");
     }
 
     [Theory]
@@ -554,7 +555,7 @@ public sealed class ObjectExtensionsTests
         bool result = value.IsNumber();
 
         // Assert
-        result.Should().BeTrue();
+        result.ShouldBeTrue();
     }
 
     [Fact]
@@ -567,7 +568,7 @@ public sealed class ObjectExtensionsTests
         bool result = value.IsNumber();
 
         // Assert
-        result.Should().BeTrue();
+        result.ShouldBeTrue();
     }
 
 #if NET10_0_OR_GREATER
@@ -583,8 +584,8 @@ public sealed class ObjectExtensionsTests
         bool int128Result = int128.IsNumber();
 
         // Assert
-        halfResult.Should().BeTrue();
-        int128Result.Should().BeTrue();
+        halfResult.ShouldBeTrue();
+        int128Result.ShouldBeTrue();
     }
 #endif
 
@@ -600,7 +601,7 @@ public sealed class ObjectExtensionsTests
         bool result = value.IsNumber();
 
         // Assert
-        result.Should().BeFalse();
+        result.ShouldBeFalse();
     }
 
     [Fact]
@@ -613,7 +614,7 @@ public sealed class ObjectExtensionsTests
         string result = value.ToJsonString();
 
         // Assert
-        result.Should().Be("{\"Name\":\"Ahmad\",\"Age\":30}");
+        result.ShouldBe("{\"Name\":\"Ahmad\",\"Age\":30}");
     }
 
     [Fact]
@@ -627,7 +628,7 @@ public sealed class ObjectExtensionsTests
         string result = value.ToJsonString(options);
 
         // Assert
-        result.Should().Be("{\"name\":\"Ahmad\"}");
+        result.ShouldBe("{\"name\":\"Ahmad\"}");
     }
 
     [Fact]
@@ -640,6 +641,6 @@ public sealed class ObjectExtensionsTests
         string result = value.ToJsonString();
 
         // Assert
-        result.Should().Be("null");
+        result.ShouldBe("null");
     }
 }

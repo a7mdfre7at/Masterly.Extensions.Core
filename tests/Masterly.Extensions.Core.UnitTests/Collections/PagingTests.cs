@@ -3,7 +3,7 @@ using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
 using System.Linq.Expressions;
-using FluentAssertions;
+using Shouldly;
 using Xunit;
 
 namespace Masterly.Extensions.Core.UnitTests.Collections;
@@ -20,13 +20,13 @@ public sealed class PagingTests
         Page<int> page = source.ToPage(pageNumber: 1, pageSize: 10);
 
         // Assert
-        page.Items.Should().Equal(1, 2, 3, 4, 5, 6, 7, 8, 9, 10);
-        page.PageNumber.Should().Be(1);
-        page.PageSize.Should().Be(10);
-        page.TotalCount.Should().Be(25);
-        page.TotalPages.Should().Be(3);
-        page.HasPrevious.Should().BeFalse();
-        page.HasNext.Should().BeTrue();
+        page.Items.ShouldBe(new[] { 1, 2, 3, 4, 5, 6, 7, 8, 9, 10 });
+        page.PageNumber.ShouldBe(1);
+        page.PageSize.ShouldBe(10);
+        page.TotalCount.ShouldBe(25);
+        page.TotalPages.ShouldBe(3);
+        page.HasPrevious.ShouldBeFalse();
+        page.HasNext.ShouldBeTrue();
     }
 
     [Fact]
@@ -39,9 +39,9 @@ public sealed class PagingTests
         Page<int> page = source.ToPage(pageNumber: 2, pageSize: 10);
 
         // Assert
-        page.Items.Should().Equal(11, 12, 13, 14, 15, 16, 17, 18, 19, 20);
-        page.HasPrevious.Should().BeTrue();
-        page.HasNext.Should().BeTrue();
+        page.Items.ShouldBe(new[] { 11, 12, 13, 14, 15, 16, 17, 18, 19, 20 });
+        page.HasPrevious.ShouldBeTrue();
+        page.HasNext.ShouldBeTrue();
     }
 
     [Fact]
@@ -54,9 +54,9 @@ public sealed class PagingTests
         Page<int> page = source.ToPage(pageNumber: 3, pageSize: 10);
 
         // Assert
-        page.Items.Should().Equal(21, 22, 23, 24, 25);
-        page.HasPrevious.Should().BeTrue();
-        page.HasNext.Should().BeFalse();
+        page.Items.ShouldBe(new[] { 21, 22, 23, 24, 25 });
+        page.HasPrevious.ShouldBeTrue();
+        page.HasNext.ShouldBeFalse();
     }
 
     [Fact]
@@ -69,11 +69,11 @@ public sealed class PagingTests
         Page<int> page = source.ToPage(pageNumber: 5, pageSize: 10);
 
         // Assert
-        page.Items.Should().BeEmpty();
-        page.TotalCount.Should().Be(25);
-        page.TotalPages.Should().Be(3);
-        page.HasPrevious.Should().BeTrue();
-        page.HasNext.Should().BeFalse();
+        page.Items.ShouldBeEmpty();
+        page.TotalCount.ShouldBe(25);
+        page.TotalPages.ShouldBe(3);
+        page.HasPrevious.ShouldBeTrue();
+        page.HasNext.ShouldBeFalse();
     }
 
     [Fact]
@@ -86,9 +86,9 @@ public sealed class PagingTests
         Page<int> page = source.ToPage(pageNumber: 2, pageSize: 10);
 
         // Assert
-        page.TotalPages.Should().Be(2);
-        page.Items.Should().HaveCount(10);
-        page.HasNext.Should().BeFalse();
+        page.TotalPages.ShouldBe(2);
+        page.Items.Count().ShouldBe(10);
+        page.HasNext.ShouldBeFalse();
     }
 
     [Fact]
@@ -101,11 +101,11 @@ public sealed class PagingTests
         Page<int> page = source.ToPage(pageNumber: 1, pageSize: 10);
 
         // Assert
-        page.Items.Should().BeEmpty();
-        page.TotalCount.Should().Be(0);
-        page.TotalPages.Should().Be(0);
-        page.HasPrevious.Should().BeFalse();
-        page.HasNext.Should().BeFalse();
+        page.Items.ShouldBeEmpty();
+        page.TotalCount.ShouldBe(0);
+        page.TotalPages.ShouldBe(0);
+        page.HasPrevious.ShouldBeFalse();
+        page.HasNext.ShouldBeFalse();
     }
 
     [Fact]
@@ -118,9 +118,9 @@ public sealed class PagingTests
         Page<int> page = source.ToPage(pageNumber: 2, pageSize: 3);
 
         // Assert
-        page.Items.Should().Equal(4, 5, 6);
-        page.TotalCount.Should().Be(7);
-        page.TotalPages.Should().Be(3);
+        page.Items.ShouldBe(new[] { 4, 5, 6 });
+        page.TotalCount.ShouldBe(7);
+        page.TotalPages.ShouldBe(3);
     }
 
     [Theory]
@@ -140,7 +140,7 @@ public sealed class PagingTests
         Action act = () => source.ToPage(pageNumber, pageSize);
 
         // Assert
-        act.Should().Throw<ArgumentOutOfRangeException>().WithParameterName(parameterName);
+        Should.Throw<ArgumentOutOfRangeException>(act).ParamName.ShouldBe(parameterName);
     }
 
     [Fact]
@@ -153,7 +153,7 @@ public sealed class PagingTests
         Action act = () => source.ToPage(1, 10);
 
         // Assert
-        act.Should().Throw<ArgumentNullException>().WithParameterName("source");
+        Should.Throw<ArgumentNullException>(act).ParamName.ShouldBe("source");
     }
 
     [Fact]
@@ -166,11 +166,11 @@ public sealed class PagingTests
         Page<int> page = source.ToPage(pageNumber: 3, pageSize: 10);
 
         // Assert
-        page.Items.Should().Equal(21, 22, 23, 24, 25);
-        page.TotalCount.Should().Be(25);
-        page.TotalPages.Should().Be(3);
-        source.ExecutedMethods.Should().Equal("Count");
-        source.EnumeratedMethods.Should().Equal("Take");
+        page.Items.ShouldBe(new[] { 21, 22, 23, 24, 25 });
+        page.TotalCount.ShouldBe(25);
+        page.TotalPages.ShouldBe(3);
+        source.ExecutedMethods.ShouldBe(new[] { "Count" });
+        source.EnumeratedMethods.ShouldBe(new[] { "Take" });
     }
 
     [Fact]
@@ -183,11 +183,11 @@ public sealed class PagingTests
         Page<int> page = source.ToPage(pageNumber: 4, pageSize: 2);
 
         // Assert
-        page.Items.Should().BeEmpty();
-        page.TotalCount.Should().Be(5);
-        page.TotalPages.Should().Be(3);
-        page.HasPrevious.Should().BeTrue();
-        page.HasNext.Should().BeFalse();
+        page.Items.ShouldBeEmpty();
+        page.TotalCount.ShouldBe(5);
+        page.TotalPages.ShouldBe(3);
+        page.HasPrevious.ShouldBeTrue();
+        page.HasNext.ShouldBeFalse();
     }
 
     [Fact]
@@ -200,9 +200,9 @@ public sealed class PagingTests
         Page<int> page = source.ToPage(pageNumber: 1, pageSize: 10);
 
         // Assert
-        page.TotalPages.Should().Be(0);
-        page.HasPrevious.Should().BeFalse();
-        page.HasNext.Should().BeFalse();
+        page.TotalPages.ShouldBe(0);
+        page.HasPrevious.ShouldBeFalse();
+        page.HasNext.ShouldBeFalse();
     }
 
     [Theory]
@@ -220,7 +220,7 @@ public sealed class PagingTests
         Action act = () => source.ToPage(pageNumber, pageSize);
 
         // Assert
-        act.Should().Throw<ArgumentOutOfRangeException>().WithParameterName(parameterName);
+        Should.Throw<ArgumentOutOfRangeException>(act).ParamName.ShouldBe(parameterName);
     }
 
     [Fact]
@@ -233,7 +233,7 @@ public sealed class PagingTests
         Action act = () => source.ToPage(1, 10);
 
         // Assert
-        act.Should().Throw<ArgumentNullException>().WithParameterName("source");
+        Should.Throw<ArgumentNullException>(act).ParamName.ShouldBe("source");
     }
 
     [Theory]
@@ -250,10 +250,10 @@ public sealed class PagingTests
         Page<int> page = source.ToPage(pageNumber, pageSize);
 
         // Assert
-        page.Items.Should().BeEmpty();
-        page.PageNumber.Should().Be(pageNumber);
-        page.TotalCount.Should().Be(10);
-        page.HasNext.Should().BeFalse();
+        page.Items.ShouldBeEmpty();
+        page.PageNumber.ShouldBe(pageNumber);
+        page.TotalCount.ShouldBe(10);
+        page.HasNext.ShouldBeFalse();
     }
 
     [Theory]
@@ -271,10 +271,10 @@ public sealed class PagingTests
         Page<int> page = source.ToPage(pageNumber, pageSize);
 
         // Assert
-        page.Items.Should().BeEmpty();
-        page.TotalCount.Should().Be(10);
-        source.ExecutedMethods.Should().Equal("Count");
-        source.EnumeratedMethods.Should().BeEmpty();
+        page.Items.ShouldBeEmpty();
+        page.TotalCount.ShouldBe(10);
+        source.ExecutedMethods.ShouldBe(new[] { "Count" });
+        source.EnumeratedMethods.ShouldBeEmpty();
     }
 
     [Fact]
@@ -287,10 +287,10 @@ public sealed class PagingTests
         Page<int> page = source.ToPage(pageNumber: 4, pageSize: 2);
 
         // Assert
-        page.Items.Should().BeEmpty();
-        page.TotalCount.Should().Be(5);
-        source.ExecutedMethods.Should().Equal("Count");
-        source.EnumeratedMethods.Should().BeEmpty();
+        page.Items.ShouldBeEmpty();
+        page.TotalCount.ShouldBe(5);
+        source.ExecutedMethods.ShouldBe(new[] { "Count" });
+        source.EnumeratedMethods.ShouldBeEmpty();
     }
 
     [Fact]
@@ -300,7 +300,7 @@ public sealed class PagingTests
         Action act = () => _ = new Page<int>(null!, 1, 10, 0);
 
         // Assert
-        act.Should().Throw<ArgumentNullException>().WithParameterName("items");
+        Should.Throw<ArgumentNullException>(act).ParamName.ShouldBe("items");
     }
 
     private static string MethodName(Expression expression)

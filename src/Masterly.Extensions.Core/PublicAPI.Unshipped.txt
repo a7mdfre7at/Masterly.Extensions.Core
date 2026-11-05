@@ -137,6 +137,7 @@ static System.Collections.Generic.DictionaryExtensions.ToObject<T>(this System.C
 static System.Collections.Generic.DictionaryExtensions.ToQueryString(this System.Collections.Generic.IDictionary<string!, object?>! source) -> string!
 static System.Collections.Generic.DictionaryExtensions.TryGetValue<T>(this System.Collections.Generic.IDictionary<string!, object?>! source, string! key, out T value) -> bool
 static System.Collections.Generic.DictionaryExtensions.extension<TKey, TValue>(System.Collections.Generic.IReadOnlyDictionary<TKey, TValue>!).operator +(System.Collections.Generic.IReadOnlyDictionary<TKey, TValue>! first, System.Collections.Generic.IReadOnlyDictionary<TKey, TValue>! second) -> System.Collections.Generic.Dictionary<TKey, TValue>!
+static System.Collections.Generic.DictionaryExtensions.op_Addition<TKey, TValue>(System.Collections.Generic.IReadOnlyDictionary<TKey, TValue>! first, System.Collections.Generic.IReadOnlyDictionary<TKey, TValue>! second) -> System.Collections.Generic.Dictionary<TKey, TValue>!
 static System.Collections.Generic.EnumerableExtensions.AllIn<TSource>(this System.Collections.Generic.IEnumerable<TSource>! source, System.Collections.Generic.IEnumerable<TSource>! target, System.Collections.Generic.IEqualityComparer<TSource>? comparer) -> bool
 static System.Collections.Generic.EnumerableExtensions.AllIn<TSource>(this System.Collections.Generic.IEnumerable<TSource>! source, params TSource[]! target) -> bool
 static System.Collections.Generic.EnumerableExtensions.CartesianProduct<T1, T2, TResult>(this System.Collections.Generic.IEnumerable<T1>! source, System.Collections.Generic.IEnumerable<T2>! other, System.Func<T1, T2, TResult>! resultSelector) -> System.Collections.Generic.IEnumerable<TResult>!
@@ -346,8 +347,10 @@ static System.FunctionExtensions.SingleFlight<TKey, T>(this System.Func<TKey, Sy
 static System.FunctionExtensions.Tap<T>(this T value, System.Action<T>! action) -> T
 static System.FunctionExtensions.Throttle(this System.Action! action, System.TimeSpan interval) -> System.Action!
 static System.Globalization.CultureInfoExtensions.Use(this System.Globalization.CultureInfo! culture) -> System.IDisposable!
+static System.GuidExtensions.NewShortId() -> string!
 static System.GuidExtensions.ToShortId(this System.Guid guid) -> string!
 static System.GuidExtensions.extension(System.Guid).NewShortId() -> string!
+static System.GuidExtensions.get_IsEmpty(System.Guid guid) -> bool
 static System.IO.StreamExtensions.ReadAllTextAsync(this System.IO.Stream! stream, System.Text.Encoding? encoding = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<string!>!
 static System.IO.StreamExtensions.ToByteArrayAsync(this System.IO.Stream! stream, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<byte[]!>!
 static System.IO.TextReaderExtensions.GetAsyncEnumerator(this System.IO.TextReader! reader, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Collections.Generic.IAsyncEnumerator<string!>!
@@ -444,6 +447,8 @@ static System.Reflection.ObjectExtensions.GetPropertyValue<T>(this object! targe
 static System.Reflection.ObjectExtensions.SetPropertyValue(this object! target, object? value, string! propertyName) -> void
 static System.StringComparerExtensions.extension(System.StringComparer!).Natural.get -> System.NaturalStringComparer!
 static System.StringComparerExtensions.extension(System.StringComparer!).NaturalIgnoreCase.get -> System.NaturalStringComparer!
+static System.StringComparerExtensions.get_Natural() -> System.NaturalStringComparer!
+static System.StringComparerExtensions.get_NaturalIgnoreCase() -> System.NaturalStringComparer!
 static System.StringExtensions.Between(this string! str, string! start, string! end, System.StringComparison comparisonType = System.StringComparison.Ordinal) -> string?
 static System.StringExtensions.Center(this string! text, int width) -> string!
 static System.StringExtensions.Center(this string! text, int width, char padding) -> string!
@@ -569,6 +574,8 @@ static System.StringExtensions.VerifyHmacSha256(this string! payload, string! se
 static System.StringExtensions.WordCount(this string! text) -> int
 static System.StringExtensions.Wrap(this string! text, int width) -> string!
 static System.StringExtensions.extension(string?).operator *(string! value, int count) -> string!
+static System.StringExtensions.get_IsBlank(string? text) -> bool
+static System.StringExtensions.op_Multiply(string! value, int count) -> string!
 static System.Threading.SemaphoreSlimExtensions.Lock(this System.Threading.SemaphoreSlim! semaphore, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.IDisposable!
 static System.Threading.SemaphoreSlimExtensions.LockAsync(this System.Threading.SemaphoreSlim! semaphore, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<System.IDisposable!>!
 static System.Threading.Tasks.AsyncExtensions.Catch<TException, T>(this System.Threading.Tasks.Task<T>! task, System.Func<TException!, T>! handler) -> System.Threading.Tasks.Task<T>!
@@ -628,6 +635,7 @@ static System.TimeSpanExtensions.Days(this int value) -> System.TimeSpan
 static System.TimeSpanExtensions.Deconstruct(this System.TimeSpan span, out int days, out int hours, out int minutes, out int seconds) -> void
 static System.TimeSpanExtensions.Deconstruct(this System.TimeSpan span, out int hours, out int minutes, out int seconds) -> void
 static System.TimeSpanExtensions.FloorTo(this System.TimeSpan value, System.TimeSpan interval) -> System.TimeSpan
+static System.TimeSpanExtensions.FromWeeks(double weeks) -> System.TimeSpan
 static System.TimeSpanExtensions.Hours(this double value) -> System.TimeSpan
 static System.TimeSpanExtensions.Hours(this int value) -> System.TimeSpan
 static System.TimeSpanExtensions.Milliseconds(this double value) -> System.TimeSpan
@@ -656,6 +664,8 @@ static System.TypeExtensions.IsNumeric(this System.Type! type) -> bool
 static System.TypeExtensions.IsRecord(this System.Type! type) -> bool
 static System.TypeExtensions.IsStatic(this System.Type! type) -> bool
 static System.TypeExtensions.UnwrapNullable(this System.Type! type) -> System.Type!
+static System.UnixTimeExtensions.FromUnixTimeMilliseconds(long milliseconds) -> System.DateTime
+static System.UnixTimeExtensions.FromUnixTimeSeconds(long seconds) -> System.DateTime
 static System.UnixTimeExtensions.extension(System.DateTime).FromUnixTimeMilliseconds(long milliseconds) -> System.DateTime
 static System.UnixTimeExtensions.extension(System.DateTime).FromUnixTimeSeconds(long seconds) -> System.DateTime
 static System.UriExtensions.Append(this System.Uri! uri, params object?[]! segments) -> System.Uri!

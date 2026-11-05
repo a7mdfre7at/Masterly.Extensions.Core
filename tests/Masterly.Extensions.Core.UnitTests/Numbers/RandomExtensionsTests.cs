@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using FluentAssertions;
+using Shouldly;
 using Xunit;
 
 namespace Masterly.Extensions.Core.UnitTests.Numbers;
@@ -21,7 +21,7 @@ public sealed class RandomExtensionsTests
         string result = random.NextItem(items);
 
         // Assert
-        items.Should().Contain(result);
+        items.ShouldContain(result);
     }
 
     [Fact]
@@ -35,7 +35,7 @@ public sealed class RandomExtensionsTests
         int second = new Random(Seed).NextItem(items);
 
         // Assert
-        first.Should().Be(second);
+        first.ShouldBe(second);
     }
 
     [Fact]
@@ -49,7 +49,7 @@ public sealed class RandomExtensionsTests
         HashSet<int> seen = Enumerable.Range(0, 200).Select(_ => random.NextItem(items)).ToHashSet();
 
         // Assert
-        seen.Should().BeEquivalentTo(items);
+        seen.ShouldBe(items, ignoreOrder: true);
     }
 
     [Fact]
@@ -62,7 +62,7 @@ public sealed class RandomExtensionsTests
         Action act = () => random.NextItem(new List<int>());
 
         // Assert
-        act.Should().Throw<ArgumentException>().WithParameterName("items");
+        Should.Throw<ArgumentException>(act).ParamName.ShouldBe("items");
     }
 
     [Fact]
@@ -75,7 +75,7 @@ public sealed class RandomExtensionsTests
         Action act = () => random.NextItem((IReadOnlyList<int>)null!);
 
         // Assert
-        act.Should().Throw<ArgumentNullException>().WithParameterName("items");
+        Should.Throw<ArgumentNullException>(act).ParamName.ShouldBe("items");
     }
 
     [Fact]
@@ -88,7 +88,7 @@ public sealed class RandomExtensionsTests
         Action act = () => random.NextItem(new List<int> { 1 });
 
         // Assert
-        act.Should().Throw<ArgumentNullException>().WithParameterName("random");
+        Should.Throw<ArgumentNullException>(act).ParamName.ShouldBe("random");
     }
 
     [Fact]
@@ -101,7 +101,7 @@ public sealed class RandomExtensionsTests
         HashSet<string> seen = Enumerable.Range(0, 200).Select(_ => random.NextItem("a", "b", "c")).ToHashSet();
 
         // Assert
-        seen.Should().BeEquivalentTo(new[] { "a", "b", "c" });
+        seen.ShouldBe(new[] { "a", "b", "c" }, ignoreOrder: true);
     }
 
     [Fact]
@@ -114,7 +114,7 @@ public sealed class RandomExtensionsTests
         HashSet<int> seen = Enumerable.Range(0, 100).Select(_ => random.NextItem(1, 2)).ToHashSet();
 
         // Assert
-        seen.Should().BeEquivalentTo(new[] { 1, 2 });
+        seen.ShouldBe(new[] { 1, 2 }, ignoreOrder: true);
     }
 
     [Fact]
@@ -127,7 +127,7 @@ public sealed class RandomExtensionsTests
         Action act = () => random.NextItem("a", "b", null!);
 
         // Assert
-        act.Should().Throw<ArgumentNullException>().WithParameterName("others");
+        Should.Throw<ArgumentNullException>(act).ParamName.ShouldBe("others");
     }
 
     [Fact]
@@ -141,7 +141,9 @@ public sealed class RandomExtensionsTests
         IReadOnlyList<int> hand = random.NextItems(deck, 5);
 
         // Assert
-        hand.Should().HaveCount(5).And.OnlyHaveUniqueItems().And.BeSubsetOf(deck);
+        hand.Count().ShouldBe(5);
+        hand.ShouldBeUnique();
+        hand.ShouldBeSubsetOf(deck);
     }
 
     [Fact]
@@ -155,7 +157,7 @@ public sealed class RandomExtensionsTests
         IReadOnlyList<int> result = random.NextItems(source, source.Count);
 
         // Assert
-        result.Should().BeEquivalentTo(source);
+        result.ShouldBe(source, ignoreOrder: true);
     }
 
     [Fact]
@@ -169,7 +171,7 @@ public sealed class RandomExtensionsTests
         random.NextItems(source, 10);
 
         // Assert
-        source.Should().Equal(Enumerable.Range(1, 10));
+        source.ShouldBe(Enumerable.Range(1, 10));
     }
 
     [Fact]
@@ -182,7 +184,7 @@ public sealed class RandomExtensionsTests
         IReadOnlyList<int> result = random.NextItems(new List<int> { 1, 2 }, 0);
 
         // Assert
-        result.Should().BeEmpty();
+        result.ShouldBeEmpty();
     }
 
     [Theory]
@@ -197,7 +199,7 @@ public sealed class RandomExtensionsTests
         Action act = () => random.NextItems(new List<int> { 1, 2 }, count);
 
         // Assert
-        act.Should().Throw<ArgumentOutOfRangeException>().WithParameterName("count");
+        Should.Throw<ArgumentOutOfRangeException>(act).ParamName.ShouldBe("count");
     }
 
     [Fact]
@@ -210,7 +212,7 @@ public sealed class RandomExtensionsTests
         Action act = () => random.NextItems<int>(null!, 0);
 
         // Assert
-        act.Should().Throw<ArgumentNullException>().WithParameterName("items");
+        Should.Throw<ArgumentNullException>(act).ParamName.ShouldBe("items");
     }
 
     [Fact]
@@ -223,7 +225,7 @@ public sealed class RandomExtensionsTests
         HashSet<bool> seen = Enumerable.Range(0, 100).Select(_ => random.NextBool()).ToHashSet();
 
         // Assert
-        seen.Should().BeEquivalentTo(new[] { true, false });
+        seen.ShouldBe(new[] { true, false }, ignoreOrder: true);
     }
 
     [Fact]
@@ -236,7 +238,7 @@ public sealed class RandomExtensionsTests
         bool[] results = Enumerable.Range(0, 100).Select(_ => random.NextBool(0)).ToArray();
 
         // Assert
-        results.Should().AllBeEquivalentTo(false);
+        results.ShouldAllBe(item => item == false);
     }
 
     [Fact]
@@ -249,7 +251,7 @@ public sealed class RandomExtensionsTests
         bool[] results = Enumerable.Range(0, 100).Select(_ => random.NextBool(1)).ToArray();
 
         // Assert
-        results.Should().AllBeEquivalentTo(true);
+        results.ShouldAllBe(item => item == true);
     }
 
     [Fact]
@@ -262,7 +264,7 @@ public sealed class RandomExtensionsTests
         int trueCount = Enumerable.Range(0, 1000).Count(_ => random.NextBool(0.1));
 
         // Assert
-        trueCount.Should().BeInRange(50, 150);
+        trueCount.ShouldBeInRange(50, 150);
     }
 
     [Theory]
@@ -278,7 +280,7 @@ public sealed class RandomExtensionsTests
         Action act = () => random.NextBool(probability);
 
         // Assert
-        act.Should().Throw<ArgumentOutOfRangeException>().WithParameterName("probabilityOfTrue");
+        Should.Throw<ArgumentOutOfRangeException>(act).ParamName.ShouldBe("probabilityOfTrue");
     }
 
     [Fact]
@@ -291,8 +293,9 @@ public sealed class RandomExtensionsTests
         double[] results = Enumerable.Range(0, 1000).Select(_ => random.NextDouble(-2.5, 2.5)).ToArray();
 
         // Assert
-        results.Should().OnlyContain(value => value >= -2.5 && value < 2.5);
-        results.Should().Contain(value => value < 0).And.Contain(value => value > 0);
+        results.ShouldAllBe(value => value >= -2.5 && value < 2.5);
+        results.ShouldContain(value => value < 0);
+        results.ShouldContain(value => value > 0);
     }
 
     [Fact]
@@ -305,7 +308,7 @@ public sealed class RandomExtensionsTests
         double result = random.NextDouble(3.5, 3.5);
 
         // Assert
-        result.Should().Be(3.5);
+        result.ShouldBe(3.5);
     }
 
     [Fact]
@@ -318,7 +321,7 @@ public sealed class RandomExtensionsTests
         Action act = () => random.NextDouble(1, 0);
 
         // Assert
-        act.Should().Throw<ArgumentOutOfRangeException>().WithParameterName("maxExclusive");
+        Should.Throw<ArgumentOutOfRangeException>(act).ParamName.ShouldBe("maxExclusive");
     }
 
     [Fact]
@@ -331,7 +334,7 @@ public sealed class RandomExtensionsTests
         Action act = () => random.NextDouble(double.NaN, 1);
 
         // Assert
-        act.Should().Throw<ArgumentOutOfRangeException>().WithParameterName("minInclusive");
+        Should.Throw<ArgumentOutOfRangeException>(act).ParamName.ShouldBe("minInclusive");
     }
 
     [Fact]
@@ -344,8 +347,9 @@ public sealed class RandomExtensionsTests
         decimal[] results = Enumerable.Range(0, 1000).Select(_ => random.NextDecimal(10m, 20m)).ToArray();
 
         // Assert
-        results.Should().OnlyContain(value => value >= 10m && value < 20m);
-        results.Should().Contain(value => value < 15m).And.Contain(value => value > 15m);
+        results.ShouldAllBe(value => value >= 10m && value < 20m);
+        results.ShouldContain(value => value < 15m);
+        results.ShouldContain(value => value > 15m);
     }
 
     [Fact]
@@ -358,7 +362,7 @@ public sealed class RandomExtensionsTests
         Action act = () => random.NextDecimal(decimal.MinValue, decimal.MaxValue);
 
         // Assert
-        act.Should().NotThrow();
+        Should.NotThrow(act);
     }
 
     [Fact]
@@ -371,7 +375,7 @@ public sealed class RandomExtensionsTests
         decimal result = random.NextDecimal(7m, 7m);
 
         // Assert
-        result.Should().Be(7m);
+        result.ShouldBe(7m);
     }
 
     [Fact]
@@ -384,7 +388,7 @@ public sealed class RandomExtensionsTests
         Action act = () => random.NextDecimal(1m, 0m);
 
         // Assert
-        act.Should().Throw<ArgumentOutOfRangeException>().WithParameterName("maxExclusive");
+        Should.Throw<ArgumentOutOfRangeException>(act).ParamName.ShouldBe("maxExclusive");
     }
 
     [Fact]
@@ -397,7 +401,8 @@ public sealed class RandomExtensionsTests
         string result = random.NextString(64);
 
         // Assert
-        result.Should().HaveLength(64).And.MatchRegex("^[A-Za-z0-9]+$");
+        result.Length.ShouldBe(64);
+        result.ShouldMatch("^[A-Za-z0-9]+$");
     }
 
     [Fact]
@@ -408,7 +413,7 @@ public sealed class RandomExtensionsTests
         string second = new Random(Seed).NextString(16);
 
         // Assert
-        first.Should().Be(second);
+        first.ShouldBe(second);
     }
 
     [Fact]
@@ -421,7 +426,7 @@ public sealed class RandomExtensionsTests
         string result = random.NextString(0);
 
         // Assert
-        result.Should().BeEmpty();
+        result.ShouldBeEmpty();
     }
 
     [Fact]
@@ -434,7 +439,7 @@ public sealed class RandomExtensionsTests
         Action act = () => random.NextString(-1);
 
         // Assert
-        act.Should().Throw<ArgumentOutOfRangeException>().WithParameterName("length");
+        Should.Throw<ArgumentOutOfRangeException>(act).ParamName.ShouldBe("length");
     }
 
     [Fact]
@@ -447,8 +452,10 @@ public sealed class RandomExtensionsTests
         string result = random.NextString(50, "ab");
 
         // Assert
-        result.Should().HaveLength(50).And.MatchRegex("^[ab]+$");
-        result.Should().Contain("a").And.Contain("b");
+        result.Length.ShouldBe(50);
+        result.ShouldMatch("^[ab]+$");
+        result.ShouldContain("a", Case.Sensitive);
+        result.ShouldContain("b", Case.Sensitive);
     }
 
     [Fact]
@@ -461,7 +468,7 @@ public sealed class RandomExtensionsTests
         Action act = () => random.NextString(5, string.Empty);
 
         // Assert
-        act.Should().Throw<ArgumentException>().WithParameterName("alphabet");
+        Should.Throw<ArgumentException>(act).ParamName.ShouldBe("alphabet");
     }
 
     [Fact]
@@ -474,7 +481,7 @@ public sealed class RandomExtensionsTests
         Action act = () => random.NextString(5, null!);
 
         // Assert
-        act.Should().Throw<ArgumentNullException>().WithParameterName("alphabet");
+        Should.Throw<ArgumentNullException>(act).ParamName.ShouldBe("alphabet");
     }
 
     [Fact]
@@ -487,8 +494,8 @@ public sealed class RandomExtensionsTests
         DayOfWeek[] results = Enumerable.Range(0, 500).Select(_ => random.NextEnum<DayOfWeek>()).ToArray();
 
         // Assert
-        results.Should().OnlyContain(day => Enum.IsDefined(typeof(DayOfWeek), day));
-        results.Distinct().Should().HaveCount(7);
+        results.ShouldAllBe(day => Enum.IsDefined(typeof(DayOfWeek), day));
+        results.Distinct().Count().ShouldBe(7);
     }
 
     [Fact]
@@ -499,7 +506,7 @@ public sealed class RandomExtensionsTests
         DayOfWeek second = new Random(Seed).NextEnum<DayOfWeek>();
 
         // Assert
-        first.Should().Be(second);
+        first.ShouldBe(second);
     }
 
     [Fact]
@@ -514,8 +521,8 @@ public sealed class RandomExtensionsTests
         DateTime[] results = Enumerable.Range(0, 500).Select(_ => random.NextDateTime(min, max)).ToArray();
 
         // Assert
-        results.Should().OnlyContain(value => value >= min && value < max && value.Kind == DateTimeKind.Utc);
-        results.Select(value => value.Month).Distinct().Should().HaveCountGreaterThan(6);
+        results.ShouldAllBe(value => value >= min && value < max && value.Kind == DateTimeKind.Utc);
+        results.Select(value => value.Month).Distinct().Count().ShouldBeGreaterThan(6);
     }
 
     [Fact]
@@ -529,8 +536,8 @@ public sealed class RandomExtensionsTests
         DateTime result = random.NextDateTime(bound, bound);
 
         // Assert
-        result.Should().Be(bound);
-        result.Kind.Should().Be(DateTimeKind.Local);
+        result.ShouldBe(bound);
+        result.Kind.ShouldBe(DateTimeKind.Local);
     }
 
     [Fact]
@@ -543,7 +550,7 @@ public sealed class RandomExtensionsTests
         Action act = () => random.NextDateTime(new DateTime(2025, 1, 1), new DateTime(2024, 1, 1));
 
         // Assert
-        act.Should().Throw<ArgumentOutOfRangeException>().WithParameterName("maxExclusive");
+        Should.Throw<ArgumentOutOfRangeException>(act).ParamName.ShouldBe("maxExclusive");
     }
 
     [Fact]
@@ -558,9 +565,9 @@ public sealed class RandomExtensionsTests
         TimeSpan[] results = Enumerable.Range(0, 500).Select(_ => random.NextTimeSpan(min, max)).ToArray();
 
         // Assert
-        results.Should().OnlyContain(value => value >= min && value < max);
-        results.Should().Contain(value => value < TimeSpan.FromMinutes(30));
-        results.Should().Contain(value => value > TimeSpan.FromMinutes(30));
+        results.ShouldAllBe(value => value >= min && value < max);
+        results.ShouldContain(value => value < TimeSpan.FromMinutes(30));
+        results.ShouldContain(value => value > TimeSpan.FromMinutes(30));
     }
 
     [Fact]
@@ -573,7 +580,7 @@ public sealed class RandomExtensionsTests
         TimeSpan result = random.NextTimeSpan(TimeSpan.FromSeconds(3), TimeSpan.FromSeconds(3));
 
         // Assert
-        result.Should().Be(TimeSpan.FromSeconds(3));
+        result.ShouldBe(TimeSpan.FromSeconds(3));
     }
 
     [Fact]
@@ -586,7 +593,7 @@ public sealed class RandomExtensionsTests
         Action act = () => random.NextTimeSpan(TimeSpan.FromHours(1), TimeSpan.Zero);
 
         // Assert
-        act.Should().Throw<ArgumentOutOfRangeException>().WithParameterName("maxExclusive");
+        Should.Throw<ArgumentOutOfRangeException>(act).ParamName.ShouldBe("maxExclusive");
     }
 
     [Fact]
@@ -601,8 +608,8 @@ public sealed class RandomExtensionsTests
         // Assert
         double mean = samples.Average();
         double standardDeviation = Math.Sqrt(samples.Average(value => (value - mean) * (value - mean)));
-        mean.Should().BeApproximately(0, 0.05);
-        standardDeviation.Should().BeApproximately(1, 0.05);
+        mean.ShouldBe(0, 0.05);
+        standardDeviation.ShouldBe(1, 0.05);
     }
 
     [Fact]
@@ -617,8 +624,8 @@ public sealed class RandomExtensionsTests
         // Assert
         double mean = samples.Average();
         double standardDeviation = Math.Sqrt(samples.Average(value => (value - mean) * (value - mean)));
-        mean.Should().BeApproximately(170, 0.5);
-        standardDeviation.Should().BeApproximately(10, 0.5);
+        mean.ShouldBe(170, 0.5);
+        standardDeviation.ShouldBe(10, 0.5);
     }
 
     [Fact]
@@ -631,7 +638,7 @@ public sealed class RandomExtensionsTests
         double result = random.NextGaussian(42, 0);
 
         // Assert
-        result.Should().Be(42);
+        result.ShouldBe(42);
     }
 
     [Theory]
@@ -646,7 +653,7 @@ public sealed class RandomExtensionsTests
         Action act = () => random.NextGaussian(0, deviation);
 
         // Assert
-        act.Should().Throw<ArgumentOutOfRangeException>().WithParameterName("standardDeviation");
+        Should.Throw<ArgumentOutOfRangeException>(act).ParamName.ShouldBe("standardDeviation");
     }
 
     [Fact]
@@ -659,7 +666,7 @@ public sealed class RandomExtensionsTests
         Action act = () => random.NextGaussian();
 
         // Assert
-        act.Should().Throw<ArgumentNullException>().WithParameterName("random");
+        Should.Throw<ArgumentNullException>(act).ParamName.ShouldBe("random");
     }
 
     [Fact]
@@ -674,8 +681,8 @@ public sealed class RandomExtensionsTests
         random.Shuffle(list);
 
         // Assert
-        list.Should().BeEquivalentTo(original);
-        list.Should().NotEqual(original);
+        list.ShouldBe(original, ignoreOrder: true);
+        list.ShouldNotBe(original);
     }
 
     [Fact]
@@ -690,7 +697,7 @@ public sealed class RandomExtensionsTests
         new Random(Seed).Shuffle(second);
 
         // Assert
-        first.Should().Equal(second);
+        first.ShouldBe(second);
     }
 
     [Fact]
@@ -704,7 +711,7 @@ public sealed class RandomExtensionsTests
         random.Shuffle(list);
 
         // Assert
-        list.Should().BeEmpty();
+        list.ShouldBeEmpty();
     }
 
     [Fact]
@@ -717,7 +724,7 @@ public sealed class RandomExtensionsTests
         Action act = () => random.Shuffle<int>((IList<int>)null!);
 
         // Assert
-        act.Should().Throw<ArgumentNullException>().WithParameterName("list");
+        Should.Throw<ArgumentNullException>(act).ParamName.ShouldBe("list");
     }
 
     [Fact]
@@ -728,7 +735,8 @@ public sealed class RandomExtensionsTests
         Guid second = new Random(Seed).NextGuid();
 
         // Assert
-        first.Should().Be(second).And.NotBe(Guid.Empty);
+        first.ShouldBe(second);
+        first.ShouldNotBe(Guid.Empty);
     }
 
     [Fact]
@@ -742,7 +750,7 @@ public sealed class RandomExtensionsTests
         Guid second = random.NextGuid();
 
         // Assert
-        first.Should().NotBe(second);
+        first.ShouldNotBe(second);
     }
 
     [Fact]
@@ -755,8 +763,8 @@ public sealed class RandomExtensionsTests
         string[] results = Enumerable.Range(0, 50).Select(_ => random.NextGuid().ToString("D")).ToArray();
 
         // Assert
-        results.Should().OnlyContain(text => text[14] == '4');
-        results.Should().OnlyContain(text => "89ab".Contains(text[19]));
+        results.ShouldAllBe(text => text[14] == '4');
+        results.ShouldAllBe(text => "89ab".Contains(text[19]));
     }
 
     [Fact]
@@ -769,7 +777,7 @@ public sealed class RandomExtensionsTests
         Action act = () => random.NextGuid();
 
         // Assert
-        act.Should().Throw<ArgumentNullException>().WithParameterName("random");
+        Should.Throw<ArgumentNullException>(act).ParamName.ShouldBe("random");
     }
 
     [Fact]
@@ -782,7 +790,7 @@ public sealed class RandomExtensionsTests
         Action act = () => random.NextEnum<NoMembers>();
 
         // Assert
-        act.Should().Throw<InvalidOperationException>().WithMessage("*NoMembers*declares no members*");
+        Should.Throw<InvalidOperationException>(act).Message.ShouldMatchWildcard("*NoMembers*declares no members*");
     }
 
     [Fact]
@@ -796,7 +804,7 @@ public sealed class RandomExtensionsTests
         TimeSpan result = random.NextTimeSpan(TimeSpan.Zero, TimeSpan.FromTicks(10));
 
         // Assert
-        result.Should().Be(TimeSpan.Zero);
+        result.ShouldBe(TimeSpan.Zero);
     }
 
     private enum NoMembers

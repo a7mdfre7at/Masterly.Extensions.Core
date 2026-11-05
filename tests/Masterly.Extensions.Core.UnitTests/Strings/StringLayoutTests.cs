@@ -1,5 +1,5 @@
 using System;
-using FluentAssertions;
+using Shouldly;
 using Xunit;
 
 namespace Masterly.Extensions.Core.UnitTests.Strings;
@@ -13,7 +13,7 @@ public sealed class StringLayoutTests
         string result = "a\nb".Indent(2);
 
         // Assert
-        result.Should().Be("  a\n  b");
+        result.ShouldBe("  a\n  b");
     }
 
     [Fact]
@@ -23,7 +23,7 @@ public sealed class StringLayoutTests
         string result = "a\n\n  \nb".Indent("> ");
 
         // Assert
-        result.Should().Be("> a\n\n  \n> b");
+        result.ShouldBe("> a\n\n  \n> b");
     }
 
     [Fact]
@@ -33,7 +33,7 @@ public sealed class StringLayoutTests
         string result = "a\r\nb\r\n".Indent(1);
 
         // Assert
-        result.Should().Be(" a\r\n b\r\n");
+        result.ShouldBe(" a\r\n b\r\n");
     }
 
     [Fact]
@@ -43,7 +43,7 @@ public sealed class StringLayoutTests
         string result = string.Empty.Indent(4);
 
         // Assert
-        result.Should().BeEmpty();
+        result.ShouldBeEmpty();
     }
 
     [Fact]
@@ -53,7 +53,7 @@ public sealed class StringLayoutTests
         Action act = () => "a".Indent(-1);
 
         // Assert
-        act.Should().Throw<ArgumentOutOfRangeException>().WithParameterName("count");
+        Should.Throw<ArgumentOutOfRangeException>(act).ParamName.ShouldBe("count");
     }
 
     [Fact]
@@ -66,7 +66,7 @@ public sealed class StringLayoutTests
         Action act = () => text.Indent(2);
 
         // Assert
-        act.Should().Throw<ArgumentNullException>().WithParameterName("text");
+        Should.Throw<ArgumentNullException>(act).ParamName.ShouldBe("text");
     }
 
     [Fact]
@@ -76,7 +76,7 @@ public sealed class StringLayoutTests
         Action act = () => "a".Indent((string)null!);
 
         // Assert
-        act.Should().Throw<ArgumentNullException>().WithParameterName("prefix");
+        Should.Throw<ArgumentNullException>(act).ParamName.ShouldBe("prefix");
     }
 
     [Fact]
@@ -86,7 +86,7 @@ public sealed class StringLayoutTests
         string result = "    a\n      b\n    c".Dedent();
 
         // Assert
-        result.Should().Be("a\n  b\nc");
+        result.ShouldBe("a\n  b\nc");
     }
 
     [Fact]
@@ -96,7 +96,7 @@ public sealed class StringLayoutTests
         string result = "  a\n\n      \n  b".Dedent();
 
         // Assert
-        result.Should().Be("a\n\n\nb");
+        result.ShouldBe("a\n\n\nb");
     }
 
     [Fact]
@@ -106,7 +106,7 @@ public sealed class StringLayoutTests
         string result = "\t  a\n\t b".Dedent();
 
         // Assert
-        result.Should().Be(" a\nb");
+        result.ShouldBe(" a\nb");
     }
 
     [Fact]
@@ -116,7 +116,7 @@ public sealed class StringLayoutTests
         string result = "  a\nb".Dedent();
 
         // Assert
-        result.Should().Be("  a\nb");
+        result.ShouldBe("  a\nb");
     }
 
     [Fact]
@@ -126,7 +126,7 @@ public sealed class StringLayoutTests
         string result = "  a\r\n  b".Dedent();
 
         // Assert
-        result.Should().Be("a\r\nb");
+        result.ShouldBe("a\r\nb");
     }
 
     [Fact]
@@ -136,7 +136,7 @@ public sealed class StringLayoutTests
         string result = "    a\n  b\n\tc\nd".Dedent(2);
 
         // Assert
-        result.Should().Be("  a\nb\nc\nd");
+        result.ShouldBe("  a\nb\nc\nd");
     }
 
     [Fact]
@@ -146,7 +146,7 @@ public sealed class StringLayoutTests
         Action act = () => "a".Dedent(-1);
 
         // Assert
-        act.Should().Throw<ArgumentOutOfRangeException>().WithParameterName("count");
+        Should.Throw<ArgumentOutOfRangeException>(act).ParamName.ShouldBe("count");
     }
 
     [Fact]
@@ -159,7 +159,7 @@ public sealed class StringLayoutTests
         Action act = () => text.Dedent();
 
         // Assert
-        act.Should().Throw<ArgumentNullException>().WithParameterName("text");
+        Should.Throw<ArgumentNullException>(act).ParamName.ShouldBe("text");
     }
 
     [Theory]
@@ -174,7 +174,7 @@ public sealed class StringLayoutTests
         string result = text.Center(width);
 
         // Assert
-        result.Should().Be(expected);
+        result.ShouldBe(expected);
     }
 
     [Fact]
@@ -184,7 +184,7 @@ public sealed class StringLayoutTests
         string result = "Title".Center(11, '=');
 
         // Assert
-        result.Should().Be("===Title===");
+        result.ShouldBe("===Title===");
     }
 
     [Fact]
@@ -194,7 +194,7 @@ public sealed class StringLayoutTests
         Action act = () => "a".Center(-1);
 
         // Assert
-        act.Should().Throw<ArgumentOutOfRangeException>().WithParameterName("width");
+        Should.Throw<ArgumentOutOfRangeException>(act).ParamName.ShouldBe("width");
     }
 
     [Fact]
@@ -207,7 +207,7 @@ public sealed class StringLayoutTests
         Action act = () => text.Center(5);
 
         // Assert
-        act.Should().Throw<ArgumentNullException>().WithParameterName("text");
+        Should.Throw<ArgumentNullException>(act).ParamName.ShouldBe("text");
     }
 
     [Theory]
@@ -222,7 +222,7 @@ public sealed class StringLayoutTests
         string result = text.NormalizeWhitespace();
 
         // Assert
-        result.Should().Be(expected);
+        result.ShouldBe(expected);
     }
 
     [Fact]
@@ -235,7 +235,7 @@ public sealed class StringLayoutTests
         Action act = () => text.NormalizeWhitespace();
 
         // Assert
-        act.Should().Throw<ArgumentNullException>().WithParameterName("text");
+        Should.Throw<ArgumentNullException>(act).ParamName.ShouldBe("text");
     }
 
     [Theory]
@@ -249,7 +249,7 @@ public sealed class StringLayoutTests
         string result = text.Repeat(count);
 
         // Assert
-        result.Should().Be(expected);
+        result.ShouldBe(expected);
     }
 
     [Fact]
@@ -259,7 +259,7 @@ public sealed class StringLayoutTests
         Action act = () => "a".Repeat(-1);
 
         // Assert
-        act.Should().Throw<ArgumentOutOfRangeException>().WithParameterName("count");
+        Should.Throw<ArgumentOutOfRangeException>(act).ParamName.ShouldBe("count");
     }
 
     [Fact]
@@ -272,7 +272,7 @@ public sealed class StringLayoutTests
         Action act = () => text.Repeat(2);
 
         // Assert
-        act.Should().Throw<ArgumentNullException>().WithParameterName("text");
+        Should.Throw<ArgumentNullException>(act).ParamName.ShouldBe("text");
     }
 
     [Theory]
@@ -284,7 +284,7 @@ public sealed class StringLayoutTests
         string result = character.Repeat(count);
 
         // Assert
-        result.Should().Be(expected);
+        result.ShouldBe(expected);
     }
 
     [Fact]
@@ -294,7 +294,7 @@ public sealed class StringLayoutTests
         Action act = () => '-'.Repeat(-1);
 
         // Assert
-        act.Should().Throw<ArgumentOutOfRangeException>().WithParameterName("count");
+        Should.Throw<ArgumentOutOfRangeException>(act).ParamName.ShouldBe("count");
     }
 
     [Fact]
@@ -304,7 +304,7 @@ public sealed class StringLayoutTests
         string result = "a  \r\nb \t\n  c \n".TrimLines();
 
         // Assert
-        result.Should().Be("a\r\nb\n  c\n");
+        result.ShouldBe("a\r\nb\n  c\n");
     }
 
     [Fact]
@@ -317,6 +317,6 @@ public sealed class StringLayoutTests
         Action act = () => text.TrimLines();
 
         // Assert
-        act.Should().Throw<ArgumentNullException>().WithParameterName("text");
+        Should.Throw<ArgumentNullException>(act).ParamName.ShouldBe("text");
     }
 }

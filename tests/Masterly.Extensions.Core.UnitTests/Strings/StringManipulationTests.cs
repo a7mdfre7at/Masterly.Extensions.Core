@@ -1,5 +1,5 @@
 using System;
-using FluentAssertions;
+using Shouldly;
 using Xunit;
 
 namespace Masterly.Extensions.Core.UnitTests.Strings;
@@ -16,7 +16,7 @@ public sealed class StringManipulationTests
         string result = str.EnsureEndsWith(c);
 
         // Assert
-        result.Should().Be(expected);
+        result.ShouldBe(expected);
     }
 
     [Fact]
@@ -26,7 +26,7 @@ public sealed class StringManipulationTests
         string result = "abC".EnsureEndsWith('c', StringComparison.OrdinalIgnoreCase);
 
         // Assert
-        result.Should().Be("abC");
+        result.ShouldBe("abC");
     }
 
     [Fact]
@@ -39,7 +39,7 @@ public sealed class StringManipulationTests
         Action act = () => str.EnsureEndsWith('/');
 
         // Assert
-        act.Should().Throw<ArgumentNullException>().WithParameterName("str");
+        Should.Throw<ArgumentNullException>(act).ParamName.ShouldBe("str");
     }
 
     [Theory]
@@ -52,7 +52,7 @@ public sealed class StringManipulationTests
         string result = str.EnsureStartsWith(c);
 
         // Assert
-        result.Should().Be(expected);
+        result.ShouldBe(expected);
     }
 
     [Fact]
@@ -62,7 +62,7 @@ public sealed class StringManipulationTests
         string result = "Abc".EnsureStartsWith('a', StringComparison.OrdinalIgnoreCase);
 
         // Assert
-        result.Should().Be("Abc");
+        result.ShouldBe("Abc");
     }
 
     [Fact]
@@ -75,7 +75,7 @@ public sealed class StringManipulationTests
         Action act = () => str.EnsureStartsWith('/');
 
         // Assert
-        act.Should().Throw<ArgumentNullException>().WithParameterName("str");
+        Should.Throw<ArgumentNullException>(act).ParamName.ShouldBe("str");
     }
 
     [Theory]
@@ -88,7 +88,7 @@ public sealed class StringManipulationTests
         string result = "abcdef".Left(len);
 
         // Assert
-        result.Should().Be(expected);
+        result.ShouldBe(expected);
     }
 
     [Theory]
@@ -100,7 +100,7 @@ public sealed class StringManipulationTests
         Action act = () => "abcdef".Left(len);
 
         // Assert
-        act.Should().Throw<ArgumentOutOfRangeException>().WithParameterName("len");
+        Should.Throw<ArgumentOutOfRangeException>(act).ParamName.ShouldBe("len");
     }
 
     [Fact]
@@ -113,7 +113,7 @@ public sealed class StringManipulationTests
         Action act = () => str.Left(1);
 
         // Assert
-        act.Should().Throw<ArgumentNullException>().WithParameterName("str");
+        Should.Throw<ArgumentNullException>(act).ParamName.ShouldBe("str");
     }
 
     [Theory]
@@ -126,7 +126,7 @@ public sealed class StringManipulationTests
         string result = "abcdef".Right(len);
 
         // Assert
-        result.Should().Be(expected);
+        result.ShouldBe(expected);
     }
 
     [Theory]
@@ -138,7 +138,7 @@ public sealed class StringManipulationTests
         Action act = () => "abcdef".Right(len);
 
         // Assert
-        act.Should().Throw<ArgumentOutOfRangeException>().WithParameterName("len");
+        Should.Throw<ArgumentOutOfRangeException>(act).ParamName.ShouldBe("len");
     }
 
     [Fact]
@@ -151,7 +151,7 @@ public sealed class StringManipulationTests
         Action act = () => str.Right(1);
 
         // Assert
-        act.Should().Throw<ArgumentNullException>().WithParameterName("str");
+        Should.Throw<ArgumentNullException>(act).ParamName.ShouldBe("str");
     }
 
     [Fact]
@@ -164,7 +164,7 @@ public sealed class StringManipulationTests
         string result = "a\nb\r\nc\rd".NormalizeLineEndings();
 
         // Assert
-        result.Should().Be($"a{newLine}b{newLine}c{newLine}d");
+        result.ShouldBe($"a{newLine}b{newLine}c{newLine}d");
     }
 
     [Fact]
@@ -177,7 +177,7 @@ public sealed class StringManipulationTests
         Action act = () => str.NormalizeLineEndings();
 
         // Assert
-        act.Should().Throw<ArgumentNullException>().WithParameterName("str");
+        Should.Throw<ArgumentNullException>(act).ParamName.ShouldBe("str");
     }
 
     [Theory]
@@ -190,7 +190,7 @@ public sealed class StringManipulationTests
         int result = "a-b-c".NthIndexOf('-', n);
 
         // Assert
-        result.Should().Be(expected);
+        result.ShouldBe(expected);
     }
 
     [Theory]
@@ -202,7 +202,7 @@ public sealed class StringManipulationTests
         Action act = () => "a-b".NthIndexOf('-', n);
 
         // Assert
-        act.Should().Throw<ArgumentOutOfRangeException>().WithParameterName("n");
+        Should.Throw<ArgumentOutOfRangeException>(act).ParamName.ShouldBe("n");
     }
 
     [Fact]
@@ -215,7 +215,7 @@ public sealed class StringManipulationTests
         Action act = () => str.NthIndexOf('-', 1);
 
         // Assert
-        act.Should().Throw<ArgumentNullException>().WithParameterName("str");
+        Should.Throw<ArgumentNullException>(act).ParamName.ShouldBe("str");
     }
 
     [Theory]
@@ -229,7 +229,7 @@ public sealed class StringManipulationTests
         string? result = str.RemovePostFix(".txt", ".md");
 
         // Assert
-        result.Should().Be(expected);
+        result.ShouldBe(expected);
     }
 
     [Fact]
@@ -239,7 +239,7 @@ public sealed class StringManipulationTests
         string result = "abc".RemovePostFix("c", "bc");
 
         // Assert
-        result.Should().Be("ab");
+        result.ShouldBe("ab");
     }
 
     [Fact]
@@ -250,8 +250,8 @@ public sealed class StringManipulationTests
         string emptyPostfix = "abc".RemovePostFix(string.Empty);
 
         // Assert
-        nullArray.Should().Be("abc");
-        emptyPostfix.Should().Be("abc");
+        nullArray.ShouldBe("abc");
+        emptyPostfix.ShouldBe("abc");
     }
 
     [Fact]
@@ -261,7 +261,7 @@ public sealed class StringManipulationTests
         string result = "FileTXT".RemovePostFix(StringComparison.OrdinalIgnoreCase, "txt");
 
         // Assert
-        result.Should().Be("File");
+        result.ShouldBe("File");
     }
 
     [Theory]
@@ -275,7 +275,7 @@ public sealed class StringManipulationTests
         string? result = str.RemovePreFix("Get", "Set");
 
         // Assert
-        result.Should().Be(expected);
+        result.ShouldBe(expected);
     }
 
     [Fact]
@@ -285,7 +285,7 @@ public sealed class StringManipulationTests
         string result = "abc".RemovePreFix("a", "ab");
 
         // Assert
-        result.Should().Be("bc");
+        result.ShouldBe("bc");
     }
 
     [Fact]
@@ -295,7 +295,7 @@ public sealed class StringManipulationTests
         string result = "abc".RemovePreFix(StringComparison.Ordinal, string.Empty, null!, "ab");
 
         // Assert
-        result.Should().Be("c");
+        result.ShouldBe("c");
     }
 
     [Fact]
@@ -305,7 +305,7 @@ public sealed class StringManipulationTests
         string result = "getUser".RemovePreFix(StringComparison.OrdinalIgnoreCase, "GET");
 
         // Assert
-        result.Should().Be("User");
+        result.ShouldBe("User");
     }
 
     [Fact]
@@ -315,7 +315,7 @@ public sealed class StringManipulationTests
         string result = "abc".RemovePreFix((string[])null!);
 
         // Assert
-        result.Should().Be("abc");
+        result.ShouldBe("abc");
     }
 
     [Theory]
@@ -333,7 +333,7 @@ public sealed class StringManipulationTests
         string result = str.ReplaceFirst(search, replace);
 
         // Assert
-        result.Should().Be(expected);
+        result.ShouldBe(expected);
     }
 
     [Fact]
@@ -343,7 +343,7 @@ public sealed class StringManipulationTests
         string result = "Hello hello".ReplaceFirst("HELLO", "Bye", StringComparison.OrdinalIgnoreCase);
 
         // Assert
-        result.Should().Be("Bye hello");
+        result.ShouldBe("Bye hello");
     }
 
     [Fact]
@@ -353,7 +353,7 @@ public sealed class StringManipulationTests
         Action act = () => "abc".ReplaceFirst(string.Empty, "x");
 
         // Assert
-        act.Should().Throw<ArgumentException>().WithParameterName("search");
+        Should.Throw<ArgumentException>(act).ParamName.ShouldBe("search");
     }
 
     [Fact]
@@ -363,7 +363,7 @@ public sealed class StringManipulationTests
         Action act = () => "abc".ReplaceFirst(null!, "x");
 
         // Assert
-        act.Should().Throw<ArgumentNullException>().WithParameterName("search");
+        Should.Throw<ArgumentNullException>(act).ParamName.ShouldBe("search");
     }
 
     [Fact]
@@ -376,7 +376,7 @@ public sealed class StringManipulationTests
         Action act = () => str.ReplaceFirst("a", "b");
 
         // Assert
-        act.Should().Throw<ArgumentNullException>().WithParameterName("str");
+        Should.Throw<ArgumentNullException>(act).ParamName.ShouldBe("str");
     }
 
     [Fact]
@@ -386,7 +386,7 @@ public sealed class StringManipulationTests
         string[] result = StringExtensions.Split("a::b::c", "::");
 
         // Assert
-        result.Should().Equal("a", "b", "c");
+        result.ShouldBe(new[] { "a", "b", "c" });
     }
 
     [Fact]
@@ -396,7 +396,7 @@ public sealed class StringManipulationTests
         string[] result = StringExtensions.Split("a::::b", "::", StringSplitOptions.RemoveEmptyEntries);
 
         // Assert
-        result.Should().Equal("a", "b");
+        result.ShouldBe(new[] { "a", "b" });
     }
 
     [Fact]
@@ -406,7 +406,7 @@ public sealed class StringManipulationTests
         Action act = () => StringExtensions.Split(null!, "::", StringSplitOptions.None);
 
         // Assert
-        act.Should().Throw<ArgumentNullException>().WithParameterName("str");
+        Should.Throw<ArgumentNullException>(act).ParamName.ShouldBe("str");
     }
 
     [Fact]
@@ -416,7 +416,7 @@ public sealed class StringManipulationTests
         Action act = () => StringExtensions.Split(null!, "::");
 
         // Assert
-        act.Should().Throw<ArgumentNullException>().WithParameterName("str");
+        Should.Throw<ArgumentNullException>(act).ParamName.ShouldBe("str");
     }
 
     [Fact]
@@ -426,7 +426,7 @@ public sealed class StringManipulationTests
         string[] result = "a\nb\r\nc\rd".SplitToLines();
 
         // Assert
-        result.Should().Equal("a", "b", "c", "d");
+        result.ShouldBe(new[] { "a", "b", "c", "d" });
     }
 
     [Fact]
@@ -436,7 +436,7 @@ public sealed class StringManipulationTests
         string[] result = "a\n\nb\r\n".SplitToLines(StringSplitOptions.RemoveEmptyEntries);
 
         // Assert
-        result.Should().Equal("a", "b");
+        result.ShouldBe(new[] { "a", "b" });
     }
 
     [Fact]
@@ -449,7 +449,7 @@ public sealed class StringManipulationTests
         Action act = () => str.SplitToLines();
 
         // Assert
-        act.Should().Throw<ArgumentNullException>().WithParameterName("str");
+        Should.Throw<ArgumentNullException>(act).ParamName.ShouldBe("str");
     }
 
     [Theory]
@@ -464,7 +464,7 @@ public sealed class StringManipulationTests
         string? result = str.Truncate(maxLength);
 
         // Assert
-        result.Should().Be(expected);
+        result.ShouldBe(expected);
     }
 
     [Fact]
@@ -474,7 +474,7 @@ public sealed class StringManipulationTests
         Action act = () => "abc".Truncate(-1);
 
         // Assert
-        act.Should().Throw<ArgumentOutOfRangeException>().WithParameterName("maxLength");
+        Should.Throw<ArgumentOutOfRangeException>(act).ParamName.ShouldBe("maxLength");
     }
 
     [Theory]
@@ -487,7 +487,7 @@ public sealed class StringManipulationTests
         string? result = str.TruncateFromBeginning(maxLength);
 
         // Assert
-        result.Should().Be(expected);
+        result.ShouldBe(expected);
     }
 
     [Fact]
@@ -497,7 +497,7 @@ public sealed class StringManipulationTests
         Action act = () => "abc".TruncateFromBeginning(-1);
 
         // Assert
-        act.Should().Throw<ArgumentOutOfRangeException>().WithParameterName("maxLength");
+        Should.Throw<ArgumentOutOfRangeException>(act).ParamName.ShouldBe("maxLength");
     }
 
     [Theory]
@@ -516,7 +516,7 @@ public sealed class StringManipulationTests
         string? result = str.TruncateWithPostfix(maxLength);
 
         // Assert
-        result.Should().Be(expected);
+        result.ShouldBe(expected);
     }
 
     [Fact]
@@ -526,7 +526,7 @@ public sealed class StringManipulationTests
         string result = "abcdefghij".TruncateWithPostfix(6, "!");
 
         // Assert
-        result.Should().Be("abcde!");
+        result.ShouldBe("abcde!");
     }
 
     [Fact]
@@ -536,7 +536,7 @@ public sealed class StringManipulationTests
         Action act = () => "abcdef".TruncateWithPostfix(3, null!);
 
         // Assert
-        act.Should().Throw<ArgumentNullException>().WithParameterName("postfix");
+        Should.Throw<ArgumentNullException>(act).ParamName.ShouldBe("postfix");
     }
 
     [Fact]
@@ -546,7 +546,7 @@ public sealed class StringManipulationTests
         Action act = () => "abc".TruncateWithPostfix(-1);
 
         // Assert
-        act.Should().Throw<ArgumentOutOfRangeException>().WithParameterName("maxLength");
+        Should.Throw<ArgumentOutOfRangeException>(act).ParamName.ShouldBe("maxLength");
     }
 
     [Theory]
@@ -566,7 +566,7 @@ public sealed class StringManipulationTests
         string? result = str.Between(start, end);
 
         // Assert
-        result.Should().Be(expected);
+        result.ShouldBe(expected);
     }
 
     [Fact]
@@ -576,7 +576,7 @@ public sealed class StringManipulationTests
         string? result = "<B>x</b>".Between("<b>", "</B>", StringComparison.OrdinalIgnoreCase);
 
         // Assert
-        result.Should().Be("x");
+        result.ShouldBe("x");
     }
 
     [Fact]
@@ -589,7 +589,7 @@ public sealed class StringManipulationTests
         Action act = () => str.Between("[", "]");
 
         // Assert
-        act.Should().Throw<ArgumentNullException>().WithParameterName("str");
+        Should.Throw<ArgumentNullException>(act).ParamName.ShouldBe("str");
     }
 
     [Fact]
@@ -599,7 +599,7 @@ public sealed class StringManipulationTests
         Action act = () => "a".Between(null!, "]");
 
         // Assert
-        act.Should().Throw<ArgumentNullException>().WithParameterName("start");
+        Should.Throw<ArgumentNullException>(act).ParamName.ShouldBe("start");
     }
 
     [Fact]
@@ -609,7 +609,7 @@ public sealed class StringManipulationTests
         Action act = () => "a".Between("[", null!);
 
         // Assert
-        act.Should().Throw<ArgumentNullException>().WithParameterName("end");
+        Should.Throw<ArgumentNullException>(act).ParamName.ShouldBe("end");
     }
 
     [Fact]
@@ -619,7 +619,7 @@ public sealed class StringManipulationTests
         string result = "4111111111111111".Mask();
 
         // Assert
-        result.Should().Be("************1111");
+        result.ShouldBe("************1111");
     }
 
     [Theory]
@@ -640,7 +640,7 @@ public sealed class StringManipulationTests
         string result = str.Mask(keepStart, keepEnd, maskChar);
 
         // Assert
-        result.Should().Be(expected);
+        result.ShouldBe(expected);
     }
 
     [Fact]
@@ -650,7 +650,7 @@ public sealed class StringManipulationTests
         Action act = () => "abcdef".Mask(keepStart: -1);
 
         // Assert
-        act.Should().Throw<ArgumentOutOfRangeException>().WithParameterName("keepStart");
+        Should.Throw<ArgumentOutOfRangeException>(act).ParamName.ShouldBe("keepStart");
     }
 
     [Fact]
@@ -660,7 +660,7 @@ public sealed class StringManipulationTests
         Action act = () => "abcdef".Mask(keepEnd: -1);
 
         // Assert
-        act.Should().Throw<ArgumentOutOfRangeException>().WithParameterName("keepEnd");
+        Should.Throw<ArgumentOutOfRangeException>(act).ParamName.ShouldBe("keepEnd");
     }
 
     [Fact]
@@ -673,7 +673,7 @@ public sealed class StringManipulationTests
         Action act = () => str.Mask();
 
         // Assert
-        act.Should().Throw<ArgumentNullException>().WithParameterName("str");
+        Should.Throw<ArgumentNullException>(act).ParamName.ShouldBe("str");
     }
 
     [Theory]
@@ -689,7 +689,7 @@ public sealed class StringManipulationTests
         string result = email.MaskEmail();
 
         // Assert
-        result.Should().Be(expected);
+        result.ShouldBe(expected);
     }
 
     [Fact]
@@ -699,7 +699,7 @@ public sealed class StringManipulationTests
         string result = "ahmad@example.com".MaskEmail('#');
 
         // Assert
-        result.Should().Be("a####@example.com");
+        result.ShouldBe("a####@example.com");
     }
 
     [Fact]
@@ -712,6 +712,6 @@ public sealed class StringManipulationTests
         Action act = () => email.MaskEmail();
 
         // Assert
-        act.Should().Throw<ArgumentNullException>().WithParameterName("email");
+        Should.Throw<ArgumentNullException>(act).ParamName.ShouldBe("email");
     }
 }

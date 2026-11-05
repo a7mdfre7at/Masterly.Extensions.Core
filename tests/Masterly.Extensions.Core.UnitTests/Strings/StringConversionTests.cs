@@ -2,7 +2,7 @@ using System;
 using System.IO;
 using System.Text;
 using System.Text.Json;
-using FluentAssertions;
+using Shouldly;
 using Xunit;
 
 namespace Masterly.Extensions.Core.UnitTests.Strings;
@@ -26,7 +26,7 @@ public sealed class StringConversionTests
         DayOfWeek result = value.ToEnum<DayOfWeek>();
 
         // Assert
-        result.Should().Be(expected);
+        result.ShouldBe(expected);
     }
 
     [Fact]
@@ -36,7 +36,7 @@ public sealed class StringConversionTests
         Action act = () => "monday".ToEnum<DayOfWeek>();
 
         // Assert
-        act.Should().Throw<ArgumentException>();
+        Should.Throw<ArgumentException>(act);
     }
 
     [Fact]
@@ -46,7 +46,7 @@ public sealed class StringConversionTests
         DayOfWeek result = "monday".ToEnum<DayOfWeek>(ignoreCase: true);
 
         // Assert
-        result.Should().Be(DayOfWeek.Monday);
+        result.ShouldBe(DayOfWeek.Monday);
     }
 
     [Fact]
@@ -56,7 +56,7 @@ public sealed class StringConversionTests
         Action act = () => "Funday".ToEnum<DayOfWeek>(ignoreCase: true);
 
         // Assert
-        act.Should().Throw<ArgumentException>();
+        Should.Throw<ArgumentException>(act);
     }
 
     [Fact]
@@ -69,7 +69,7 @@ public sealed class StringConversionTests
         Action act = () => value.ToEnum<DayOfWeek>();
 
         // Assert
-        act.Should().Throw<ArgumentNullException>().WithParameterName("value");
+        Should.Throw<ArgumentNullException>(act).ParamName.ShouldBe("value");
     }
 
     [Theory]
@@ -81,7 +81,7 @@ public sealed class StringConversionTests
         string result = input.ToMd5();
 
         // Assert
-        result.Should().Be(expected);
+        result.ShouldBe(expected);
     }
 
     [Fact]
@@ -94,7 +94,7 @@ public sealed class StringConversionTests
         Action act = () => input.ToMd5();
 
         // Assert
-        act.Should().Throw<ArgumentNullException>().WithParameterName("str");
+        Should.Throw<ArgumentNullException>(act).ParamName.ShouldBe("str");
     }
 
     [Theory]
@@ -106,7 +106,7 @@ public sealed class StringConversionTests
         string result = input.ToSha256();
 
         // Assert
-        result.Should().Be(expected);
+        result.ShouldBe(expected);
     }
 
     [Fact]
@@ -119,7 +119,7 @@ public sealed class StringConversionTests
         Action act = () => input.ToSha256();
 
         // Assert
-        act.Should().Throw<ArgumentNullException>().WithParameterName("str");
+        Should.Throw<ArgumentNullException>(act).ParamName.ShouldBe("str");
     }
 
     [Fact]
@@ -129,7 +129,7 @@ public sealed class StringConversionTests
         byte[] result = "é".GetBytes();
 
         // Assert
-        result.Should().Equal(0xC3, 0xA9);
+        result.ShouldBe(new byte[] { 0xC3, 0xA9 });
     }
 
     [Fact]
@@ -139,7 +139,7 @@ public sealed class StringConversionTests
         byte[] result = "A".GetBytes(Encoding.Unicode);
 
         // Assert
-        result.Should().Equal(0x41, 0x00);
+        result.ShouldBe(new byte[] { 0x41, 0x00 });
     }
 
     [Fact]
@@ -152,7 +152,7 @@ public sealed class StringConversionTests
         Action act = () => input.GetBytes();
 
         // Assert
-        act.Should().Throw<ArgumentNullException>().WithParameterName("str");
+        Should.Throw<ArgumentNullException>(act).ParamName.ShouldBe("str");
     }
 
     [Fact]
@@ -162,7 +162,7 @@ public sealed class StringConversionTests
         Action act = () => "a".GetBytes(null!);
 
         // Assert
-        act.Should().Throw<ArgumentNullException>().WithParameterName("encoding");
+        Should.Throw<ArgumentNullException>(act).ParamName.ShouldBe("encoding");
     }
 
     [Fact]
@@ -175,9 +175,9 @@ public sealed class StringConversionTests
         JsonPerson? result = json.FromJson<JsonPerson>();
 
         // Assert
-        result.Should().NotBeNull();
-        result!.Name.Should().Be("Ahmad");
-        result.Age.Should().Be(30);
+        result.ShouldNotBeNull();
+        result!.Name.ShouldBe("Ahmad");
+        result.Age.ShouldBe(30);
     }
 
     [Fact]
@@ -191,8 +191,8 @@ public sealed class StringConversionTests
         JsonPerson? result = json.FromJson<JsonPerson>(options);
 
         // Assert
-        result!.Name.Should().Be("Ahmad");
-        result.Age.Should().Be(30);
+        result!.Name.ShouldBe("Ahmad");
+        result.Age.ShouldBe(30);
     }
 
     [Fact]
@@ -202,7 +202,7 @@ public sealed class StringConversionTests
         JsonPerson? result = "null".FromJson<JsonPerson>();
 
         // Assert
-        result.Should().BeNull();
+        result.ShouldBeNull();
     }
 
     [Fact]
@@ -212,7 +212,7 @@ public sealed class StringConversionTests
         Action act = () => "{not json".FromJson<JsonPerson>();
 
         // Assert
-        act.Should().Throw<JsonException>();
+        Should.Throw<JsonException>(act);
     }
 
     [Fact]
@@ -225,7 +225,7 @@ public sealed class StringConversionTests
         Action act = () => json.FromJson<JsonPerson>();
 
         // Assert
-        act.Should().Throw<ArgumentNullException>().WithParameterName("json");
+        Should.Throw<ArgumentNullException>(act).ParamName.ShouldBe("json");
     }
 
     [Fact]
@@ -238,7 +238,7 @@ public sealed class StringConversionTests
         JsonPerson? result = original.ToJsonString().FromJson<JsonPerson>();
 
         // Assert
-        result.Should().BeEquivalentTo(original);
+        result.ShouldBeEquivalentTo(original);
     }
 
     [Theory]
@@ -253,7 +253,7 @@ public sealed class StringConversionTests
         string result = input.RemoveDiacritics();
 
         // Assert
-        result.Should().Be(expected);
+        result.ShouldBe(expected);
     }
 
     [Fact]
@@ -266,7 +266,7 @@ public sealed class StringConversionTests
         Action act = () => input.RemoveDiacritics();
 
         // Assert
-        act.Should().Throw<ArgumentNullException>().WithParameterName("str");
+        Should.Throw<ArgumentNullException>(act).ParamName.ShouldBe("str");
     }
 
     [Theory]
@@ -282,7 +282,7 @@ public sealed class StringConversionTests
         string result = input.ToSlug();
 
         // Assert
-        result.Should().Be(expected);
+        result.ShouldBe(expected);
     }
 
     [Fact]
@@ -295,7 +295,7 @@ public sealed class StringConversionTests
         string result = input.ToSlug();
 
         // Assert
-        result.Should().Be("مرحبا-بالعالم");
+        result.ShouldBe("مرحبا-بالعالم");
     }
 
     [Theory]
@@ -310,7 +310,7 @@ public sealed class StringConversionTests
         string result = input.ToSlug(maxLength);
 
         // Assert
-        result.Should().Be(expected);
+        result.ShouldBe(expected);
     }
 
     [Theory]
@@ -322,7 +322,7 @@ public sealed class StringConversionTests
         Action act = () => "hello".ToSlug(maxLength);
 
         // Assert
-        act.Should().Throw<ArgumentOutOfRangeException>().WithParameterName("maxLength");
+        Should.Throw<ArgumentOutOfRangeException>(act).ParamName.ShouldBe("maxLength");
     }
 
     [Fact]
@@ -335,7 +335,7 @@ public sealed class StringConversionTests
         Action act = () => input.ToSlug();
 
         // Assert
-        act.Should().Throw<ArgumentNullException>().WithParameterName("str");
+        Should.Throw<ArgumentNullException>(act).ParamName.ShouldBe("str");
     }
 
     [Theory]
@@ -348,7 +348,7 @@ public sealed class StringConversionTests
         string result = text.ToBase64();
 
         // Assert
-        result.Should().Be(expected);
+        result.ShouldBe(expected);
     }
 
     [Fact]
@@ -358,7 +358,7 @@ public sealed class StringConversionTests
         string result = "Hi".ToBase64(Encoding.Unicode);
 
         // Assert
-        result.Should().Be(Convert.ToBase64String(Encoding.Unicode.GetBytes("Hi")));
+        result.ShouldBe(Convert.ToBase64String(Encoding.Unicode.GetBytes("Hi")));
     }
 
     [Fact]
@@ -371,7 +371,7 @@ public sealed class StringConversionTests
         Action act = () => text.ToBase64();
 
         // Assert
-        act.Should().Throw<ArgumentNullException>().WithParameterName("text");
+        Should.Throw<ArgumentNullException>(act).ParamName.ShouldBe("text");
     }
 
     [Fact]
@@ -381,7 +381,7 @@ public sealed class StringConversionTests
         Action act = () => "a".ToBase64(null!);
 
         // Assert
-        act.Should().Throw<ArgumentNullException>().WithParameterName("encoding");
+        Should.Throw<ArgumentNullException>(act).ParamName.ShouldBe("encoding");
     }
 
     [Theory]
@@ -394,7 +394,7 @@ public sealed class StringConversionTests
         string result = base64.FromBase64();
 
         // Assert
-        result.Should().Be(expected);
+        result.ShouldBe(expected);
     }
 
     [Fact]
@@ -407,7 +407,7 @@ public sealed class StringConversionTests
         string result = base64.FromBase64(Encoding.Unicode);
 
         // Assert
-        result.Should().Be("Hi");
+        result.ShouldBe("Hi");
     }
 
     [Fact]
@@ -417,7 +417,7 @@ public sealed class StringConversionTests
         Action act = () => "not base64!".FromBase64();
 
         // Assert
-        act.Should().Throw<FormatException>();
+        Should.Throw<FormatException>(act);
     }
 
     [Fact]
@@ -430,7 +430,7 @@ public sealed class StringConversionTests
         Action act = () => base64.FromBase64();
 
         // Assert
-        act.Should().Throw<ArgumentNullException>().WithParameterName("base64");
+        Should.Throw<ArgumentNullException>(act).ParamName.ShouldBe("base64");
     }
 
     [Fact]
@@ -440,10 +440,10 @@ public sealed class StringConversionTests
         using Stream stream = "héllo".ToStream();
 
         // Assert
-        stream.Position.Should().Be(0);
-        stream.CanRead.Should().BeTrue();
+        stream.Position.ShouldBe(0);
+        stream.CanRead.ShouldBeTrue();
         using StreamReader reader = new StreamReader(stream, Encoding.UTF8);
-        reader.ReadToEnd().Should().Be("héllo");
+        reader.ReadToEnd().ShouldBe("héllo");
     }
 
     [Fact]
@@ -453,7 +453,7 @@ public sealed class StringConversionTests
         using Stream stream = "Hi".ToStream(Encoding.Unicode);
 
         // Assert
-        stream.Length.Should().Be(Encoding.Unicode.GetByteCount("Hi"));
+        stream.Length.ShouldBe(Encoding.Unicode.GetByteCount("Hi"));
     }
 
     [Fact]
@@ -463,7 +463,7 @@ public sealed class StringConversionTests
         using Stream stream = string.Empty.ToStream();
 
         // Assert
-        stream.Length.Should().Be(0);
+        stream.Length.ShouldBe(0);
     }
 
     [Fact]
@@ -476,6 +476,6 @@ public sealed class StringConversionTests
         Action act = () => text.ToStream();
 
         // Assert
-        act.Should().Throw<ArgumentNullException>().WithParameterName("text");
+        Should.Throw<ArgumentNullException>(act).ParamName.ShouldBe("text");
     }
 }

@@ -1,5 +1,5 @@
 using System;
-using FluentAssertions;
+using Shouldly;
 using Xunit;
 
 namespace Masterly.Extensions.Core.UnitTests.Strings;
@@ -13,7 +13,7 @@ public sealed class StringBoxTests
         string box = "Hello\nWorld".ToBox("Greeting");
 
         // Assert
-        box.Should().Be(Lines(
+        box.ShouldBe(Lines(
             "┌─ Greeting ─┐",
             "│ Hello      │",
             "│ World      │",
@@ -27,7 +27,7 @@ public sealed class StringBoxTests
         string box = "Hello\nWorld".ToBox();
 
         // Assert
-        box.Should().Be(Lines(
+        box.ShouldBe(Lines(
             "┌───────┐",
             "│ Hello │",
             "│ World │",
@@ -41,7 +41,7 @@ public sealed class StringBoxTests
         string box = "Hello World".ToBox("Hi");
 
         // Assert
-        box.Should().Be(Lines(
+        box.ShouldBe(Lines(
             "┌─ Hi ────────┐",
             "│ Hello World │",
             "└─────────────┘"));
@@ -54,7 +54,7 @@ public sealed class StringBoxTests
         string box = "Hi".ToBox("A longer title");
 
         // Assert
-        box.Should().Be(Lines(
+        box.ShouldBe(Lines(
             "┌─ A longer title ─┐",
             "│ Hi               │",
             "└──────────────────┘"));
@@ -67,7 +67,7 @@ public sealed class StringBoxTests
         string box = "x".ToBox(string.Empty);
 
         // Assert
-        box.Should().Be("x".ToBox());
+        box.ShouldBe("x".ToBox());
     }
 
     [Fact]
@@ -77,7 +77,7 @@ public sealed class StringBoxTests
         string box = "a\r\nb\rc".ToBox();
 
         // Assert
-        box.Should().Be(Lines(
+        box.ShouldBe(Lines(
             "┌───┐",
             "│ a │",
             "│ b │",
@@ -92,7 +92,7 @@ public sealed class StringBoxTests
         string box = string.Empty.ToBox();
 
         // Assert
-        box.Should().Be(Lines(
+        box.ShouldBe(Lines(
             "┌──┐",
             "│  │",
             "└──┘"));
@@ -109,8 +109,8 @@ public sealed class StringBoxTests
         Action titled = () => text.ToBox("title");
 
         // Assert
-        plain.Should().Throw<ArgumentNullException>().WithParameterName("text");
-        titled.Should().Throw<ArgumentNullException>().WithParameterName("text");
+        Should.Throw<ArgumentNullException>(plain).ParamName.ShouldBe("text");
+        Should.Throw<ArgumentNullException>(titled).ParamName.ShouldBe("text");
     }
 
     [Fact]
@@ -120,7 +120,7 @@ public sealed class StringBoxTests
         Action act = () => "x".ToBox(null!);
 
         // Assert
-        act.Should().Throw<ArgumentNullException>().WithParameterName("title");
+        Should.Throw<ArgumentNullException>(act).ParamName.ShouldBe("title");
     }
 
     private static string Lines(params string[] lines)

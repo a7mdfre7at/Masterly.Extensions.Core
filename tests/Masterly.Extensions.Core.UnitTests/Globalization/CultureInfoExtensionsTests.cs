@@ -1,6 +1,6 @@
 using System;
 using System.Globalization;
-using FluentAssertions;
+using Shouldly;
 using Xunit;
 
 namespace Masterly.Extensions.Core.UnitTests.Globalization;
@@ -21,8 +21,8 @@ public sealed class CultureInfoExtensionsTests
         using IDisposable handle = German.Use();
 
         // Assert
-        CultureInfo.CurrentCulture.Should().Be(German);
-        CultureInfo.CurrentUICulture.Should().Be(German);
+        CultureInfo.CurrentCulture.ShouldBe(German);
+        CultureInfo.CurrentUICulture.ShouldBe(German);
     }
 
     [Fact]
@@ -37,8 +37,8 @@ public sealed class CultureInfoExtensionsTests
         handle.Dispose();
 
         // Assert
-        CultureInfo.CurrentCulture.Should().Be(English);
-        CultureInfo.CurrentUICulture.Should().Be(French);
+        CultureInfo.CurrentCulture.ShouldBe(English);
+        CultureInfo.CurrentUICulture.ShouldBe(French);
     }
 
     [Fact]
@@ -55,8 +55,8 @@ public sealed class CultureInfoExtensionsTests
         germanHandle.Dispose();
 
         // Assert
-        CultureInfo.CurrentCulture.Should().Be(French);
-        CultureInfo.CurrentUICulture.Should().Be(French);
+        CultureInfo.CurrentCulture.ShouldBe(French);
+        CultureInfo.CurrentUICulture.ShouldBe(French);
     }
 
     [Fact]
@@ -74,9 +74,9 @@ public sealed class CultureInfoExtensionsTests
         outer.Dispose();
 
         // Assert
-        afterInner.Should().Be(German);
-        CultureInfo.CurrentCulture.Should().Be(English);
-        CultureInfo.CurrentUICulture.Should().Be(English);
+        afterInner.ShouldBe(German);
+        CultureInfo.CurrentCulture.ShouldBe(English);
+        CultureInfo.CurrentUICulture.ShouldBe(English);
     }
 
     [Fact]
@@ -90,7 +90,7 @@ public sealed class CultureInfoExtensionsTests
         string text = 1234.5.ToString("N1");
 
         // Assert
-        text.Should().Be("1.234,5");
+        text.ShouldBe("1.234,5");
     }
 
     [Fact]
@@ -103,6 +103,6 @@ public sealed class CultureInfoExtensionsTests
         Action act = () => culture.Use();
 
         // Assert
-        act.Should().Throw<ArgumentNullException>().WithParameterName("culture");
+        Should.Throw<ArgumentNullException>(act).ParamName.ShouldBe("culture");
     }
 }

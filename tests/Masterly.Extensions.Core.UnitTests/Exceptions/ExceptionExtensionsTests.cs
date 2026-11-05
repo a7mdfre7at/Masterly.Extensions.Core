@@ -1,5 +1,5 @@
 using System;
-using FluentAssertions;
+using Shouldly;
 using Xunit;
 
 namespace Masterly.Extensions.Core.UnitTests.Exceptions;
@@ -18,7 +18,7 @@ public sealed class ExceptionExtensionsTests
         string result = exception.GetAllMessages();
 
         // Assert
-        result.Should().Be("outer --> middle --> inner");
+        result.ShouldBe("outer --> middle --> inner");
     }
 
     [Fact]
@@ -31,7 +31,7 @@ public sealed class ExceptionExtensionsTests
         string result = exception.GetAllMessages();
 
         // Assert
-        result.Should().Be("only");
+        result.ShouldBe("only");
     }
 
     [Fact]
@@ -44,7 +44,7 @@ public sealed class ExceptionExtensionsTests
         string result = exception.GetAllMessages(" | ");
 
         // Assert
-        result.Should().Be("outer | inner");
+        result.ShouldBe("outer | inner");
     }
 
     [Fact]
@@ -61,7 +61,7 @@ public sealed class ExceptionExtensionsTests
         string result = exception.GetAllMessages();
 
         // Assert
-        result.Should().Be("top --> a --> b --> c");
+        result.ShouldBe("top --> a --> b --> c");
     }
 
     [Fact]
@@ -74,7 +74,7 @@ public sealed class ExceptionExtensionsTests
         Action act = () => exception.GetAllMessages();
 
         // Assert
-        act.Should().Throw<ArgumentNullException>().WithParameterName("exception");
+        Should.Throw<ArgumentNullException>(act).ParamName.ShouldBe("exception");
     }
 
     [Fact]
@@ -87,7 +87,7 @@ public sealed class ExceptionExtensionsTests
         Action act = () => exception.GetAllMessages(null!);
 
         // Assert
-        act.Should().Throw<ArgumentNullException>().WithParameterName("separator");
+        Should.Throw<ArgumentNullException>(act).ParamName.ShouldBe("separator");
     }
 
     [Fact]
@@ -100,7 +100,7 @@ public sealed class ExceptionExtensionsTests
         TimeoutException? result = exception.FindInnerException<TimeoutException>();
 
         // Assert
-        result.Should().BeSameAs(exception);
+        result.ShouldBeSameAs(exception);
     }
 
     [Fact]
@@ -114,7 +114,7 @@ public sealed class ExceptionExtensionsTests
         TimeoutException? result = exception.FindInnerException<TimeoutException>();
 
         // Assert
-        result.Should().BeSameAs(timeout);
+        result.ShouldBeSameAs(timeout);
     }
 
     [Fact]
@@ -128,7 +128,7 @@ public sealed class ExceptionExtensionsTests
         TimeoutException? result = aggregate.FindInnerException<TimeoutException>();
 
         // Assert
-        result.Should().BeSameAs(timeout);
+        result.ShouldBeSameAs(timeout);
     }
 
     [Fact]
@@ -142,7 +142,7 @@ public sealed class ExceptionExtensionsTests
         ArgumentException? result = exception.FindInnerException<ArgumentException>();
 
         // Assert
-        result.Should().BeSameAs(inner);
+        result.ShouldBeSameAs(inner);
     }
 
     [Fact]
@@ -155,7 +155,7 @@ public sealed class ExceptionExtensionsTests
         TimeoutException? result = exception.FindInnerException<TimeoutException>();
 
         // Assert
-        result.Should().BeNull();
+        result.ShouldBeNull();
     }
 
     [Fact]
@@ -168,6 +168,6 @@ public sealed class ExceptionExtensionsTests
         Action act = () => exception.FindInnerException<TimeoutException>();
 
         // Assert
-        act.Should().Throw<ArgumentNullException>().WithParameterName("exception");
+        Should.Throw<ArgumentNullException>(act).ParamName.ShouldBe("exception");
     }
 }

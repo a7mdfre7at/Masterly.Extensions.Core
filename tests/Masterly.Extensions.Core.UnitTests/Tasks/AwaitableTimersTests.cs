@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Diagnostics;
 using System.Threading;
 using System.Threading.Tasks;
-using FluentAssertions;
+using Shouldly;
 using Xunit;
 
 namespace Masterly.Extensions.Core.UnitTests.Tasks;
@@ -32,10 +32,10 @@ public sealed class AwaitableTimersTests
         int second = await lazy;
 
         // Assert
-        createdBeforeAwait.Should().BeFalse();
-        first.Should().Be(42);
-        second.Should().Be(42);
-        starts.Should().Be(1);
+        createdBeforeAwait.ShouldBeFalse();
+        first.ShouldBe(42);
+        second.ShouldBe(42);
+        starts.ShouldBe(1);
     }
 
     [Fact]
@@ -49,7 +49,7 @@ public sealed class AwaitableTimersTests
         Func<Task> act = async () => await lazy;
 
         // Assert
-        await act.Should().ThrowAsync<InvalidOperationException>().WithMessage("boom");
+        (await Should.ThrowAsync<InvalidOperationException>(act)).Message.ShouldMatchWildcard("boom");
     }
 
     [Fact]
@@ -68,7 +68,7 @@ public sealed class AwaitableTimersTests
         await lazy;
 
         // Assert
-        starts.Should().Be(1);
+        starts.ShouldBe(1);
     }
 
     [Fact]
@@ -81,7 +81,7 @@ public sealed class AwaitableTimersTests
         Func<Task> act = async () => await lazy;
 
         // Assert
-        await act.Should().ThrowAsync<ArgumentNullException>().WithParameterName("lazyTask");
+        (await Should.ThrowAsync<ArgumentNullException>(act)).ParamName.ShouldBe("lazyTask");
     }
 
     [Fact]
@@ -104,8 +104,8 @@ public sealed class AwaitableTimersTests
         stopwatch.Stop();
 
         // Assert
-        ticks.Should().Equal(1, 2, 3);
-        stopwatch.Elapsed.Should().BeGreaterThanOrEqualTo(Interval + Interval - TimerTolerance);
+        ticks.ShouldBe(new long[] { 1, 2, 3 });
+        stopwatch.Elapsed.ShouldBeGreaterThanOrEqualTo(Interval + Interval - TimerTolerance);
     }
 
     [Theory]
@@ -122,7 +122,7 @@ public sealed class AwaitableTimersTests
         Action act = () => interval.GetAsyncEnumerator();
 
         // Assert
-        act.Should().Throw<ArgumentOutOfRangeException>().WithParameterName("interval");
+        Should.Throw<ArgumentOutOfRangeException>(act).ParamName.ShouldBe("interval");
     }
 
     [Fact]
@@ -132,7 +132,7 @@ public sealed class AwaitableTimersTests
         Action act = () => Timeout.InfiniteTimeSpan.Every();
 
         // Assert
-        act.Should().Throw<ArgumentOutOfRangeException>().WithParameterName("interval");
+        Should.Throw<ArgumentOutOfRangeException>(act).ParamName.ShouldBe("interval");
     }
 
     [Fact]
@@ -145,7 +145,7 @@ public sealed class AwaitableTimersTests
         Action act = () => interval.Every(CancellationToken.None);
 
         // Assert
-        act.Should().Throw<ArgumentOutOfRangeException>().WithParameterName("interval");
+        Should.Throw<ArgumentOutOfRangeException>(act).ParamName.ShouldBe("interval");
     }
 
     [Fact]
@@ -165,7 +165,7 @@ public sealed class AwaitableTimersTests
         }
 
         // Assert
-        ticks.Should().Equal(1, 2);
+        ticks.ShouldBe(new long[] { 1, 2 });
     }
 
     [Fact]
@@ -189,8 +189,8 @@ public sealed class AwaitableTimersTests
         };
 
         // Assert
-        await act.Should().NotThrowAsync();
-        ticks.Should().Equal(1, 2);
+        await Should.NotThrowAsync(act);
+        ticks.ShouldBe(new long[] { 1, 2 });
     }
 
     [Fact]
@@ -207,7 +207,7 @@ public sealed class AwaitableTimersTests
         }
 
         // Assert
-        ticks.Should().BeEmpty();
+        ticks.ShouldBeEmpty();
     }
 
     [Fact]
@@ -228,7 +228,7 @@ public sealed class AwaitableTimersTests
         };
 
         // Assert
-        await act.Should().NotThrowAsync();
-        ticks.Should().Equal(1);
+        await Should.NotThrowAsync(act);
+        ticks.ShouldBe(new long[] { 1 });
     }
 }

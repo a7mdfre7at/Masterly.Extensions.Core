@@ -1,7 +1,7 @@
 using System;
 using System.ComponentModel;
 using System.Globalization;
-using FluentAssertions;
+using Shouldly;
 using Xunit;
 
 namespace Masterly.Extensions.Core.UnitTests.Objects;
@@ -18,7 +18,7 @@ public sealed class ObjectConversionTests
         double result = temperature.To<double>();
 
         // Assert
-        result.Should().Be(21.5);
+        result.ShouldBe(21.5);
     }
 
     [Fact]
@@ -31,7 +31,7 @@ public sealed class ObjectConversionTests
         Action act = () => unknown.To<double>();
 
         // Assert
-        act.Should().Throw<InvalidCastException>().WithMessage("*Celsius*Double*");
+        Should.Throw<InvalidCastException>(act).Message.ShouldMatchWildcard("*Celsius*Double*");
     }
 
     [Fact]
@@ -41,7 +41,7 @@ public sealed class ObjectConversionTests
         Celsius result = "18.5".To<Celsius>();
 
         // Assert
-        result.Degrees.Should().Be(18.5);
+        result.Degrees.ShouldBe(18.5);
     }
 
     [Fact]
@@ -51,7 +51,7 @@ public sealed class ObjectConversionTests
         Action act = () => CelsiusConverter.Unknown.To<Celsius>();
 
         // Assert
-        act.Should().Throw<InvalidCastException>().WithMessage("*String*Celsius*");
+        Should.Throw<InvalidCastException>(act).Message.ShouldMatchWildcard("*String*Celsius*");
     }
 }
 

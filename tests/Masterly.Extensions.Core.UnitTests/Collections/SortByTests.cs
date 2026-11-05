@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using FluentAssertions;
+using Shouldly;
 using Xunit;
 
 namespace Masterly.Extensions.Core.UnitTests.Collections;
@@ -23,7 +23,7 @@ public sealed class SortByTests
         IEnumerable<Person> result = people.SortBy(sort);
 
         // Assert
-        result.Select(person => person.Name).Should().Equal("Ann", "Bob", "Cid", "Dan");
+        result.Select(person => person.Name).ShouldBe(new[] { "Ann", "Bob", "Cid", "Dan" });
     }
 
     [Theory]
@@ -40,7 +40,7 @@ public sealed class SortByTests
         IEnumerable<Person> result = people.SortBy(sort);
 
         // Assert
-        result.Select(person => person.Name).Should().Equal("Dan", "Cid", "Bob", "Ann");
+        result.Select(person => person.Name).ShouldBe(new[] { "Dan", "Cid", "Bob", "Ann" });
     }
 
     [Fact]
@@ -53,7 +53,7 @@ public sealed class SortByTests
         IEnumerable<Person> result = people.SortBy("age, name desc");
 
         // Assert
-        result.Select(person => person.Name).Should().Equal("Dan", "Ann", "Cid", "Bob");
+        result.Select(person => person.Name).ShouldBe(new[] { "Dan", "Ann", "Cid", "Bob" });
     }
 
     [Fact]
@@ -66,7 +66,7 @@ public sealed class SortByTests
         IEnumerable<Person> result = people.SortBy("age");
 
         // Assert
-        result.Select(person => person.Name).Should().Equal("Ann", "Dan", "Bob", "Cid");
+        result.Select(person => person.Name).ShouldBe(new[] { "Ann", "Dan", "Bob", "Cid" });
     }
 
     [Fact]
@@ -79,7 +79,7 @@ public sealed class SortByTests
         IEnumerable<Person> result = people.SortBy(",age,, -name,");
 
         // Assert
-        result.Select(person => person.Name).Should().Equal("Dan", "Ann", "Cid", "Bob");
+        result.Select(person => person.Name).ShouldBe(new[] { "Dan", "Ann", "Cid", "Bob" });
     }
 
     [Theory]
@@ -95,7 +95,7 @@ public sealed class SortByTests
         IEnumerable<Person> result = people.SortBy(sort);
 
         // Assert
-        result.Select(person => person.Address.City).Should().Equal("Amman", "Berlin", "Cairo", "Dubai");
+        result.Select(person => person.Address.City).ShouldBe(new[] { "Amman", "Berlin", "Cairo", "Dubai" });
     }
 
     [Theory]
@@ -111,7 +111,7 @@ public sealed class SortByTests
         IEnumerable<Person> result = people.SortBy(sort);
 
         // Assert
-        result.Should().BeSameAs(people);
+        result.ShouldBeSameAs(people);
     }
 
     [Fact]
@@ -124,10 +124,12 @@ public sealed class SortByTests
         Action act = () => people.SortBy("salary").ToList();
 
         // Assert
-        act.Should().Throw<ArgumentException>()
-            .WithParameterName("sort")
-            .WithMessage("*salary*")
-            .Which.Message.Should().NotContain("Age").And.NotContain("Address").And.NotContain("Allowed");
+        Should.Throw<ArgumentException>(act).ShouldSatisfyAllConditions(
+            thrown => thrown.ParamName.ShouldBe("sort"),
+            thrown => thrown.Message.ShouldMatchWildcard("*salary*"),
+            thrown => thrown.Message.ShouldNotContain("Age", Case.Sensitive),
+            thrown => thrown.Message.ShouldNotContain("Address", Case.Sensitive),
+            thrown => thrown.Message.ShouldNotContain("Allowed", Case.Sensitive));
     }
 
     [Fact]
@@ -140,10 +142,10 @@ public sealed class SortByTests
         Action act = () => people.SortBy("address.zip").ToList();
 
         // Assert
-        act.Should().Throw<ArgumentException>()
-            .WithParameterName("sort")
-            .WithMessage("*address.zip*")
-            .Which.Message.Should().NotContain("City");
+        Should.Throw<ArgumentException>(act).ShouldSatisfyAllConditions(
+            thrown => thrown.ParamName.ShouldBe("sort"),
+            thrown => thrown.Message.ShouldMatchWildcard("*address.zip*"),
+            thrown => thrown.Message.ShouldNotContain("City", Case.Sensitive));
     }
 
     [Fact]
@@ -156,7 +158,9 @@ public sealed class SortByTests
         Action act = () => people.SortBy("name sideways").ToList();
 
         // Assert
-        act.Should().Throw<ArgumentException>().WithParameterName("sort").WithMessage("*sideways*");
+        Should.Throw<ArgumentException>(act).ShouldSatisfyAllConditions(
+            thrown => thrown.ParamName.ShouldBe("sort"),
+            thrown => thrown.Message.ShouldMatchWildcard("*sideways*"));
     }
 
     [Fact]
@@ -169,7 +173,7 @@ public sealed class SortByTests
         Action act = () => people.SortBy("name desc now").ToList();
 
         // Assert
-        act.Should().Throw<ArgumentException>().WithParameterName("sort");
+        Should.Throw<ArgumentException>(act).ParamName.ShouldBe("sort");
     }
 
     [Theory]
@@ -187,7 +191,7 @@ public sealed class SortByTests
         Action act = () => people.SortBy(sort).ToList();
 
         // Assert
-        act.Should().Throw<ArgumentException>().WithParameterName("sort");
+        Should.Throw<ArgumentException>(act).ParamName.ShouldBe("sort");
     }
 
     [Fact]
@@ -200,7 +204,7 @@ public sealed class SortByTests
         Action act = () => people.SortBy("name");
 
         // Assert
-        act.Should().Throw<ArgumentNullException>().WithParameterName("source");
+        Should.Throw<ArgumentNullException>(act).ParamName.ShouldBe("source");
     }
 
     [Fact]
@@ -213,7 +217,7 @@ public sealed class SortByTests
         IQueryable<Person> result = query.SortBy("age desc, name");
 
         // Assert
-        result.Select(person => person.Name).Should().Equal("Bob", "Cid", "Ann", "Dan");
+        result.Select(person => person.Name).ShouldBe(new[] { "Bob", "Cid", "Ann", "Dan" });
     }
 
     [Fact]
@@ -226,7 +230,7 @@ public sealed class SortByTests
         IQueryable<Person> result = query.SortBy("-address.city");
 
         // Assert
-        result.Select(person => person.Address.City).Should().Equal("Dubai", "Cairo", "Berlin", "Amman");
+        result.Select(person => person.Address.City).ShouldBe(new[] { "Dubai", "Cairo", "Berlin", "Amman" });
     }
 
     [Fact]
@@ -239,8 +243,8 @@ public sealed class SortByTests
         IQueryable<Person> result = query.SortBy("name");
 
         // Assert
-        result.Should().BeAssignableTo<IOrderedQueryable<Person>>();
-        result.Expression.ToString().Should().Contain("OrderBy");
+        result.ShouldBeAssignableTo<IOrderedQueryable<Person>>();
+        result.Expression.ToString().ShouldContain("OrderBy", Case.Sensitive);
     }
 
     [Theory]
@@ -256,7 +260,7 @@ public sealed class SortByTests
         IQueryable<Person> result = query.SortBy(sort);
 
         // Assert
-        result.Should().BeSameAs(query);
+        result.ShouldBeSameAs(query);
     }
 
     [Fact]
@@ -269,10 +273,10 @@ public sealed class SortByTests
         Action act = () => query.SortBy("salary");
 
         // Assert
-        act.Should().Throw<ArgumentException>()
-            .WithParameterName("sort")
-            .WithMessage("*salary*")
-            .Which.Message.Should().NotContain("Address");
+        Should.Throw<ArgumentException>(act).ShouldSatisfyAllConditions(
+            thrown => thrown.ParamName.ShouldBe("sort"),
+            thrown => thrown.Message.ShouldMatchWildcard("*salary*"),
+            thrown => thrown.Message.ShouldNotContain("Address", Case.Sensitive));
     }
 
     [Fact]
@@ -285,7 +289,7 @@ public sealed class SortByTests
         Action act = () => query.SortBy("name");
 
         // Assert
-        act.Should().Throw<ArgumentNullException>().WithParameterName("source");
+        Should.Throw<ArgumentNullException>(act).ParamName.ShouldBe("source");
     }
 
     [Fact]
@@ -298,7 +302,7 @@ public sealed class SortByTests
         IEnumerable<Person> result = people.SortBy("ADDRESS.CITY desc", "name", "address.city");
 
         // Assert
-        result.Select(person => person.Address.City).Should().Equal("Dubai", "Cairo", "Berlin", "Amman");
+        result.Select(person => person.Address.City).ShouldBe(new[] { "Dubai", "Cairo", "Berlin", "Amman" });
     }
 
     [Fact]
@@ -311,9 +315,9 @@ public sealed class SortByTests
         Action act = () => people.SortBy("name, age", "name", "address.city").ToList();
 
         // Assert
-        act.Should().Throw<ArgumentException>()
-            .WithParameterName("sort")
-            .WithMessage("*'age'*Allowed: name, address.city*");
+        Should.Throw<ArgumentException>(act).ShouldSatisfyAllConditions(
+            thrown => thrown.ParamName.ShouldBe("sort"),
+            thrown => thrown.Message.ShouldMatchWildcard("*'age'*Allowed: name, address.city*"));
     }
 
     [Fact]
@@ -326,9 +330,9 @@ public sealed class SortByTests
         Action act = () => people.SortBy("address.city", "address").ToList();
 
         // Assert
-        act.Should().Throw<ArgumentException>()
-            .WithParameterName("allowedProperties")
-            .WithMessage("*'address'*not a sortable value*");
+        Should.Throw<ArgumentException>(act).ShouldSatisfyAllConditions(
+            thrown => thrown.ParamName.ShouldBe("allowedProperties"),
+            thrown => thrown.Message.ShouldMatchWildcard("*'address'*not a sortable value*"));
     }
 
     [Theory]
@@ -348,9 +352,9 @@ public sealed class SortByTests
         Action act = () => samples.SortBy(sort, "kind", allowed);
 
         // Assert
-        act.Should().Throw<ArgumentException>()
-            .WithParameterName("allowedProperties")
-            .WithMessage($"*'{allowed}'*not a sortable value*");
+        Should.Throw<ArgumentException>(act).ShouldSatisfyAllConditions(
+            thrown => thrown.ParamName.ShouldBe("allowedProperties"),
+            thrown => thrown.Message.ShouldMatchWildcard($"*'{allowed}'*not a sortable value*"));
     }
 
     [Theory]
@@ -365,9 +369,9 @@ public sealed class SortByTests
         Action act = () => query.SortBy(sort, "name", "location");
 
         // Assert
-        act.Should().Throw<ArgumentException>()
-            .WithParameterName("allowedProperties")
-            .WithMessage("*'location'*not a sortable value*");
+        Should.Throw<ArgumentException>(act).ShouldSatisfyAllConditions(
+            thrown => thrown.ParamName.ShouldBe("allowedProperties"),
+            thrown => thrown.Message.ShouldMatchWildcard("*'location'*not a sortable value*"));
     }
 
     [Fact]
@@ -385,8 +389,8 @@ public sealed class SortByTests
         Action act = () => samples.SortBy(null, "tags");
 
         // Assert
-        act.Should().Throw<ArgumentException>().WithParameterName("allowedProperties");
-        pulled.Should().Be(0);
+        Should.Throw<ArgumentException>(act).ParamName.ShouldBe("allowedProperties");
+        pulled.ShouldBe(0);
     }
 
     [Fact]
@@ -399,7 +403,7 @@ public sealed class SortByTests
         IQueryable<Sample> result = query.SortBy(null, "kind", "score", "version", "address.city");
 
         // Assert
-        result.Should().BeSameAs(query);
+        result.ShouldBeSameAs(query);
     }
 
     [Fact]
@@ -412,9 +416,9 @@ public sealed class SortByTests
         Action act = () => people.SortBy("name", "salary", "name").ToList();
 
         // Assert
-        act.Should().Throw<ArgumentException>()
-            .WithParameterName("allowedProperties")
-            .WithMessage("*'salary'*");
+        Should.Throw<ArgumentException>(act).ShouldSatisfyAllConditions(
+            thrown => thrown.ParamName.ShouldBe("allowedProperties"),
+            thrown => thrown.Message.ShouldMatchWildcard("*'salary'*"));
     }
 
     [Fact]
@@ -427,9 +431,9 @@ public sealed class SortByTests
         Action act = () => query.SortBy("name", "name", "address.zip");
 
         // Assert
-        act.Should().Throw<ArgumentException>()
-            .WithParameterName("allowedProperties")
-            .WithMessage("*'address.zip'*");
+        Should.Throw<ArgumentException>(act).ShouldSatisfyAllConditions(
+            thrown => thrown.ParamName.ShouldBe("allowedProperties"),
+            thrown => thrown.Message.ShouldMatchWildcard("*'address.zip'*"));
     }
 
     [Fact]
@@ -442,9 +446,9 @@ public sealed class SortByTests
         Action act = () => items.SortBy("Name", "name");
 
         // Assert
-        act.Should().Throw<ArgumentException>()
-            .WithParameterName("allowedProperties")
-            .WithMessage("*more than one*");
+        Should.Throw<ArgumentException>(act).ShouldSatisfyAllConditions(
+            thrown => thrown.ParamName.ShouldBe("allowedProperties"),
+            thrown => thrown.Message.ShouldMatchWildcard("*more than one*"));
     }
 
     [Fact]
@@ -457,9 +461,9 @@ public sealed class SortByTests
         Action act = () => items.SortBy("NAME", "Name");
 
         // Assert
-        act.Should().Throw<ArgumentException>()
-            .WithParameterName("sort")
-            .WithMessage("*'NAME'*Allowed: Name*");
+        Should.Throw<ArgumentException>(act).ShouldSatisfyAllConditions(
+            thrown => thrown.ParamName.ShouldBe("sort"),
+            thrown => thrown.Message.ShouldMatchWildcard("*'NAME'*Allowed: Name*"));
     }
 
     [Fact]
@@ -472,7 +476,9 @@ public sealed class SortByTests
         Action act = () => query.SortBy("Name", "NAME");
 
         // Assert
-        act.Should().Throw<ArgumentException>().WithParameterName("sort").WithMessage("*'Name'*Allowed: NAME*");
+        Should.Throw<ArgumentException>(act).ShouldSatisfyAllConditions(
+            thrown => thrown.ParamName.ShouldBe("sort"),
+            thrown => thrown.Message.ShouldMatchWildcard("*'Name'*Allowed: NAME*"));
     }
 
     [Theory]
@@ -490,7 +496,7 @@ public sealed class SortByTests
         IEnumerable<CaseCollision> result = items.SortBy(sortAndAllowed, sortAndAllowed);
 
         // Assert
-        result.Select(item => item.Name).Should().Equal(firstName, secondName);
+        result.Select(item => item.Name).ShouldBe(new[] { firstName, secondName });
     }
 
     [Fact]
@@ -503,7 +509,7 @@ public sealed class SortByTests
         IEnumerable<Person> result = people.SortBy("-AGE, NAME", "age", "name");
 
         // Assert
-        result.Select(person => person.Name).Should().Equal("Bob", "Cid", "Ann", "Dan");
+        result.Select(person => person.Name).ShouldBe(new[] { "Bob", "Cid", "Ann", "Dan" });
     }
 
     [Fact]
@@ -516,10 +522,10 @@ public sealed class SortByTests
         Action act = () => people.SortBy("salary", "name");
 
         // Assert
-        act.Should().Throw<ArgumentException>()
-            .WithParameterName("sort")
-            .WithMessage("*'salary'*Allowed: name*")
-            .Which.Message.Should().NotContain("readable public property");
+        Should.Throw<ArgumentException>(act).ShouldSatisfyAllConditions(
+            thrown => thrown.ParamName.ShouldBe("sort"),
+            thrown => thrown.Message.ShouldMatchWildcard("*'salary'*Allowed: name*"),
+            thrown => thrown.Message.ShouldNotContain("readable public property", Case.Sensitive));
     }
 
     [Fact]
@@ -532,7 +538,7 @@ public sealed class SortByTests
         Action act = () => people.SortBy("name", Array.Empty<string>()).ToList();
 
         // Assert
-        act.Should().Throw<ArgumentException>().WithParameterName("sort");
+        Should.Throw<ArgumentException>(act).ParamName.ShouldBe("sort");
     }
 
     [Fact]
@@ -545,7 +551,7 @@ public sealed class SortByTests
         IEnumerable<Person> result = people.SortBy(null, "name");
 
         // Assert
-        result.Should().BeSameAs(people);
+        result.ShouldBeSameAs(people);
     }
 
     [Theory]
@@ -562,9 +568,9 @@ public sealed class SortByTests
         Action act = () => people.SortBy(sort, "name", "bogus");
 
         // Assert
-        act.Should().Throw<ArgumentException>()
-            .WithParameterName("allowedProperties")
-            .WithMessage("*'bogus'*");
+        Should.Throw<ArgumentException>(act).ShouldSatisfyAllConditions(
+            thrown => thrown.ParamName.ShouldBe("allowedProperties"),
+            thrown => thrown.Message.ShouldMatchWildcard("*'bogus'*"));
     }
 
     [Theory]
@@ -580,9 +586,9 @@ public sealed class SortByTests
         Action act = () => query.SortBy(sort, "name", "address.zip");
 
         // Assert
-        act.Should().Throw<ArgumentException>()
-            .WithParameterName("allowedProperties")
-            .WithMessage("*'address.zip'*");
+        Should.Throw<ArgumentException>(act).ShouldSatisfyAllConditions(
+            thrown => thrown.ParamName.ShouldBe("allowedProperties"),
+            thrown => thrown.Message.ShouldMatchWildcard("*'address.zip'*"));
     }
 
     [Fact]
@@ -595,9 +601,9 @@ public sealed class SortByTests
         Action act = () => items.SortBy(null, "name");
 
         // Assert
-        act.Should().Throw<ArgumentException>()
-            .WithParameterName("allowedProperties")
-            .WithMessage("*more than one*");
+        Should.Throw<ArgumentException>(act).ShouldSatisfyAllConditions(
+            thrown => thrown.ParamName.ShouldBe("allowedProperties"),
+            thrown => thrown.Message.ShouldMatchWildcard("*more than one*"));
     }
 
     [Fact]
@@ -610,7 +616,7 @@ public sealed class SortByTests
         IQueryable<Person> result = query.SortBy(null, "name", "address.city");
 
         // Assert
-        result.Should().BeSameAs(query);
+        result.ShouldBeSameAs(query);
     }
 
     [Fact]
@@ -623,7 +629,7 @@ public sealed class SortByTests
         Action act = () => people.SortBy("name", "name", "bogus");
 
         // Assert
-        act.Should().Throw<ArgumentException>().WithParameterName("allowedProperties");
+        Should.Throw<ArgumentException>(act).ParamName.ShouldBe("allowedProperties");
     }
 
     [Fact]
@@ -637,7 +643,7 @@ public sealed class SortByTests
         Action act = () => people.SortBy("name", allowedProperties);
 
         // Assert
-        act.Should().Throw<ArgumentNullException>().WithParameterName("allowedProperties");
+        Should.Throw<ArgumentNullException>(act).ParamName.ShouldBe("allowedProperties");
     }
 
     [Fact]
@@ -650,7 +656,7 @@ public sealed class SortByTests
         Action act = () => people.SortBy("name", "name", " ");
 
         // Assert
-        act.Should().Throw<ArgumentException>().WithParameterName("allowedProperties");
+        Should.Throw<ArgumentException>(act).ParamName.ShouldBe("allowedProperties");
     }
 
     [Fact]
@@ -663,7 +669,7 @@ public sealed class SortByTests
         IQueryable<Person> result = query.SortBy("age desc, name", "Age", "Name");
 
         // Assert
-        result.Select(person => person.Name).Should().Equal("Bob", "Cid", "Ann", "Dan");
+        result.Select(person => person.Name).ShouldBe(new[] { "Bob", "Cid", "Ann", "Dan" });
     }
 
     [Fact]
@@ -676,7 +682,9 @@ public sealed class SortByTests
         Action act = () => query.SortBy("address.city", "name");
 
         // Assert
-        act.Should().Throw<ArgumentException>().WithParameterName("sort").WithMessage("*address.city*Allowed: name*");
+        Should.Throw<ArgumentException>(act).ShouldSatisfyAllConditions(
+            thrown => thrown.ParamName.ShouldBe("sort"),
+            thrown => thrown.Message.ShouldMatchWildcard("*address.city*Allowed: name*"));
     }
 
     [Fact]
@@ -690,7 +698,7 @@ public sealed class SortByTests
         Action act = () => query.SortBy("name", allowedProperties);
 
         // Assert
-        act.Should().Throw<ArgumentNullException>().WithParameterName("allowedProperties");
+        Should.Throw<ArgumentNullException>(act).ParamName.ShouldBe("allowedProperties");
     }
 
     [Theory]
@@ -706,7 +714,9 @@ public sealed class SortByTests
         Action act = () => samples.SortBy(sort);
 
         // Assert
-        act.Should().Throw<ArgumentException>().WithParameterName("sort").WithMessage("*not a sortable value*");
+        Should.Throw<ArgumentException>(act).ShouldSatisfyAllConditions(
+            thrown => thrown.ParamName.ShouldBe("sort"),
+            thrown => thrown.Message.ShouldMatchWildcard("*not a sortable value*"));
     }
 
     [Theory]
@@ -725,7 +735,7 @@ public sealed class SortByTests
         Action act = () => samples.SortBy(sort).ToList();
 
         // Assert
-        act.Should().NotThrow();
+        Should.NotThrow(act);
     }
 
     [Fact]
@@ -738,7 +748,7 @@ public sealed class SortByTests
         IEnumerable<Ranked> result = items.SortBy("rank");
 
         // Assert
-        result.Select(item => item.Name).Should().Equal("low", "high");
+        result.Select(item => item.Name).ShouldBe(new[] { "low", "high" });
     }
 
     [Fact]
@@ -751,7 +761,7 @@ public sealed class SortByTests
         IQueryable<Ranked> result = query.SortBy("rank desc");
 
         // Assert
-        result.Select(item => item.Name).Should().Equal("high", "low");
+        result.Select(item => item.Name).ShouldBe(new[] { "high", "low" });
     }
 
     [Fact]
@@ -768,7 +778,7 @@ public sealed class SortByTests
         IEnumerable<Tagged> result = items.SortBy("tag");
 
         // Assert
-        result.Select(item => item.Name).Should().Equal("one", "two");
+        result.Select(item => item.Name).ShouldBe(new[] { "one", "two" });
     }
 
     [Fact]
@@ -785,7 +795,7 @@ public sealed class SortByTests
         IQueryable<Tagged> result = query.SortBy("-tag", "tag");
 
         // Assert
-        result.Select(item => item.Name).Should().Equal("b", "a");
+        result.Select(item => item.Name).ShouldBe(new[] { "b", "a" });
     }
 
     [Fact]
@@ -798,7 +808,7 @@ public sealed class SortByTests
         IEnumerable<Sample> result = samples.SortBy("score");
 
         // Assert
-        result.Select(sample => sample.Score).Should().Equal(null, 1, 2);
+        result.Select(sample => sample.Score).ShouldBe(new int?[] { null, 1, 2 });
     }
 
     [Fact]
@@ -811,7 +821,7 @@ public sealed class SortByTests
         IEnumerable<Contact> result = contacts.SortBy("location.city");
 
         // Assert
-        result.Select(contact => contact.Name).Should().Equal("NoLocation", "Amman", "Cairo");
+        result.Select(contact => contact.Name).ShouldBe(new[] { "NoLocation", "Amman", "Cairo" });
     }
 
     [Fact]
@@ -824,7 +834,7 @@ public sealed class SortByTests
         IEnumerable<Contact> result = contacts.SortBy("-location.city");
 
         // Assert
-        result.Select(contact => contact.Name).Should().Equal("Cairo", "Amman", "NoLocation");
+        result.Select(contact => contact.Name).ShouldBe(new[] { "Cairo", "Amman", "NoLocation" });
     }
 
     [Fact]
@@ -837,7 +847,7 @@ public sealed class SortByTests
         IEnumerable<Contact> result = contacts.SortBy("location.floor desc");
 
         // Assert
-        result.Select(contact => contact.Name).Should().Equal("Amman", "Cairo", "NoLocation");
+        result.Select(contact => contact.Name).ShouldBe(new[] { "Amman", "Cairo", "NoLocation" });
     }
 
     [Fact]
@@ -850,8 +860,8 @@ public sealed class SortByTests
         IQueryable<Contact> result = query.SortBy("location.floor");
 
         // Assert
-        result.Select(contact => contact.Name).Should().Equal("NoLocation", "Cairo", "Amman");
-        result.Expression.ToString().Should().Contain("IIF");
+        result.Select(contact => contact.Name).ShouldBe(new[] { "NoLocation", "Cairo", "Amman" });
+        result.Expression.ToString().ShouldContain("IIF", Case.Sensitive);
     }
 
     [Fact]
@@ -868,7 +878,7 @@ public sealed class SortByTests
         IEnumerable<DerivedItem> result = items.SortBy("id");
 
         // Assert
-        result.Select(item => item.Id).Should().Equal("a", "b");
+        result.Select(item => item.Id).ShouldBe(new[] { "a", "b" });
     }
 
     [Theory]
@@ -890,7 +900,7 @@ public sealed class SortByTests
         IEnumerable<CaseCollision> result = items.SortBy(sort);
 
         // Assert
-        result.Select(item => item.Name).Should().Equal(firstName, secondName);
+        result.Select(item => item.Name).ShouldBe(new[] { firstName, secondName });
     }
 
     [Fact]
@@ -903,7 +913,9 @@ public sealed class SortByTests
         Action act = () => items.SortBy("name");
 
         // Assert
-        act.Should().Throw<ArgumentException>().WithParameterName("sort").WithMessage("*more than one*");
+        Should.Throw<ArgumentException>(act).ShouldSatisfyAllConditions(
+            thrown => thrown.ParamName.ShouldBe("sort"),
+            thrown => thrown.Message.ShouldMatchWildcard("*more than one*"));
     }
 
     [Fact]
@@ -920,7 +932,7 @@ public sealed class SortByTests
         IQueryable<IEntity> result = query.SortBy("name");
 
         // Assert
-        result.Select(entity => entity.Id).Should().Equal(2, 1);
+        result.Select(entity => entity.Id).ShouldBe(new[] { 2, 1 });
     }
 
     [Fact]
@@ -933,7 +945,9 @@ public sealed class SortByTests
         Action act = () => counters.SortBy("value");
 
         // Assert
-        act.Should().Throw<ArgumentException>().WithParameterName("sort").WithMessage("*not a sortable value*");
+        Should.Throw<ArgumentException>(act).ShouldSatisfyAllConditions(
+            thrown => thrown.ParamName.ShouldBe("sort"),
+            thrown => thrown.Message.ShouldMatchWildcard("*not a sortable value*"));
     }
 
     private static List<Person> CreatePeople()

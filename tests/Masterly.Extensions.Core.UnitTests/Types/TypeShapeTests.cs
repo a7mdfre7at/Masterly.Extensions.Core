@@ -1,6 +1,6 @@
 using System;
 using System.Collections.Generic;
-using FluentAssertions;
+using Shouldly;
 using Xunit;
 
 namespace Masterly.Extensions.Core.UnitTests.Types;
@@ -45,7 +45,7 @@ public sealed class TypeShapeTests
         bool result = type.IsNullableValueType();
 
         // Assert
-        result.Should().Be(expected);
+        result.ShouldBe(expected);
     }
 
     [Fact]
@@ -58,7 +58,7 @@ public sealed class TypeShapeTests
         Action act = () => type.IsNullableValueType();
 
         // Assert
-        act.Should().Throw<ArgumentNullException>().WithParameterName("type");
+        Should.Throw<ArgumentNullException>(act).ParamName.ShouldBe("type");
     }
 
     [Theory]
@@ -72,7 +72,7 @@ public sealed class TypeShapeTests
         Type result = type.UnwrapNullable();
 
         // Assert
-        result.Should().Be(expected);
+        result.ShouldBe(expected);
     }
 
     [Fact]
@@ -85,7 +85,7 @@ public sealed class TypeShapeTests
         Action act = () => type.UnwrapNullable();
 
         // Assert
-        act.Should().Throw<ArgumentNullException>().WithParameterName("type");
+        Should.Throw<ArgumentNullException>(act).ParamName.ShouldBe("type");
     }
 
     [Theory]
@@ -101,7 +101,7 @@ public sealed class TypeShapeTests
         object? result = type.GetDefaultValue();
 
         // Assert
-        result.Should().Be(expected);
+        result.ShouldBe(expected);
     }
 
     [Fact]
@@ -111,7 +111,7 @@ public sealed class TypeShapeTests
         object? result = typeof(Guid).GetDefaultValue();
 
         // Assert
-        result.Should().Be(Guid.Empty);
+        result.ShouldBe(Guid.Empty);
     }
 
     [Fact]
@@ -121,7 +121,7 @@ public sealed class TypeShapeTests
         Action act = () => typeof(KeyValuePair<,>).GetDefaultValue();
 
         // Assert
-        act.Should().Throw<ArgumentException>().WithParameterName("type");
+        Should.Throw<ArgumentException>(act).ParamName.ShouldBe("type");
     }
 
     [Fact]
@@ -134,7 +134,7 @@ public sealed class TypeShapeTests
         Action act = () => type.GetDefaultValue();
 
         // Assert
-        act.Should().Throw<ArgumentNullException>().WithParameterName("type");
+        Should.Throw<ArgumentNullException>(act).ParamName.ShouldBe("type");
     }
 
     [Fact]
@@ -147,7 +147,7 @@ public sealed class TypeShapeTests
         bool result = type.IsAnonymous();
 
         // Assert
-        result.Should().BeTrue();
+        result.ShouldBeTrue();
     }
 
     [Fact]
@@ -160,7 +160,7 @@ public sealed class TypeShapeTests
         bool result = type.IsAnonymous();
 
         // Assert
-        result.Should().BeTrue();
+        result.ShouldBeTrue();
     }
 
     [Theory]
@@ -174,7 +174,7 @@ public sealed class TypeShapeTests
         bool result = type.IsAnonymous();
 
         // Assert
-        result.Should().BeFalse();
+        result.ShouldBeFalse();
     }
 
     [Fact]
@@ -187,7 +187,7 @@ public sealed class TypeShapeTests
         Action act = () => type.IsAnonymous();
 
         // Assert
-        act.Should().Throw<ArgumentNullException>().WithParameterName("type");
+        Should.Throw<ArgumentNullException>(act).ParamName.ShouldBe("type");
     }
 
     [Theory]
@@ -206,7 +206,7 @@ public sealed class TypeShapeTests
         bool result = type.IsRecord();
 
         // Assert
-        result.Should().Be(expected);
+        result.ShouldBe(expected);
     }
 
     [Fact]
@@ -219,7 +219,7 @@ public sealed class TypeShapeTests
         Action act = () => type.IsRecord();
 
         // Assert
-        act.Should().Throw<ArgumentNullException>().WithParameterName("type");
+        Should.Throw<ArgumentNullException>(act).ParamName.ShouldBe("type");
     }
 
     [Theory]
@@ -235,7 +235,7 @@ public sealed class TypeShapeTests
         bool result = type.IsStatic();
 
         // Assert
-        result.Should().Be(expected);
+        result.ShouldBe(expected);
     }
 
     [Fact]
@@ -248,7 +248,7 @@ public sealed class TypeShapeTests
         Action act = () => type.IsStatic();
 
         // Assert
-        act.Should().Throw<ArgumentNullException>().WithParameterName("type");
+        Should.Throw<ArgumentNullException>(act).ParamName.ShouldBe("type");
     }
 
     [Fact]
@@ -258,7 +258,7 @@ public sealed class TypeShapeTests
         Type[]? result = typeof(List<int>).GetGenericArgumentsOf(typeof(IEnumerable<>));
 
         // Assert
-        result.Should().Equal(typeof(int));
+        result.ShouldBe(new[] { typeof(int) });
     }
 
     [Fact]
@@ -268,7 +268,7 @@ public sealed class TypeShapeTests
         Type[]? result = typeof(Dictionary<string, int>).GetGenericArgumentsOf(typeof(IDictionary<,>));
 
         // Assert
-        result.Should().Equal(typeof(string), typeof(int));
+        result.ShouldBe(new[] { typeof(string), typeof(int) });
     }
 
     [Fact]
@@ -278,7 +278,7 @@ public sealed class TypeShapeTests
         Type[]? result = typeof(List<int>).GetGenericArgumentsOf(typeof(List<>));
 
         // Assert
-        result.Should().Equal(typeof(int));
+        result.ShouldBe(new[] { typeof(int) });
     }
 
     [Fact]
@@ -288,7 +288,7 @@ public sealed class TypeShapeTests
         Type[]? result = typeof(SomeAssignableToGenericClassC).GetGenericArgumentsOf(typeof(SomeGenericClassC<>));
 
         // Assert
-        result.Should().Equal(typeof(SomeClassB));
+        result.ShouldBe(new[] { typeof(SomeClassB) });
     }
 
     [Fact]
@@ -298,7 +298,7 @@ public sealed class TypeShapeTests
         Type[]? result = typeof(DerivedRepository).GetGenericArgumentsOf(typeof(IRepository<>));
 
         // Assert
-        result.Should().Equal(typeof(SomeClassB));
+        result.ShouldBe(new[] { typeof(SomeClassB) });
     }
 
     [Fact]
@@ -308,7 +308,7 @@ public sealed class TypeShapeTests
         Type[]? result = typeof(IDictionaryLike).GetGenericArgumentsOf(typeof(IDictionary<,>));
 
         // Assert
-        result.Should().Equal(typeof(string), typeof(int));
+        result.ShouldBe(new[] { typeof(string), typeof(int) });
     }
 
     [Fact]
@@ -318,7 +318,7 @@ public sealed class TypeShapeTests
         Type[]? result = typeof(List<int>).GetGenericArgumentsOf(typeof(IDictionary<,>));
 
         // Assert
-        result.Should().BeNull();
+        result.ShouldBeNull();
     }
 
     [Fact]
@@ -328,7 +328,7 @@ public sealed class TypeShapeTests
         Action act = () => typeof(List<int>).GetGenericArgumentsOf(typeof(IEnumerable<int>));
 
         // Assert
-        act.Should().Throw<ArgumentException>().WithParameterName("openGenericType");
+        Should.Throw<ArgumentException>(act).ParamName.ShouldBe("openGenericType");
     }
 
     [Fact]
@@ -341,7 +341,7 @@ public sealed class TypeShapeTests
         Action act = () => type.GetGenericArgumentsOf(typeof(IEnumerable<>));
 
         // Assert
-        act.Should().Throw<ArgumentNullException>().WithParameterName("type");
+        Should.Throw<ArgumentNullException>(act).ParamName.ShouldBe("type");
     }
 
     [Fact]
@@ -351,7 +351,7 @@ public sealed class TypeShapeTests
         Action act = () => typeof(List<int>).GetGenericArgumentsOf(null!);
 
         // Assert
-        act.Should().Throw<ArgumentNullException>().WithParameterName("openGenericType");
+        Should.Throw<ArgumentNullException>(act).ParamName.ShouldBe("openGenericType");
     }
 
     [Theory]
@@ -383,7 +383,7 @@ public sealed class TypeShapeTests
         bool result = type.IsNumeric();
 
         // Assert
-        result.Should().Be(expected);
+        result.ShouldBe(expected);
     }
 
     [Fact]
@@ -396,6 +396,6 @@ public sealed class TypeShapeTests
         Action act = () => type.IsNumeric();
 
         // Assert
-        act.Should().Throw<ArgumentNullException>().WithParameterName("type");
+        Should.Throw<ArgumentNullException>(act).ParamName.ShouldBe("type");
     }
 }

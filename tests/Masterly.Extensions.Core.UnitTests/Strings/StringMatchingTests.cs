@@ -1,5 +1,5 @@
 using System;
-using FluentAssertions;
+using Shouldly;
 using Xunit;
 
 namespace Masterly.Extensions.Core.UnitTests.Strings;
@@ -29,7 +29,7 @@ public sealed class StringMatchingTests
         bool result = text.MatchesWildcard(pattern);
 
         // Assert
-        result.Should().Be(expected);
+        result.ShouldBe(expected);
     }
 
     [Fact]
@@ -39,7 +39,7 @@ public sealed class StringMatchingTests
         bool result = "Report.CSV".MatchesWildcard("*.csv", ignoreCase: true);
 
         // Assert
-        result.Should().BeTrue();
+        result.ShouldBeTrue();
     }
 
     [Fact]
@@ -53,7 +53,7 @@ public sealed class StringMatchingTests
         bool result = text.MatchesWildcard(pattern);
 
         // Assert
-        result.Should().BeFalse();
+        result.ShouldBeFalse();
     }
 
     [Fact]
@@ -66,7 +66,7 @@ public sealed class StringMatchingTests
         bool result = text.MatchesWildcard("*");
 
         // Assert
-        result.Should().BeFalse();
+        result.ShouldBeFalse();
     }
 
     [Fact]
@@ -76,7 +76,7 @@ public sealed class StringMatchingTests
         Action act = () => "a".MatchesWildcard(null!);
 
         // Assert
-        act.Should().Throw<ArgumentNullException>().WithParameterName("pattern");
+        Should.Throw<ArgumentNullException>(act).ParamName.ShouldBe("pattern");
     }
 
     [Theory]
@@ -91,7 +91,7 @@ public sealed class StringMatchingTests
         int result = text.CountOccurrences(value);
 
         // Assert
-        result.Should().Be(expected);
+        result.ShouldBe(expected);
     }
 
     [Fact]
@@ -101,7 +101,7 @@ public sealed class StringMatchingTests
         int result = "Aa aA".CountOccurrences("aa", StringComparison.OrdinalIgnoreCase);
 
         // Assert
-        result.Should().Be(2);
+        result.ShouldBe(2);
     }
 
     [Fact]
@@ -111,7 +111,7 @@ public sealed class StringMatchingTests
         int result = "a,b,c".CountOccurrences(',');
 
         // Assert
-        result.Should().Be(2);
+        result.ShouldBe(2);
     }
 
     [Fact]
@@ -125,8 +125,8 @@ public sealed class StringMatchingTests
         int charResult = text.CountOccurrences('a');
 
         // Assert
-        stringResult.Should().Be(0);
-        charResult.Should().Be(0);
+        stringResult.ShouldBe(0);
+        charResult.ShouldBe(0);
     }
 
     [Fact]
@@ -136,7 +136,7 @@ public sealed class StringMatchingTests
         Action act = () => "abc".CountOccurrences(string.Empty);
 
         // Assert
-        act.Should().Throw<ArgumentException>().WithParameterName("value");
+        Should.Throw<ArgumentException>(act).ParamName.ShouldBe("value");
     }
 
     [Fact]
@@ -146,7 +146,7 @@ public sealed class StringMatchingTests
         Action act = () => "abc".CountOccurrences((string)null!);
 
         // Assert
-        act.Should().Throw<ArgumentNullException>().WithParameterName("value");
+        Should.Throw<ArgumentNullException>(act).ParamName.ShouldBe("value");
     }
 
     [Theory]
@@ -161,7 +161,7 @@ public sealed class StringMatchingTests
         string result = text.CommonPrefix(other);
 
         // Assert
-        result.Should().Be(expected);
+        result.ShouldBe(expected);
     }
 
     [Theory]
@@ -176,7 +176,7 @@ public sealed class StringMatchingTests
         string result = text.CommonSuffix(other);
 
         // Assert
-        result.Should().Be(expected);
+        result.ShouldBe(expected);
     }
 
     [Fact]
@@ -189,7 +189,7 @@ public sealed class StringMatchingTests
         Action act = () => text.CommonPrefix("a");
 
         // Assert
-        act.Should().Throw<ArgumentNullException>().WithParameterName("text");
+        Should.Throw<ArgumentNullException>(act).ParamName.ShouldBe("text");
     }
 
     [Fact]
@@ -199,7 +199,7 @@ public sealed class StringMatchingTests
         Action act = () => "a".CommonSuffix(null!);
 
         // Assert
-        act.Should().Throw<ArgumentNullException>().WithParameterName("other");
+        Should.Throw<ArgumentNullException>(act).ParamName.ShouldBe("other");
     }
 
     [Theory]
@@ -219,7 +219,7 @@ public sealed class StringMatchingTests
         bool result = text.IsAnagramOf(other);
 
         // Assert
-        result.Should().Be(expected);
+        result.ShouldBe(expected);
     }
 
     [Fact]
@@ -232,7 +232,7 @@ public sealed class StringMatchingTests
         bool result = text.IsAnagramOf("a");
 
         // Assert
-        result.Should().BeFalse();
+        result.ShouldBeFalse();
     }
 
     [Fact]
@@ -242,6 +242,6 @@ public sealed class StringMatchingTests
         Action act = () => "a".IsAnagramOf(null!);
 
         // Assert
-        act.Should().Throw<ArgumentNullException>().WithParameterName("other");
+        Should.Throw<ArgumentNullException>(act).ParamName.ShouldBe("other");
     }
 }

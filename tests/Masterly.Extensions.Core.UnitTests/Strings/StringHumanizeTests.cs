@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Globalization;
-using FluentAssertions;
+using Shouldly;
 using Xunit;
 
 namespace Masterly.Extensions.Core.UnitTests.Strings;
@@ -15,7 +15,7 @@ public sealed class StringHumanizeTests
         string result = "Hi {Name}, you are {Age}.".FormatWith(new { Name = "Ann", Age = 30 });
 
         // Assert
-        result.Should().Be("Hi Ann, you are 30.");
+        result.ShouldBe("Hi Ann, you are 30.");
     }
 
     [Fact]
@@ -28,7 +28,7 @@ public sealed class StringHumanizeTests
         string result = "City: {Address.City}".FormatWith(source);
 
         // Assert
-        result.Should().Be("City: Amman");
+        result.ShouldBe("City: Amman");
     }
 
     [Fact]
@@ -41,7 +41,7 @@ public sealed class StringHumanizeTests
         string result = "Total: {Total:N2}".FormatWith(new { Total = 1234.5m });
 
         // Assert
-        result.Should().Be("Total: 1.234,50");
+        result.ShouldBe("Total: 1.234,50");
     }
 
     [Fact]
@@ -54,7 +54,7 @@ public sealed class StringHumanizeTests
         string result = "Total: {Total:N2}".FormatWith(new { Total = 1234.5m }, CultureInfo.InvariantCulture);
 
         // Assert
-        result.Should().Be("Total: 1,234.50");
+        result.ShouldBe("Total: 1,234.50");
     }
 
     [Fact]
@@ -67,7 +67,7 @@ public sealed class StringHumanizeTests
         string result = "{When:yyyy-MM-dd HH:mm}".FormatWith(new { When = when }, CultureInfo.InvariantCulture);
 
         // Assert
-        result.Should().Be("2024-05-17 13:45");
+        result.ShouldBe("2024-05-17 13:45");
     }
 
     [Fact]
@@ -77,7 +77,7 @@ public sealed class StringHumanizeTests
         string result = "{{Name}} is {Name}, }} too".FormatWith(new { Name = "Ann" });
 
         // Assert
-        result.Should().Be("{Name} is Ann, } too");
+        result.ShouldBe("{Name} is Ann, } too");
     }
 
     [Fact]
@@ -90,7 +90,7 @@ public sealed class StringHumanizeTests
         string result = "{Name} has {Count} items".FormatWith(values);
 
         // Assert
-        result.Should().Be("Ann has 3 items");
+        result.ShouldBe("Ann has 3 items");
     }
 
     [Fact]
@@ -103,7 +103,7 @@ public sealed class StringHumanizeTests
         string result = "[{Name}] [{Name:N2}]".FormatWith(values);
 
         // Assert
-        result.Should().Be("[] []");
+        result.ShouldBe("[] []");
     }
 
     [Fact]
@@ -113,7 +113,7 @@ public sealed class StringHumanizeTests
         string result = "[{Address.City}]".FormatWith(new { Address = (object?)null });
 
         // Assert
-        result.Should().Be("[]");
+        result.ShouldBe("[]");
     }
 
     [Fact]
@@ -123,7 +123,7 @@ public sealed class StringHumanizeTests
         string result = "plain text".FormatWith(new { Name = "Ann" });
 
         // Assert
-        result.Should().Be("plain text");
+        result.ShouldBe("plain text");
     }
 
     [Theory]
@@ -141,7 +141,7 @@ public sealed class StringHumanizeTests
         Action act = () => template.FormatWith(source);
 
         // Assert
-        act.Should().Throw<FormatException>();
+        Should.Throw<FormatException>(act);
     }
 
     [Fact]
@@ -154,7 +154,7 @@ public sealed class StringHumanizeTests
         Action act = () => "{Age}".FormatWith(values);
 
         // Assert
-        act.Should().Throw<FormatException>();
+        Should.Throw<FormatException>(act);
     }
 
     [Fact]
@@ -167,7 +167,7 @@ public sealed class StringHumanizeTests
         Action act = () => template.FormatWith(new { Name = "Ann" });
 
         // Assert
-        act.Should().Throw<ArgumentNullException>().WithParameterName("template");
+        Should.Throw<ArgumentNullException>(act).ParamName.ShouldBe("template");
     }
 
     [Fact]
@@ -180,7 +180,7 @@ public sealed class StringHumanizeTests
         Action act = () => "{Name}".FormatWith(source);
 
         // Assert
-        act.Should().Throw<ArgumentNullException>().WithParameterName("source");
+        Should.Throw<ArgumentNullException>(act).ParamName.ShouldBe("source");
     }
 
     [Theory]
@@ -210,7 +210,7 @@ public sealed class StringHumanizeTests
         string result = word.Pluralize();
 
         // Assert
-        result.Should().Be(expected);
+        result.ShouldBe(expected);
     }
 
     [Fact]
@@ -223,7 +223,7 @@ public sealed class StringHumanizeTests
         Action act = () => word.Pluralize();
 
         // Assert
-        act.Should().Throw<ArgumentNullException>().WithParameterName("word");
+        Should.Throw<ArgumentNullException>(act).ParamName.ShouldBe("word");
     }
 
     [Theory]
@@ -240,7 +240,7 @@ public sealed class StringHumanizeTests
         string result = word.ToQuantity(count);
 
         // Assert
-        result.Should().Be(expected);
+        result.ShouldBe(expected);
     }
 
     [Fact]
@@ -253,7 +253,7 @@ public sealed class StringHumanizeTests
         string result = "file".ToQuantity(12345);
 
         // Assert
-        result.Should().Be("12345 files");
+        result.ShouldBe("12345 files");
     }
 
     [Fact]
@@ -266,7 +266,7 @@ public sealed class StringHumanizeTests
         Action act = () => word.ToQuantity(2);
 
         // Assert
-        act.Should().Throw<ArgumentNullException>().WithParameterName("word");
+        Should.Throw<ArgumentNullException>(act).ParamName.ShouldBe("word");
     }
 
     [Theory]
@@ -283,7 +283,7 @@ public sealed class StringHumanizeTests
         bool result = number.IsValidCreditCard();
 
         // Assert
-        result.Should().BeTrue();
+        result.ShouldBeTrue();
     }
 
     [Theory]
@@ -301,7 +301,7 @@ public sealed class StringHumanizeTests
         bool result = number.IsValidCreditCard();
 
         // Assert
-        result.Should().BeFalse();
+        result.ShouldBeFalse();
     }
 
     [Theory]
@@ -317,7 +317,7 @@ public sealed class StringHumanizeTests
         int result = roman.FromRoman();
 
         // Assert
-        result.Should().Be(expected);
+        result.ShouldBe(expected);
     }
 
     [Theory]
@@ -335,7 +335,7 @@ public sealed class StringHumanizeTests
         Action act = () => roman.FromRoman();
 
         // Assert
-        act.Should().Throw<FormatException>();
+        Should.Throw<FormatException>(act);
     }
 
     [Fact]
@@ -348,7 +348,7 @@ public sealed class StringHumanizeTests
         Action act = () => roman.FromRoman();
 
         // Assert
-        act.Should().Throw<ArgumentNullException>().WithParameterName("roman");
+        Should.Throw<ArgumentNullException>(act).ParamName.ShouldBe("roman");
     }
 
     [Fact]
@@ -358,7 +358,7 @@ public sealed class StringHumanizeTests
         Guid result = "AAAAAAAAAAAAAAAAAAAAAA".FromShortId();
 
         // Assert
-        result.Should().Be(Guid.Empty);
+        result.ShouldBe(Guid.Empty);
     }
 
     [Theory]
@@ -376,7 +376,7 @@ public sealed class StringHumanizeTests
         Action act = () => shortId.FromShortId();
 
         // Assert
-        act.Should().Throw<FormatException>();
+        Should.Throw<FormatException>(act);
     }
 
     [Fact]
@@ -389,6 +389,6 @@ public sealed class StringHumanizeTests
         Action act = () => shortId.FromShortId();
 
         // Assert
-        act.Should().Throw<ArgumentNullException>().WithParameterName("shortId");
+        Should.Throw<ArgumentNullException>(act).ParamName.ShouldBe("shortId");
     }
 }

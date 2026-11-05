@@ -94,7 +94,7 @@ The package has no third-party dependencies. The 1.x dependencies (Ardalis.Guard
 | Build | Package dependencies |
 |-------|----------------------|
 | net10.0 | None. JSON members use the System.Text.Json that ships with .NET. |
-| netstandard2.1 | `System.Text.Json` 8.0.5, because .NET Standard 2.1 has no built-in JSON serializer. |
+| netstandard2.1 | `System.Text.Json` 10.0.14, because .NET Standard 2.1 has no built-in JSON serializer. |
 
 JSON-based members such as `ToJsonString`, `FromJson`, `DeepClone` and `ToSafeJson` use System.Text.Json on both builds.
 

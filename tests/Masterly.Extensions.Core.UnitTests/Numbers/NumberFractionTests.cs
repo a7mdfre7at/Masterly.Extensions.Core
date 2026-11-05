@@ -1,6 +1,6 @@
 using System;
 using System.Globalization;
-using FluentAssertions;
+using Shouldly;
 using Xunit;
 
 namespace Masterly.Extensions.Core.UnitTests.Numbers;
@@ -32,7 +32,7 @@ public sealed class NumberFractionTests
         string result = value.ToFraction();
 
         // Assert
-        result.Should().Be(expected);
+        result.ShouldBe(expected);
     }
 
     [Fact]
@@ -42,7 +42,7 @@ public sealed class NumberFractionTests
         string result = (-0.0).ToFraction();
 
         // Assert
-        result.Should().Be("0");
+        result.ShouldBe("0");
     }
 
     [Fact]
@@ -52,7 +52,7 @@ public sealed class NumberFractionTests
         string result = (0.1 + 0.2).ToFraction();
 
         // Assert
-        result.Should().Be("3/10");
+        result.ShouldBe("3/10");
     }
 
     [Theory]
@@ -74,7 +74,7 @@ public sealed class NumberFractionTests
         string result = value.ToFraction(maxDenominator);
 
         // Assert
-        result.Should().Be(expected);
+        result.ShouldBe(expected);
     }
 
     [Theory]
@@ -87,7 +87,7 @@ public sealed class NumberFractionTests
         Action act = () => value.ToFraction();
 
         // Assert
-        act.Should().Throw<ArgumentException>().WithParameterName("value");
+        Should.Throw<ArgumentException>(act).ParamName.ShouldBe("value");
     }
 
     [Theory]
@@ -100,7 +100,7 @@ public sealed class NumberFractionTests
         Action act = () => 0.5.ToFraction(maxDenominator);
 
         // Assert
-        act.Should().Throw<ArgumentOutOfRangeException>().WithParameterName("maxDenominator");
+        Should.Throw<ArgumentOutOfRangeException>(act).ParamName.ShouldBe("maxDenominator");
     }
 
     [Fact]
@@ -110,7 +110,7 @@ public sealed class NumberFractionTests
         string result = 1e18.ToFraction();
 
         // Assert
-        result.Should().Be("1000000000000000000");
+        result.ShouldBe("1000000000000000000");
     }
 
     [Theory]
@@ -134,7 +134,7 @@ public sealed class NumberFractionTests
         string result = value.ToFraction();
 
         // Assert
-        result.Should().Be(expected);
+        result.ShouldBe(expected);
     }
 
     [Theory]
@@ -154,7 +154,7 @@ public sealed class NumberFractionTests
         string result = value.ToFraction(maxDenominator);
 
         // Assert
-        result.Should().Be(expected);
+        result.ShouldBe(expected);
     }
 
     [Fact]
@@ -164,7 +164,7 @@ public sealed class NumberFractionTests
         Action act = () => 0.5m.ToFraction(0);
 
         // Assert
-        act.Should().Throw<ArgumentOutOfRangeException>().WithParameterName("maxDenominator");
+        Should.Throw<ArgumentOutOfRangeException>(act).ParamName.ShouldBe("maxDenominator");
     }
 
     [Fact]
@@ -178,7 +178,7 @@ public sealed class NumberFractionTests
         string fromDecimal = (-1234.5m).ToFraction();
 
         // Assert
-        fromDouble.Should().Be("-1234 1/2");
-        fromDecimal.Should().Be("-1234 1/2");
+        fromDouble.ShouldBe("-1234 1/2");
+        fromDecimal.ShouldBe("-1234 1/2");
     }
 }

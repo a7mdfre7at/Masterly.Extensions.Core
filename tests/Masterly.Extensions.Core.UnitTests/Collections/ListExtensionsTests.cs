@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
-using FluentAssertions;
+using Shouldly;
 using Xunit;
 
 namespace Masterly.Extensions.Core.UnitTests.Collections;
@@ -20,7 +20,7 @@ public sealed class ListExtensionsTests
         source.InsertRange(0, new[] { 1, 2, 3 });
 
         // Assert
-        source.Should().Equal(1, 2, 3);
+        source.ShouldBe(new[] { 1, 2, 3 });
     }
 
     [Fact]
@@ -33,7 +33,7 @@ public sealed class ListExtensionsTests
         source.InsertRange(2, new[] { 3, 4 });
 
         // Assert
-        source.Should().Equal(1, 2, 3, 4);
+        source.ShouldBe(new[] { 1, 2, 3, 4 });
     }
 
     [Fact]
@@ -46,7 +46,7 @@ public sealed class ListExtensionsTests
         source.InsertRange(1, new[] { 2, 3 });
 
         // Assert
-        source.Should().Equal(1, 2, 3, 4);
+        source.ShouldBe(new[] { 1, 2, 3, 4 });
     }
 
     [Theory]
@@ -61,7 +61,7 @@ public sealed class ListExtensionsTests
         Action act = () => source.InsertRange(index, new[] { 9 });
 
         // Assert
-        act.Should().Throw<ArgumentOutOfRangeException>().WithParameterName("index");
+        Should.Throw<ArgumentOutOfRangeException>(act).ParamName.ShouldBe("index");
     }
 
     [Fact]
@@ -74,7 +74,7 @@ public sealed class ListExtensionsTests
         Action act = () => source.InsertRange(0, new[] { 1 });
 
         // Assert
-        act.Should().Throw<ArgumentNullException>().WithParameterName("source");
+        Should.Throw<ArgumentNullException>(act).ParamName.ShouldBe("source");
     }
 
     [Fact]
@@ -87,7 +87,7 @@ public sealed class ListExtensionsTests
         Action act = () => source.InsertRange(0, null!);
 
         // Assert
-        act.Should().Throw<ArgumentNullException>().WithParameterName("items");
+        Should.Throw<ArgumentNullException>(act).ParamName.ShouldBe("items");
     }
 
     [Theory]
@@ -102,7 +102,7 @@ public sealed class ListExtensionsTests
         int result = source.FindIndex(x => x == value);
 
         // Assert
-        result.Should().Be(expected);
+        result.ShouldBe(expected);
     }
 
     [Fact]
@@ -115,7 +115,7 @@ public sealed class ListExtensionsTests
         Action act = () => source.FindIndex(x => x == 1);
 
         // Assert
-        act.Should().Throw<ArgumentNullException>().WithParameterName("source");
+        Should.Throw<ArgumentNullException>(act).ParamName.ShouldBe("source");
     }
 
     [Fact]
@@ -128,7 +128,7 @@ public sealed class ListExtensionsTests
         Action act = () => source.FindIndex(null!);
 
         // Assert
-        act.Should().Throw<ArgumentNullException>().WithParameterName("selector");
+        Should.Throw<ArgumentNullException>(act).ParamName.ShouldBe("selector");
     }
 
     [Fact]
@@ -141,7 +141,7 @@ public sealed class ListExtensionsTests
         source.AddFirst(1);
 
         // Assert
-        source.Should().Equal(1, 2, 3);
+        source.ShouldBe(new[] { 1, 2, 3 });
     }
 
     [Fact]
@@ -154,7 +154,7 @@ public sealed class ListExtensionsTests
         Action act = () => source.AddFirst(1);
 
         // Assert
-        act.Should().Throw<ArgumentNullException>().WithParameterName("source");
+        Should.Throw<ArgumentNullException>(act).ParamName.ShouldBe("source");
     }
 
     [Fact]
@@ -167,7 +167,7 @@ public sealed class ListExtensionsTests
         source.AddLast(3);
 
         // Assert
-        source.Should().Equal(1, 2, 3);
+        source.ShouldBe(new[] { 1, 2, 3 });
     }
 
     [Fact]
@@ -180,7 +180,7 @@ public sealed class ListExtensionsTests
         Action act = () => source.AddLast(1);
 
         // Assert
-        act.Should().Throw<ArgumentNullException>().WithParameterName("source");
+        Should.Throw<ArgumentNullException>(act).ParamName.ShouldBe("source");
     }
 
     [Fact]
@@ -193,7 +193,7 @@ public sealed class ListExtensionsTests
         source.InsertAfter("a", "b");
 
         // Assert
-        source.Should().Equal("a", "b", "c");
+        source.ShouldBe(new[] { "a", "b", "c" });
     }
 
     [Fact]
@@ -206,7 +206,7 @@ public sealed class ListExtensionsTests
         source.InsertAfter("x", "b");
 
         // Assert
-        source.Should().Equal("b", "a", "c");
+        source.ShouldBe(new[] { "b", "a", "c" });
     }
 
     [Fact]
@@ -219,7 +219,7 @@ public sealed class ListExtensionsTests
         source.InsertAfter(x => x == 5, 9);
 
         // Assert
-        source.Should().Equal(1, 5, 9, 5);
+        source.ShouldBe(new[] { 1, 5, 9, 5 });
     }
 
     [Fact]
@@ -232,7 +232,7 @@ public sealed class ListExtensionsTests
         source.InsertAfter(x => x == 7, 9);
 
         // Assert
-        source.Should().Equal(9, 1, 2);
+        source.ShouldBe(new[] { 9, 1, 2 });
     }
 
     [Fact]
@@ -245,7 +245,7 @@ public sealed class ListExtensionsTests
         Action act = () => source.InsertAfter("a", "b");
 
         // Assert
-        act.Should().Throw<ArgumentNullException>().WithParameterName("source");
+        Should.Throw<ArgumentNullException>(act).ParamName.ShouldBe("source");
     }
 
     [Fact]
@@ -258,7 +258,7 @@ public sealed class ListExtensionsTests
         Action act = () => source.InsertAfter((Predicate<int>)null!, 1);
 
         // Assert
-        act.Should().Throw<ArgumentNullException>().WithParameterName("selector");
+        Should.Throw<ArgumentNullException>(act).ParamName.ShouldBe("selector");
     }
 
     [Fact]
@@ -271,7 +271,7 @@ public sealed class ListExtensionsTests
         source.InsertBefore("c", "b");
 
         // Assert
-        source.Should().Equal("a", "b", "c");
+        source.ShouldBe(new[] { "a", "b", "c" });
     }
 
     [Fact]
@@ -284,7 +284,7 @@ public sealed class ListExtensionsTests
         source.InsertBefore("x", "b");
 
         // Assert
-        source.Should().Equal("a", "c", "b");
+        source.ShouldBe(new[] { "a", "c", "b" });
     }
 
     [Fact]
@@ -297,7 +297,7 @@ public sealed class ListExtensionsTests
         source.InsertBefore(x => x == 5, 9);
 
         // Assert
-        source.Should().Equal(1, 9, 5, 5);
+        source.ShouldBe(new[] { 1, 9, 5, 5 });
     }
 
     [Fact]
@@ -310,7 +310,7 @@ public sealed class ListExtensionsTests
         source.InsertBefore(x => x == 7, 9);
 
         // Assert
-        source.Should().Equal(1, 2, 9);
+        source.ShouldBe(new[] { 1, 2, 9 });
     }
 
     [Fact]
@@ -323,7 +323,7 @@ public sealed class ListExtensionsTests
         Action act = () => source.InsertBefore("a", "b");
 
         // Assert
-        act.Should().Throw<ArgumentNullException>().WithParameterName("source");
+        Should.Throw<ArgumentNullException>(act).ParamName.ShouldBe("source");
     }
 
     [Fact]
@@ -336,7 +336,7 @@ public sealed class ListExtensionsTests
         Action act = () => source.InsertBefore((Predicate<int>)null!, 1);
 
         // Assert
-        act.Should().Throw<ArgumentNullException>().WithParameterName("selector");
+        Should.Throw<ArgumentNullException>(act).ParamName.ShouldBe("selector");
     }
 
     [Fact]
@@ -349,7 +349,7 @@ public sealed class ListExtensionsTests
         source.ReplaceWhile(x => x > 2, 0);
 
         // Assert
-        source.Should().Equal(1, 2, 0, 0);
+        source.ShouldBe(new[] { 1, 2, 0, 0 });
     }
 
     [Fact]
@@ -362,7 +362,7 @@ public sealed class ListExtensionsTests
         source.ReplaceWhile(x => x != 2, x => x * 10);
 
         // Assert
-        source.Should().Equal(10, 2, 30);
+        source.ShouldBe(new[] { 10, 2, 30 });
     }
 
     [Fact]
@@ -375,7 +375,7 @@ public sealed class ListExtensionsTests
         Action act = () => source.ReplaceWhile(x => x > 1, 0);
 
         // Assert
-        act.Should().Throw<ArgumentNullException>().WithParameterName("source");
+        Should.Throw<ArgumentNullException>(act).ParamName.ShouldBe("source");
     }
 
     [Fact]
@@ -388,7 +388,7 @@ public sealed class ListExtensionsTests
         Action act = () => source.ReplaceWhile(null!, 0);
 
         // Assert
-        act.Should().Throw<ArgumentNullException>().WithParameterName("selector");
+        Should.Throw<ArgumentNullException>(act).ParamName.ShouldBe("selector");
     }
 
     [Fact]
@@ -401,7 +401,7 @@ public sealed class ListExtensionsTests
         Action act = () => source.ReplaceWhile(x => x > 1, (Func<int, int>)null!);
 
         // Assert
-        act.Should().Throw<ArgumentNullException>().WithParameterName("itemFactory");
+        Should.Throw<ArgumentNullException>(act).ParamName.ShouldBe("itemFactory");
     }
 
     [Fact]
@@ -414,7 +414,7 @@ public sealed class ListExtensionsTests
         source.ReplaceOne(x => x == 3, 0);
 
         // Assert
-        source.Should().Equal(1, 0, 3);
+        source.ShouldBe(new[] { 1, 0, 3 });
     }
 
     [Fact]
@@ -427,7 +427,7 @@ public sealed class ListExtensionsTests
         source.ReplaceOne(x => x == 3, x => x * 10);
 
         // Assert
-        source.Should().Equal(1, 30, 3);
+        source.ShouldBe(new[] { 1, 30, 3 });
     }
 
     [Fact]
@@ -440,7 +440,7 @@ public sealed class ListExtensionsTests
         source.ReplaceOne(x => x == 9, x => x * 10);
 
         // Assert
-        source.Should().Equal(1, 2);
+        source.ShouldBe(new[] { 1, 2 });
     }
 
     [Fact]
@@ -453,7 +453,7 @@ public sealed class ListExtensionsTests
         source.ReplaceOne("b", "x");
 
         // Assert
-        source.Should().Equal("a", "x", "b");
+        source.ShouldBe(new[] { "a", "x", "b" });
     }
 
     [Fact]
@@ -466,7 +466,7 @@ public sealed class ListExtensionsTests
         source.ReplaceOne("z", "x");
 
         // Assert
-        source.Should().Equal("a");
+        source.ShouldBe(new[] { "a" });
     }
 
     [Fact]
@@ -479,7 +479,7 @@ public sealed class ListExtensionsTests
         Action act = () => source.ReplaceOne("a", "b");
 
         // Assert
-        act.Should().Throw<ArgumentNullException>().WithParameterName("source");
+        Should.Throw<ArgumentNullException>(act).ParamName.ShouldBe("source");
     }
 
     [Fact]
@@ -492,7 +492,7 @@ public sealed class ListExtensionsTests
         Action act = () => source.ReplaceOne((Predicate<int>)null!, 0);
 
         // Assert
-        act.Should().Throw<ArgumentNullException>().WithParameterName("selector");
+        Should.Throw<ArgumentNullException>(act).ParamName.ShouldBe("selector");
     }
 
     [Fact]
@@ -505,7 +505,7 @@ public sealed class ListExtensionsTests
         Action act = () => source.ReplaceOne(x => x == 1, (Func<int, int>)null!);
 
         // Assert
-        act.Should().Throw<ArgumentNullException>().WithParameterName("itemFactory");
+        Should.Throw<ArgumentNullException>(act).ParamName.ShouldBe("itemFactory");
     }
 
     [Fact]
@@ -518,8 +518,8 @@ public sealed class ListExtensionsTests
         bool result = source.MoveItem(x => x == "a", 2);
 
         // Assert
-        result.Should().BeTrue();
-        source.Should().Equal("b", "c", "a", "d");
+        result.ShouldBeTrue();
+        source.ShouldBe(new[] { "b", "c", "a", "d" });
     }
 
     [Fact]
@@ -532,8 +532,8 @@ public sealed class ListExtensionsTests
         bool result = source.MoveItem(x => x == "b", 1);
 
         // Assert
-        result.Should().BeTrue();
-        source.Should().Equal("a", "b");
+        result.ShouldBeTrue();
+        source.ShouldBe(new[] { "a", "b" });
     }
 
     [Fact]
@@ -546,8 +546,8 @@ public sealed class ListExtensionsTests
         bool result = source.MoveItem(x => x == "z", 0);
 
         // Assert
-        result.Should().BeFalse();
-        source.Should().Equal("a", "b", "c");
+        result.ShouldBeFalse();
+        source.ShouldBe(new[] { "a", "b", "c" });
     }
 
     [Theory]
@@ -562,7 +562,7 @@ public sealed class ListExtensionsTests
         Action act = () => source.MoveItem(x => x == "a", targetIndex);
 
         // Assert
-        act.Should().Throw<ArgumentOutOfRangeException>().WithParameterName("targetIndex");
+        Should.Throw<ArgumentOutOfRangeException>(act).ParamName.ShouldBe("targetIndex");
     }
 
     [Fact]
@@ -575,7 +575,7 @@ public sealed class ListExtensionsTests
         Action act = () => source.MoveItem(x => x == "a", 0);
 
         // Assert
-        act.Should().Throw<ArgumentNullException>().WithParameterName("source");
+        Should.Throw<ArgumentNullException>(act).ParamName.ShouldBe("source");
     }
 
     [Fact]
@@ -588,7 +588,7 @@ public sealed class ListExtensionsTests
         Action act = () => source.MoveItem(null!, 0);
 
         // Assert
-        act.Should().Throw<ArgumentNullException>().WithParameterName("selector");
+        Should.Throw<ArgumentNullException>(act).ParamName.ShouldBe("selector");
     }
 
     [Fact]
@@ -601,8 +601,8 @@ public sealed class ListExtensionsTests
         int result = source.GetOrAdd(x => x == 5, () => 5);
 
         // Assert
-        result.Should().Be(5);
-        source.Should().Equal(1, 2, 5);
+        result.ShouldBe(5);
+        source.ShouldBe(new[] { 1, 2, 5 });
     }
 
     [Fact]
@@ -616,9 +616,9 @@ public sealed class ListExtensionsTests
         int result = source.GetOrAdd(x => x == 2, () => ++factoryCalls);
 
         // Assert
-        result.Should().Be(2);
-        factoryCalls.Should().Be(0);
-        source.Should().Equal(1, 2);
+        result.ShouldBe(2);
+        factoryCalls.ShouldBe(0);
+        source.ShouldBe(new[] { 1, 2 });
     }
 
     [Fact]
@@ -631,8 +631,8 @@ public sealed class ListExtensionsTests
         int result = source.GetOrAdd(x => x == 0, () => 99);
 
         // Assert
-        result.Should().Be(0);
-        source.Should().Equal(0, 1);
+        result.ShouldBe(0);
+        source.ShouldBe(new[] { 0, 1 });
     }
 
     [Fact]
@@ -645,7 +645,7 @@ public sealed class ListExtensionsTests
         Action act = () => source.GetOrAdd(x => x == 1, () => 1);
 
         // Assert
-        act.Should().Throw<ArgumentNullException>().WithParameterName("source");
+        Should.Throw<ArgumentNullException>(act).ParamName.ShouldBe("source");
     }
 
     [Fact]
@@ -658,7 +658,7 @@ public sealed class ListExtensionsTests
         Action act = () => source.GetOrAdd(null!, () => 1);
 
         // Assert
-        act.Should().Throw<ArgumentNullException>().WithParameterName("selector");
+        Should.Throw<ArgumentNullException>(act).ParamName.ShouldBe("selector");
     }
 
     [Fact]
@@ -671,7 +671,7 @@ public sealed class ListExtensionsTests
         Action act = () => source.GetOrAdd(x => x == 1, null!);
 
         // Assert
-        act.Should().Throw<ArgumentNullException>().WithParameterName("factory");
+        Should.Throw<ArgumentNullException>(act).ParamName.ShouldBe("factory");
     }
 
     [Fact]
@@ -681,8 +681,8 @@ public sealed class ListExtensionsTests
         (string name, string domain) = "john@example.com".Split('@');
 
         // Assert
-        name.Should().Be("john");
-        domain.Should().Be("example.com");
+        name.ShouldBe("john");
+        domain.ShouldBe("example.com");
     }
 
     [Fact]
@@ -692,9 +692,9 @@ public sealed class ListExtensionsTests
         (string year, string month, string day) = "2024-05-17".Split('-');
 
         // Assert
-        year.Should().Be("2024");
-        month.Should().Be("05");
-        day.Should().Be("17");
+        year.ShouldBe("2024");
+        month.ShouldBe("05");
+        day.ShouldBe("17");
     }
 
     [Fact]
@@ -704,10 +704,10 @@ public sealed class ListExtensionsTests
         (int first, int second, int third, int fourth) = new[] { 1, 2, 3, 4 };
 
         // Assert
-        first.Should().Be(1);
-        second.Should().Be(2);
-        third.Should().Be(3);
-        fourth.Should().Be(4);
+        first.ShouldBe(1);
+        second.ShouldBe(2);
+        third.ShouldBe(3);
+        fourth.ShouldBe(4);
     }
 
     [Fact]
@@ -717,11 +717,11 @@ public sealed class ListExtensionsTests
         (int first, int second, int third, int fourth, int fifth) = new[] { 1, 2, 3, 4, 5 };
 
         // Assert
-        first.Should().Be(1);
-        second.Should().Be(2);
-        third.Should().Be(3);
-        fourth.Should().Be(4);
-        fifth.Should().Be(5);
+        first.ShouldBe(1);
+        second.ShouldBe(2);
+        third.ShouldBe(3);
+        fourth.ShouldBe(4);
+        fifth.ShouldBe(5);
     }
 
     [Fact]
@@ -731,8 +731,8 @@ public sealed class ListExtensionsTests
         (int first, int second) = new[] { 1, 2, 3, 4, 5, 6 };
 
         // Assert
-        first.Should().Be(1);
-        second.Should().Be(2);
+        first.ShouldBe(1);
+        second.ShouldBe(2);
     }
 
     [Fact]
@@ -745,9 +745,9 @@ public sealed class ListExtensionsTests
         (string first, string second, string third) = source;
 
         // Assert
-        first.Should().Be("a");
-        second.Should().Be("b");
-        third.Should().Be("c");
+        first.ShouldBe("a");
+        second.ShouldBe("b");
+        third.ShouldBe("c");
     }
 
     [Fact]
@@ -760,8 +760,8 @@ public sealed class ListExtensionsTests
         (string? first, string? second) = source;
 
         // Assert
-        first.Should().BeNull();
-        second.Should().Be("b");
+        first.ShouldBeNull();
+        second.ShouldBe("b");
     }
 
     [Fact]
@@ -774,7 +774,7 @@ public sealed class ListExtensionsTests
         Action act = () => source.Deconstruct(out int _, out int _);
 
         // Assert
-        act.Should().Throw<ArgumentException>().WithParameterName("source");
+        Should.Throw<ArgumentException>(act).ParamName.ShouldBe("source");
     }
 
     [Fact]
@@ -787,7 +787,7 @@ public sealed class ListExtensionsTests
         Action act = () => source.Deconstruct(out int _, out int _, out int _);
 
         // Assert
-        act.Should().Throw<ArgumentException>().WithParameterName("source");
+        Should.Throw<ArgumentException>(act).ParamName.ShouldBe("source");
     }
 
     [Fact]
@@ -800,7 +800,7 @@ public sealed class ListExtensionsTests
         Action act = () => source.Deconstruct(out int _, out int _, out int _, out int _);
 
         // Assert
-        act.Should().Throw<ArgumentException>().WithParameterName("source");
+        Should.Throw<ArgumentException>(act).ParamName.ShouldBe("source");
     }
 
     [Fact]
@@ -813,7 +813,7 @@ public sealed class ListExtensionsTests
         Action act = () => source.Deconstruct(out int _, out int _, out int _, out int _, out int _);
 
         // Assert
-        act.Should().Throw<ArgumentException>().WithParameterName("source");
+        Should.Throw<ArgumentException>(act).ParamName.ShouldBe("source");
     }
 
     [Fact]
@@ -826,7 +826,7 @@ public sealed class ListExtensionsTests
         Action act = () => source.Deconstruct(out int _, out int _);
 
         // Assert
-        act.Should().Throw<ArgumentException>().WithParameterName("source");
+        Should.Throw<ArgumentException>(act).ParamName.ShouldBe("source");
     }
 
     [Fact]
@@ -839,7 +839,7 @@ public sealed class ListExtensionsTests
         Action act = () => source.Deconstruct(out string _, out string _);
 
         // Assert
-        act.Should().Throw<ArgumentNullException>().WithParameterName("source");
+        Should.Throw<ArgumentNullException>(act).ParamName.ShouldBe("source");
     }
 
     [Fact]
@@ -852,6 +852,6 @@ public sealed class ListExtensionsTests
         Action act = () => source.Deconstruct(out int _, out int _, out int _, out int _, out int _);
 
         // Assert
-        act.Should().Throw<ArgumentNullException>().WithParameterName("source");
+        Should.Throw<ArgumentNullException>(act).ParamName.ShouldBe("source");
     }
 }

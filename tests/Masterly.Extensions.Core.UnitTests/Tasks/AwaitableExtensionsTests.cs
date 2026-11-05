@@ -4,7 +4,7 @@ using System.Diagnostics;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
-using FluentAssertions;
+using Shouldly;
 using Xunit;
 
 namespace Masterly.Extensions.Core.UnitTests.Tasks;
@@ -25,7 +25,7 @@ public sealed class AwaitableExtensionsTests
         stopwatch.Stop();
 
         // Assert
-        stopwatch.Elapsed.Should().BeGreaterThanOrEqualTo(TimeSpan.FromMilliseconds(25));
+        stopwatch.Elapsed.ShouldBeGreaterThanOrEqualTo(TimeSpan.FromMilliseconds(25));
     }
 
     [Fact]
@@ -35,7 +35,7 @@ public sealed class AwaitableExtensionsTests
         Func<Task> act = async () => await TimeSpan.Zero;
 
         // Assert
-        await act.Should().NotThrowAsync();
+        await Should.NotThrowAsync(act);
     }
 
     [Fact]
@@ -48,7 +48,7 @@ public sealed class AwaitableExtensionsTests
         Func<Task> act = async () => await negative;
 
         // Assert
-        await act.Should().ThrowAsync<ArgumentOutOfRangeException>().WithParameterName("delay");
+        (await Should.ThrowAsync<ArgumentOutOfRangeException>(act)).ParamName.ShouldBe("delay");
     }
 
     [Fact]
@@ -62,7 +62,7 @@ public sealed class AwaitableExtensionsTests
         await waiting;
 
         // Assert
-        waiting.IsCompletedSuccessfully.Should().BeTrue();
+        waiting.IsCompletedSuccessfully.ShouldBeTrue();
     }
 
     [Fact]
@@ -78,9 +78,9 @@ public sealed class AwaitableExtensionsTests
         Func<Task> act = () => waiting.WithTimeout(GenerousTimeout);
 
         // Assert
-        completedBeforeCancel.Should().BeFalse();
-        await act.Should().NotThrowAsync();
-        waiting.IsCompletedSuccessfully.Should().BeTrue();
+        completedBeforeCancel.ShouldBeFalse();
+        await Should.NotThrowAsync(act);
+        waiting.IsCompletedSuccessfully.ShouldBeTrue();
     }
 
     [Fact]
@@ -94,7 +94,7 @@ public sealed class AwaitableExtensionsTests
         Func<Task> act = () => AwaitTokenAsync(cancellation.Token).WithTimeout(GenerousTimeout);
 
         // Assert
-        await act.Should().NotThrowAsync();
+        await Should.NotThrowAsync(act);
     }
 
     [Fact]
@@ -108,7 +108,7 @@ public sealed class AwaitableExtensionsTests
         });
 
         // Assert
-        results.Should().Equal(10, 20, 30);
+        results.ShouldBe(new[] { 10, 20, 30 });
     }
 
     [Fact]
@@ -127,7 +127,7 @@ public sealed class AwaitableExtensionsTests
         int[] results = await pending.WithTimeout(GenerousTimeout);
 
         // Assert
-        results.Should().Equal(1, 2, 3);
+        results.ShouldBe(new[] { 1, 2, 3 });
     }
 
     [Fact]
@@ -137,7 +137,7 @@ public sealed class AwaitableExtensionsTests
         int[] results = await Enumerable.Empty<Task<int>>();
 
         // Assert
-        results.Should().BeEmpty();
+        results.ShouldBeEmpty();
     }
 
     [Fact]
@@ -150,7 +150,7 @@ public sealed class AwaitableExtensionsTests
         Func<Task> act = async () => await tasks;
 
         // Assert
-        await act.Should().ThrowAsync<InvalidOperationException>().WithMessage("boom");
+        (await Should.ThrowAsync<InvalidOperationException>(act)).Message.ShouldMatchWildcard("boom");
     }
 
     [Fact]
@@ -163,7 +163,7 @@ public sealed class AwaitableExtensionsTests
         Func<Task> act = async () => await tasks;
 
         // Assert
-        await act.Should().ThrowAsync<ArgumentNullException>().WithParameterName("tasks");
+        (await Should.ThrowAsync<ArgumentNullException>(act)).ParamName.ShouldBe("tasks");
     }
 
     [Fact]
@@ -183,8 +183,8 @@ public sealed class AwaitableExtensionsTests
         await pending.WithTimeout(GenerousTimeout);
 
         // Assert
-        completedAfterFirst.Should().BeFalse();
-        pending.IsCompletedSuccessfully.Should().BeTrue();
+        completedAfterFirst.ShouldBeFalse();
+        pending.IsCompletedSuccessfully.ShouldBeTrue();
     }
 
     [Fact]
@@ -197,7 +197,7 @@ public sealed class AwaitableExtensionsTests
         Func<Task> act = async () => await tasks;
 
         // Assert
-        await act.Should().ThrowAsync<InvalidOperationException>().WithMessage("boom");
+        (await Should.ThrowAsync<InvalidOperationException>(act)).Message.ShouldMatchWildcard("boom");
     }
 
     [Fact]
@@ -210,7 +210,7 @@ public sealed class AwaitableExtensionsTests
         Func<Task> act = async () => await tasks;
 
         // Assert
-        await act.Should().ThrowAsync<ArgumentNullException>().WithParameterName("tasks");
+        (await Should.ThrowAsync<ArgumentNullException>(act)).ParamName.ShouldBe("tasks");
     }
 
     [Fact]
@@ -227,8 +227,8 @@ public sealed class AwaitableExtensionsTests
         Func<Task> act = () => waiting.WithTimeout(GenerousTimeout);
 
         // Assert
-        completedBeforeSet.Should().BeFalse();
-        await act.Should().NotThrowAsync();
+        completedBeforeSet.ShouldBeFalse();
+        await Should.NotThrowAsync(act);
     }
 
     [Fact]
@@ -241,7 +241,7 @@ public sealed class AwaitableExtensionsTests
         Func<Task> act = () => AwaitHandleAsync(ready).WithTimeout(GenerousTimeout);
 
         // Assert
-        await act.Should().NotThrowAsync();
+        await Should.NotThrowAsync(act);
     }
 
     [Fact]
@@ -256,7 +256,7 @@ public sealed class AwaitableExtensionsTests
         await waiting.WithTimeout(GenerousTimeout);
 
         // Assert
-        signal.WaitOne(0).Should().BeFalse();
+        signal.WaitOne(0).ShouldBeFalse();
     }
 
     [Fact]
@@ -269,7 +269,7 @@ public sealed class AwaitableExtensionsTests
         Func<Task> act = () => AwaitHandleAsync(mutex);
 
         // Assert
-        await act.Should().ThrowAsync<ArgumentException>().WithParameterName("handle");
+        (await Should.ThrowAsync<ArgumentException>(act)).ParamName.ShouldBe("handle");
     }
 
     [Fact]
@@ -278,13 +278,13 @@ public sealed class AwaitableExtensionsTests
         // Arrange
         using Mutex mutex = new Mutex(initiallyOwned: false);
         Func<Task> awaitMutex = () => AwaitHandleAsync(mutex);
-        await awaitMutex.Should().ThrowAsync<ArgumentException>();
+        await Should.ThrowAsync<ArgumentException>(awaitMutex);
 
         // Act
         bool acquiredElsewhere = await Task.Run(() => AcquireAndRelease(mutex));
 
         // Assert
-        acquiredElsewhere.Should().BeTrue();
+        acquiredElsewhere.ShouldBeTrue();
     }
 
     [Fact]
@@ -299,7 +299,7 @@ public sealed class AwaitableExtensionsTests
         await Task.Delay(ShortDelay);
 
         // Assert
-        signal.WaitOne(0).Should().BeTrue();
+        signal.WaitOne(0).ShouldBeTrue();
     }
 
     [Fact]
@@ -312,7 +312,7 @@ public sealed class AwaitableExtensionsTests
         Action act = () => handle.GetAwaiter();
 
         // Assert
-        act.Should().Throw<ArgumentNullException>().WithParameterName("handle");
+        Should.Throw<ArgumentNullException>(act).ParamName.ShouldBe("handle");
     }
 
     private static async Task AwaitHandleAsync(WaitHandle handle)

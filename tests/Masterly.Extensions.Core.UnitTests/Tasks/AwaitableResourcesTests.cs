@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
-using FluentAssertions;
+using Shouldly;
 using Xunit;
 
 namespace Masterly.Extensions.Core.UnitTests.Tasks;
@@ -23,8 +23,8 @@ public sealed class AwaitableResourcesTests
         }
 
         // Assert
-        countInside.Should().Be(0);
-        semaphore.CurrentCount.Should().Be(1);
+        countInside.ShouldBe(0);
+        semaphore.CurrentCount.ShouldBe(1);
     }
 
     [Fact]
@@ -39,7 +39,7 @@ public sealed class AwaitableResourcesTests
         handle.Dispose();
 
         // Assert
-        semaphore.CurrentCount.Should().Be(1);
+        semaphore.CurrentCount.ShouldBe(1);
     }
 
     [Fact]
@@ -55,8 +55,8 @@ public sealed class AwaitableResourcesTests
         using IDisposable handle = await waiting;
 
         // Assert
-        completedBeforeRelease.Should().BeFalse();
-        semaphore.CurrentCount.Should().Be(0);
+        completedBeforeRelease.ShouldBeFalse();
+        semaphore.CurrentCount.ShouldBe(0);
     }
 
     [Fact]
@@ -69,7 +69,7 @@ public sealed class AwaitableResourcesTests
         Func<Task> act = async () => await semaphore;
 
         // Assert
-        await act.Should().ThrowAsync<ArgumentNullException>().WithParameterName("semaphore");
+        (await Should.ThrowAsync<ArgumentNullException>(act)).ParamName.ShouldBe("semaphore");
     }
 
     [Fact]
@@ -79,7 +79,7 @@ public sealed class AwaitableResourcesTests
         List<int> all = await Produce(3);
 
         // Assert
-        all.Should().Equal(1, 2, 3);
+        all.ShouldBe(new[] { 1, 2, 3 });
     }
 
     [Fact]
@@ -89,7 +89,7 @@ public sealed class AwaitableResourcesTests
         List<int> all = await Produce(0);
 
         // Assert
-        all.Should().BeEmpty();
+        all.ShouldBeEmpty();
     }
 
     [Fact]
@@ -102,7 +102,7 @@ public sealed class AwaitableResourcesTests
         Func<Task> act = async () => await source;
 
         // Assert
-        await act.Should().ThrowAsync<ArgumentNullException>().WithParameterName("source");
+        (await Should.ThrowAsync<ArgumentNullException>(act)).ParamName.ShouldBe("source");
     }
 
     private static async IAsyncEnumerable<int> Produce(int count)

@@ -1,5 +1,5 @@
 using System;
-using FluentAssertions;
+using Shouldly;
 using Xunit;
 
 namespace Masterly.Extensions.Core.UnitTests.Time;
@@ -13,9 +13,9 @@ public sealed class TimeSpanDeconstructionTests
         (int hours, int minutes, int seconds) = new TimeSpan(1, 2, 30, 0);
 
         // Assert
-        hours.Should().Be(26);
-        minutes.Should().Be(30);
-        seconds.Should().Be(0);
+        hours.ShouldBe(26);
+        minutes.ShouldBe(30);
+        seconds.ShouldBe(0);
     }
 
     [Fact]
@@ -25,9 +25,9 @@ public sealed class TimeSpanDeconstructionTests
         (int hours, int minutes, int seconds) = new TimeSpan(0, 5, 45, 12, 500);
 
         // Assert
-        hours.Should().Be(5);
-        minutes.Should().Be(45);
-        seconds.Should().Be(12);
+        hours.ShouldBe(5);
+        minutes.ShouldBe(45);
+        seconds.ShouldBe(12);
     }
 
     [Fact]
@@ -37,9 +37,9 @@ public sealed class TimeSpanDeconstructionTests
         (int hours, int minutes, int seconds) = -new TimeSpan(1, 30, 15);
 
         // Assert
-        hours.Should().Be(-1);
-        minutes.Should().Be(-30);
-        seconds.Should().Be(-15);
+        hours.ShouldBe(-1);
+        minutes.ShouldBe(-30);
+        seconds.ShouldBe(-15);
     }
 
     [Fact]
@@ -49,9 +49,9 @@ public sealed class TimeSpanDeconstructionTests
         (int hours, int minutes, int seconds) = TimeSpan.Zero;
 
         // Assert
-        hours.Should().Be(0);
-        minutes.Should().Be(0);
-        seconds.Should().Be(0);
+        hours.ShouldBe(0);
+        minutes.ShouldBe(0);
+        seconds.ShouldBe(0);
     }
 
     [Fact]
@@ -61,10 +61,10 @@ public sealed class TimeSpanDeconstructionTests
         (int days, int hours, int minutes, int seconds) = new TimeSpan(1, 2, 30, 45, 500);
 
         // Assert
-        days.Should().Be(1);
-        hours.Should().Be(2);
-        minutes.Should().Be(30);
-        seconds.Should().Be(45);
+        days.ShouldBe(1);
+        hours.ShouldBe(2);
+        minutes.ShouldBe(30);
+        seconds.ShouldBe(45);
     }
 
     [Fact]
@@ -74,9 +74,9 @@ public sealed class TimeSpanDeconstructionTests
         (int days, int hours, int minutes, int seconds) = -new TimeSpan(3, 4, 5, 6);
 
         // Assert
-        days.Should().Be(-3);
-        hours.Should().Be(-4);
-        minutes.Should().Be(-5);
-        seconds.Should().Be(-6);
+        days.ShouldBe(-3);
+        hours.ShouldBe(-4);
+        minutes.ShouldBe(-5);
+        seconds.ShouldBe(-6);
     }
 }

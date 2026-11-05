@@ -1,6 +1,6 @@
 using System;
 using System.ComponentModel;
-using FluentAssertions;
+using Shouldly;
 using Xunit;
 
 namespace Masterly.Extensions.Core.UnitTests.Types;
@@ -14,8 +14,8 @@ public sealed class EnumMembersTests
         DescriptionAttribute? result = OrderStatus.Pending.GetAttribute<DescriptionAttribute>();
 
         // Assert
-        result.Should().NotBeNull();
-        result!.Description.Should().Be("Waiting for payment");
+        result.ShouldNotBeNull();
+        result!.Description.ShouldBe("Waiting for payment");
     }
 
     [Fact]
@@ -25,7 +25,7 @@ public sealed class EnumMembersTests
         DescriptionAttribute? result = OrderStatus.Shipped.GetAttribute<DescriptionAttribute>();
 
         // Assert
-        result.Should().BeNull();
+        result.ShouldBeNull();
     }
 
     [Fact]
@@ -35,7 +35,7 @@ public sealed class EnumMembersTests
         DescriptionAttribute? result = ((OrderStatus)42).GetAttribute<DescriptionAttribute>();
 
         // Assert
-        result.Should().BeNull();
+        result.ShouldBeNull();
     }
 
     [Fact]
@@ -48,7 +48,7 @@ public sealed class EnumMembersTests
         DescriptionAttribute? result = value.GetAttribute<DescriptionAttribute>();
 
         // Assert
-        result.Should().BeNull();
+        result.ShouldBeNull();
     }
 
     [Fact]
@@ -58,7 +58,7 @@ public sealed class EnumMembersTests
         DescriptionAttribute? result = Permissions.ReadWrite.GetAttribute<DescriptionAttribute>();
 
         // Assert
-        result!.Description.Should().Be("Read and write");
+        result!.Description.ShouldBe("Read and write");
     }
 
     [Fact]
@@ -71,7 +71,7 @@ public sealed class EnumMembersTests
         Action act = () => value.GetAttribute<DescriptionAttribute>();
 
         // Assert
-        act.Should().Throw<ArgumentNullException>().WithParameterName("value");
+        Should.Throw<ArgumentNullException>(act).ParamName.ShouldBe("value");
     }
 
     [Theory]
@@ -88,7 +88,7 @@ public sealed class EnumMembersTests
         bool result = value.IsDefined();
 
         // Assert
-        result.Should().Be(expected);
+        result.ShouldBe(expected);
     }
 
     [Theory]
@@ -108,7 +108,7 @@ public sealed class EnumMembersTests
         bool result = value.IsDefined();
 
         // Assert
-        result.Should().Be(expected);
+        result.ShouldBe(expected);
     }
 
     [Fact]
@@ -118,7 +118,7 @@ public sealed class EnumMembersTests
         bool result = ((SignedFlags)0).IsDefined();
 
         // Assert
-        result.Should().BeFalse();
+        result.ShouldBeFalse();
     }
 
     [Fact]
@@ -128,7 +128,7 @@ public sealed class EnumMembersTests
         bool result = (WideFlags.Low | WideFlags.High).IsDefined();
 
         // Assert
-        result.Should().BeTrue();
+        result.ShouldBeTrue();
     }
 
     [Fact]
@@ -138,7 +138,7 @@ public sealed class EnumMembersTests
         Permissions result = Permissions.Read.WithFlag(Permissions.Write);
 
         // Assert
-        result.Should().Be(Permissions.ReadWrite);
+        result.ShouldBe(Permissions.ReadWrite);
     }
 
     [Fact]
@@ -148,7 +148,7 @@ public sealed class EnumMembersTests
         Permissions result = Permissions.ReadWrite.WithFlag(Permissions.Read);
 
         // Assert
-        result.Should().Be(Permissions.ReadWrite);
+        result.ShouldBe(Permissions.ReadWrite);
     }
 
     [Fact]
@@ -158,7 +158,7 @@ public sealed class EnumMembersTests
         SignedFlags result = SignedFlags.One.WithFlag(SignedFlags.Negative);
 
         // Assert
-        result.Should().Be((SignedFlags)(-1));
+        result.ShouldBe((SignedFlags)(-1));
     }
 
     [Fact]
@@ -168,7 +168,7 @@ public sealed class EnumMembersTests
         WideFlags result = WideFlags.Low.WithFlag(WideFlags.High);
 
         // Assert
-        result.Should().Be(WideFlags.Low | WideFlags.High);
+        result.ShouldBe(WideFlags.Low | WideFlags.High);
     }
 
     [Fact]
@@ -178,7 +178,7 @@ public sealed class EnumMembersTests
         Permissions result = Permissions.ReadWrite.WithoutFlag(Permissions.Write);
 
         // Assert
-        result.Should().Be(Permissions.Read);
+        result.ShouldBe(Permissions.Read);
     }
 
     [Fact]
@@ -188,7 +188,7 @@ public sealed class EnumMembersTests
         Permissions result = Permissions.Read.WithoutFlag(Permissions.Execute);
 
         // Assert
-        result.Should().Be(Permissions.Read);
+        result.ShouldBe(Permissions.Read);
     }
 
     [Fact]
@@ -201,7 +201,7 @@ public sealed class EnumMembersTests
         SignedFlags result = value.WithoutFlag(SignedFlags.One);
 
         // Assert
-        result.Should().Be(SignedFlags.Negative);
+        result.ShouldBe(SignedFlags.Negative);
     }
 
     [Theory]
@@ -220,7 +220,7 @@ public sealed class EnumMembersTests
         bool result = value.HasAnyFlag(flags);
 
         // Assert
-        result.Should().Be(expected);
+        result.ShouldBe(expected);
     }
 
     [Fact]
@@ -230,6 +230,6 @@ public sealed class EnumMembersTests
         bool result = (WideFlags.Low | WideFlags.High).HasAnyFlag(WideFlags.High);
 
         // Assert
-        result.Should().BeTrue();
+        result.ShouldBeTrue();
     }
 }

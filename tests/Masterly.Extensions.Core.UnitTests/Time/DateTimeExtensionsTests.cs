@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using FluentAssertions;
+using Shouldly;
 using Xunit;
 
 namespace Masterly.Extensions.Core.UnitTests.Time;
@@ -20,8 +20,8 @@ public sealed class DateTimeExtensionsTests
         DateTime result = Wednesday.StartOfDay();
 
         // Assert
-        result.Should().Be(new DateTime(2024, 5, 15, 0, 0, 0, DateTimeKind.Utc));
-        result.Kind.Should().Be(DateTimeKind.Utc);
+        result.ShouldBe(new DateTime(2024, 5, 15, 0, 0, 0, DateTimeKind.Utc));
+        result.Kind.ShouldBe(DateTimeKind.Utc);
     }
 
     [Fact]
@@ -31,8 +31,8 @@ public sealed class DateTimeExtensionsTests
         DateTime result = Wednesday.EndOfDay();
 
         // Assert
-        result.Should().Be(new DateTime(2024, 5, 16, 0, 0, 0, DateTimeKind.Utc).AddTicks(-1));
-        result.Kind.Should().Be(DateTimeKind.Utc);
+        result.ShouldBe(new DateTime(2024, 5, 16, 0, 0, 0, DateTimeKind.Utc).AddTicks(-1));
+        result.Kind.ShouldBe(DateTimeKind.Utc);
     }
 
     [Fact]
@@ -42,8 +42,8 @@ public sealed class DateTimeExtensionsTests
         DateTime result = Wednesday.StartOfWeek();
 
         // Assert
-        result.Should().Be(new DateTime(2024, 5, 13));
-        result.Kind.Should().Be(DateTimeKind.Utc);
+        result.ShouldBe(new DateTime(2024, 5, 13));
+        result.Kind.ShouldBe(DateTimeKind.Utc);
     }
 
     [Fact]
@@ -56,7 +56,7 @@ public sealed class DateTimeExtensionsTests
         DateTime result = sunday.StartOfWeek();
 
         // Assert
-        result.Should().Be(new DateTime(2024, 5, 13));
+        result.ShouldBe(new DateTime(2024, 5, 13));
     }
 
     [Fact]
@@ -66,7 +66,7 @@ public sealed class DateTimeExtensionsTests
         DateTime result = Wednesday.StartOfWeek(DayOfWeek.Sunday);
 
         // Assert
-        result.Should().Be(new DateTime(2024, 5, 12));
+        result.ShouldBe(new DateTime(2024, 5, 12));
     }
 
     [Fact]
@@ -76,8 +76,8 @@ public sealed class DateTimeExtensionsTests
         DateTime result = Wednesday.EndOfWeek();
 
         // Assert
-        result.Should().Be(new DateTime(2024, 5, 20).AddTicks(-1));
-        result.Kind.Should().Be(DateTimeKind.Utc);
+        result.ShouldBe(new DateTime(2024, 5, 20).AddTicks(-1));
+        result.Kind.ShouldBe(DateTimeKind.Utc);
     }
 
     [Fact]
@@ -87,7 +87,7 @@ public sealed class DateTimeExtensionsTests
         DateTime result = Wednesday.EndOfWeek(DayOfWeek.Sunday);
 
         // Assert
-        result.Should().Be(new DateTime(2024, 5, 19).AddTicks(-1));
+        result.ShouldBe(new DateTime(2024, 5, 19).AddTicks(-1));
     }
 
     [Fact]
@@ -97,8 +97,8 @@ public sealed class DateTimeExtensionsTests
         DateTime result = Wednesday.StartOfMonth();
 
         // Assert
-        result.Should().Be(new DateTime(2024, 5, 1));
-        result.Kind.Should().Be(DateTimeKind.Utc);
+        result.ShouldBe(new DateTime(2024, 5, 1));
+        result.Kind.ShouldBe(DateTimeKind.Utc);
     }
 
     [Fact]
@@ -108,8 +108,8 @@ public sealed class DateTimeExtensionsTests
         DateTime result = Wednesday.EndOfMonth();
 
         // Assert
-        result.Should().Be(new DateTime(2024, 6, 1).AddTicks(-1));
-        result.Kind.Should().Be(DateTimeKind.Utc);
+        result.ShouldBe(new DateTime(2024, 6, 1).AddTicks(-1));
+        result.Kind.ShouldBe(DateTimeKind.Utc);
     }
 
     [Fact]
@@ -122,7 +122,7 @@ public sealed class DateTimeExtensionsTests
         DateTime result = date.EndOfMonth();
 
         // Assert
-        result.Should().Be(new DateTime(2024, 2, 29, 23, 59, 59).AddTicks(TimeSpan.TicksPerSecond - 1));
+        result.ShouldBe(new DateTime(2024, 2, 29, 23, 59, 59).AddTicks(TimeSpan.TicksPerSecond - 1));
     }
 
     [Fact]
@@ -135,7 +135,7 @@ public sealed class DateTimeExtensionsTests
         DateTime result = date.EndOfMonth();
 
         // Assert
-        result.Should().Be(new DateTime(2023, 3, 1).AddTicks(-1));
+        result.ShouldBe(new DateTime(2023, 3, 1).AddTicks(-1));
     }
 
     [Fact]
@@ -145,8 +145,8 @@ public sealed class DateTimeExtensionsTests
         DateTime result = Wednesday.StartOfYear();
 
         // Assert
-        result.Should().Be(new DateTime(2024, 1, 1));
-        result.Kind.Should().Be(DateTimeKind.Utc);
+        result.ShouldBe(new DateTime(2024, 1, 1));
+        result.Kind.ShouldBe(DateTimeKind.Utc);
     }
 
     [Fact]
@@ -156,8 +156,8 @@ public sealed class DateTimeExtensionsTests
         DateTime result = Wednesday.EndOfYear();
 
         // Assert
-        result.Should().Be(new DateTime(2025, 1, 1).AddTicks(-1));
-        result.Kind.Should().Be(DateTimeKind.Utc);
+        result.ShouldBe(new DateTime(2025, 1, 1).AddTicks(-1));
+        result.Kind.ShouldBe(DateTimeKind.Utc);
     }
 
     [Theory]
@@ -174,7 +174,7 @@ public sealed class DateTimeExtensionsTests
         bool result = date.IsWeekend();
 
         // Assert
-        result.Should().Be(expected);
+        result.ShouldBe(expected);
     }
 
     [Theory]
@@ -194,7 +194,7 @@ public sealed class DateTimeExtensionsTests
         DateTime result = start.AddBusinessDays(days);
 
         // Assert
-        result.Should().Be(new DateTime(2024, 5, expectedDay, 9, 30, 0));
+        result.ShouldBe(new DateTime(2024, 5, expectedDay, 9, 30, 0));
     }
 
     [Theory]
@@ -211,7 +211,7 @@ public sealed class DateTimeExtensionsTests
         int result = birthDate.Age(new DateTime(year, month, day));
 
         // Assert
-        result.Should().Be(expected);
+        result.ShouldBe(expected);
     }
 
     [Theory]
@@ -232,7 +232,7 @@ public sealed class DateTimeExtensionsTests
         int result = birthDate.Age(new DateTime(year, month, day));
 
         // Assert
-        result.Should().Be(expected);
+        result.ShouldBe(expected);
     }
 
     [Fact]
@@ -245,7 +245,7 @@ public sealed class DateTimeExtensionsTests
         Action act = () => birthDate.Age(new DateTime(2000, 6, 14));
 
         // Assert
-        act.Should().Throw<ArgumentOutOfRangeException>().WithParameterName("today");
+        Should.Throw<ArgumentOutOfRangeException>(act).ParamName.ShouldBe("today");
     }
 
     [Theory]
@@ -275,7 +275,7 @@ public sealed class DateTimeExtensionsTests
         string result = value.ToRelativeTime(Reference);
 
         // Assert
-        result.Should().Be(expected);
+        result.ShouldBe(expected);
     }
 
     [Fact]
@@ -288,7 +288,7 @@ public sealed class DateTimeExtensionsTests
         List<DateTime> result = start.To(new DateTime(2024, 5, 3)).ToList();
 
         // Assert
-        result.Should().Equal(new DateTime(2024, 5, 1), new DateTime(2024, 5, 2), new DateTime(2024, 5, 3));
+        result.ShouldBe(new[] { new DateTime(2024, 5, 1), new DateTime(2024, 5, 2), new DateTime(2024, 5, 3) });
     }
 
     [Fact]
@@ -298,7 +298,7 @@ public sealed class DateTimeExtensionsTests
         IEnumerable<DateTime> result = Reference.To(Reference);
 
         // Assert
-        result.Should().Equal(Reference);
+        result.ShouldBe(new[] { Reference });
     }
 
     [Fact]
@@ -308,7 +308,7 @@ public sealed class DateTimeExtensionsTests
         IEnumerable<DateTime> result = Reference.To(Reference.AddDays(-1));
 
         // Assert
-        result.Should().BeEmpty();
+        result.ShouldBeEmpty();
     }
 
     [Fact]
@@ -318,7 +318,7 @@ public sealed class DateTimeExtensionsTests
         List<DateTime> result = new DateTime(2024, 2, 28).To(new DateTime(2024, 3, 1)).ToList();
 
         // Assert
-        result.Should().Equal(new DateTime(2024, 2, 28), new DateTime(2024, 2, 29), new DateTime(2024, 3, 1));
+        result.ShouldBe(new[] { new DateTime(2024, 2, 28), new DateTime(2024, 2, 29), new DateTime(2024, 3, 1) });
     }
 
     [Fact]
@@ -328,7 +328,8 @@ public sealed class DateTimeExtensionsTests
         List<DateTime> result = Reference.To(Reference.AddDays(1)).ToList();
 
         // Assert
-        result.Should().HaveCount(2).And.OnlyContain(moment => moment.Kind == DateTimeKind.Utc);
+        result.Count().ShouldBe(2);
+        result.ShouldAllBe(moment => moment.Kind == DateTimeKind.Utc);
     }
 
     [Fact]
@@ -341,12 +342,11 @@ public sealed class DateTimeExtensionsTests
         List<DateTime> result = start.To(start.AddHours(2), TimeSpan.FromMinutes(30)).ToList();
 
         // Assert
-        result.Should().Equal(
-            start,
+        result.ShouldBe(new[] { start,
             start.AddMinutes(30),
             start.AddMinutes(60),
             start.AddMinutes(90),
-            start.AddMinutes(120));
+            start.AddMinutes(120) });
     }
 
     [Fact]
@@ -359,7 +359,7 @@ public sealed class DateTimeExtensionsTests
         List<DateTime> result = start.To(start.AddHours(1), TimeSpan.FromMinutes(25)).ToList();
 
         // Assert
-        result.Should().Equal(start, start.AddMinutes(25), start.AddMinutes(50));
+        result.ShouldBe(new[] { start, start.AddMinutes(25), start.AddMinutes(50) });
     }
 
     [Fact]
@@ -369,7 +369,7 @@ public sealed class DateTimeExtensionsTests
         IEnumerable<DateTime> result = Reference.To(Reference.AddMinutes(-1), TimeSpan.FromMinutes(1));
 
         // Assert
-        result.Should().BeEmpty();
+        result.ShouldBeEmpty();
     }
 
     [Theory]
@@ -381,7 +381,7 @@ public sealed class DateTimeExtensionsTests
         Action act = () => Reference.To(Reference.AddHours(1), TimeSpan.FromMinutes(stepMinutes));
 
         // Assert
-        act.Should().Throw<ArgumentOutOfRangeException>().WithParameterName("step");
+        Should.Throw<ArgumentOutOfRangeException>(act).ParamName.ShouldBe("step");
     }
 
     [Fact]
@@ -394,7 +394,7 @@ public sealed class DateTimeExtensionsTests
         List<DateTime> result = start.To(DateTime.MaxValue, TimeSpan.FromDays(1)).ToList();
 
         // Assert
-        result.Should().Equal(start, start.AddDays(1), DateTime.MaxValue);
+        result.ShouldBe(new[] { start, start.AddDays(1), DateTime.MaxValue });
     }
 
     [Fact]
@@ -407,7 +407,7 @@ public sealed class DateTimeExtensionsTests
         List<DateTime> result = lastDay.To(DateTime.MaxValue).ToList();
 
         // Assert
-        result.Should().Equal(lastDay);
+        result.ShouldBe(new[] { lastDay });
     }
 
     [Theory]
@@ -428,7 +428,7 @@ public sealed class DateTimeExtensionsTests
         int result = date.Quarter();
 
         // Assert
-        result.Should().Be(expected);
+        result.ShouldBe(expected);
     }
 
     [Theory]
@@ -448,7 +448,7 @@ public sealed class DateTimeExtensionsTests
         int result = date.WeekOfYear();
 
         // Assert
-        result.Should().Be(expected);
+        result.ShouldBe(expected);
     }
 
     [Theory]
@@ -464,8 +464,8 @@ public sealed class DateTimeExtensionsTests
         DateTime result = Wednesday.Next(dayOfWeek);
 
         // Assert
-        result.Should().Be(new DateTime(2024, 5, expectedDay, 14, 30, 15, DateTimeKind.Utc));
-        result.Kind.Should().Be(DateTimeKind.Utc);
+        result.ShouldBe(new DateTime(2024, 5, expectedDay, 14, 30, 15, DateTimeKind.Utc));
+        result.Kind.ShouldBe(DateTimeKind.Utc);
     }
 
     [Theory]
@@ -483,8 +483,8 @@ public sealed class DateTimeExtensionsTests
         DateTime result = Wednesday.Previous(dayOfWeek);
 
         // Assert
-        result.Should().Be(new DateTime(2024, 5, expectedDay, 14, 30, 15, DateTimeKind.Utc));
-        result.Kind.Should().Be(DateTimeKind.Utc);
+        result.ShouldBe(new DateTime(2024, 5, expectedDay, 14, 30, 15, DateTimeKind.Utc));
+        result.Kind.ShouldBe(DateTimeKind.Utc);
     }
 
     [Fact]
@@ -497,7 +497,7 @@ public sealed class DateTimeExtensionsTests
         DateTime result = friday.Next(DayOfWeek.Monday);
 
         // Assert
-        result.Should().Be(new DateTime(2024, 6, 3));
+        result.ShouldBe(new DateTime(2024, 6, 3));
     }
 
     [Fact]
@@ -510,7 +510,7 @@ public sealed class DateTimeExtensionsTests
         DateTime result = monday.Previous(DayOfWeek.Friday);
 
         // Assert
-        result.Should().Be(new DateTime(2023, 12, 29));
+        result.ShouldBe(new DateTime(2023, 12, 29));
     }
 
     [Fact]
@@ -524,7 +524,7 @@ public sealed class DateTimeExtensionsTests
         List<DateTime> result = start.To(end).ToList();
 
         // Assert
-        result.Should().Equal(new DateTime(2024, 5, 1, 14, 30, 0), new DateTime(2024, 5, 2, 14, 30, 0));
+        result.ShouldBe(new[] { new DateTime(2024, 5, 1, 14, 30, 0), new DateTime(2024, 5, 2, 14, 30, 0) });
     }
 
     [Fact]
@@ -538,6 +538,6 @@ public sealed class DateTimeExtensionsTests
         List<DateTime> result = start.Date.To(end.Date).ToList();
 
         // Assert
-        result.Should().Equal(new DateTime(2024, 5, 1), new DateTime(2024, 5, 2), new DateTime(2024, 5, 3));
+        result.ShouldBe(new[] { new DateTime(2024, 5, 1), new DateTime(2024, 5, 2), new DateTime(2024, 5, 3) });
     }
 }

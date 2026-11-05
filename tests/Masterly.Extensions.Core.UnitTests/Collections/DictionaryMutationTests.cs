@@ -1,7 +1,8 @@
 using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
-using FluentAssertions;
+using System.Linq;
+using Shouldly;
 using Xunit;
 
 namespace Masterly.Extensions.Core.UnitTests.Collections;
@@ -18,7 +19,7 @@ public sealed class DictionaryMutationTests
         int result = source.GetOrDefault("a", 99);
 
         // Assert
-        result.Should().Be(1);
+        result.ShouldBe(1);
     }
 
     [Fact]
@@ -31,7 +32,7 @@ public sealed class DictionaryMutationTests
         string result = source.GetOrDefault("theme", "light");
 
         // Assert
-        result.Should().Be("light");
+        result.ShouldBe("light");
     }
 
     [Fact]
@@ -41,8 +42,8 @@ public sealed class DictionaryMutationTests
         IDictionary<string, int> source = new Dictionary<string, int> { ["a"] = 1 };
 
         // Act & Assert
-        source.GetOrDefault("a", 5).Should().Be(1);
-        source.GetOrDefault("b", 5).Should().Be(5);
+        source.GetOrDefault("a", 5).ShouldBe(1);
+        source.GetOrDefault("b", 5).ShouldBe(5);
     }
 
     [Fact]
@@ -52,8 +53,8 @@ public sealed class DictionaryMutationTests
         IReadOnlyDictionary<string, int> source = new Dictionary<string, int> { ["a"] = 1 };
 
         // Act & Assert
-        source.GetOrDefault("a", 5).Should().Be(1);
-        source.GetOrDefault("b", 5).Should().Be(5);
+        source.GetOrDefault("a", 5).ShouldBe(1);
+        source.GetOrDefault("b", 5).ShouldBe(5);
     }
 
     [Fact]
@@ -64,8 +65,8 @@ public sealed class DictionaryMutationTests
         source["a"] = 1;
 
         // Act & Assert
-        source.GetOrDefault("a", 5).Should().Be(1);
-        source.GetOrDefault("b", 5).Should().Be(5);
+        source.GetOrDefault("a", 5).ShouldBe(1);
+        source.GetOrDefault("b", 5).ShouldBe(5);
     }
 
     [Fact]
@@ -78,7 +79,7 @@ public sealed class DictionaryMutationTests
         Action act = () => source.GetOrDefault("a", 1);
 
         // Assert
-        act.Should().Throw<ArgumentNullException>().WithParameterName("source");
+        Should.Throw<ArgumentNullException>(act).ParamName.ShouldBe("source");
     }
 
     [Fact]
@@ -91,7 +92,7 @@ public sealed class DictionaryMutationTests
         Action act = () => source.GetOrDefault(null!, 1);
 
         // Assert
-        act.Should().Throw<ArgumentNullException>().WithParameterName("key");
+        Should.Throw<ArgumentNullException>(act).ParamName.ShouldBe("key");
     }
 
     [Fact]
@@ -104,8 +105,8 @@ public sealed class DictionaryMutationTests
         int result = hits.Increment("/home");
 
         // Assert
-        result.Should().Be(1);
-        hits["/home"].Should().Be(1);
+        result.ShouldBe(1);
+        hits["/home"].ShouldBe(1);
     }
 
     [Fact]
@@ -118,8 +119,8 @@ public sealed class DictionaryMutationTests
         int result = hits.Increment("/home");
 
         // Assert
-        result.Should().Be(5);
-        hits["/home"].Should().Be(5);
+        result.ShouldBe(5);
+        hits["/home"].ShouldBe(5);
     }
 
     [Theory]
@@ -134,8 +135,8 @@ public sealed class DictionaryMutationTests
         int result = totals.Increment("sku", by);
 
         // Assert
-        result.Should().Be(expected);
-        totals["sku"].Should().Be(expected);
+        result.ShouldBe(expected);
+        totals["sku"].ShouldBe(expected);
     }
 
     [Fact]
@@ -148,7 +149,7 @@ public sealed class DictionaryMutationTests
         Action act = () => source.Increment("a");
 
         // Assert
-        act.Should().Throw<ArgumentNullException>().WithParameterName("source");
+        Should.Throw<ArgumentNullException>(act).ParamName.ShouldBe("source");
     }
 
     [Fact]
@@ -161,7 +162,7 @@ public sealed class DictionaryMutationTests
         Action act = () => source.Increment(null!);
 
         // Assert
-        act.Should().Throw<ArgumentNullException>().WithParameterName("key");
+        Should.Throw<ArgumentNullException>(act).ParamName.ShouldBe("key");
     }
 
     [Fact]
@@ -174,8 +175,8 @@ public sealed class DictionaryMutationTests
         int removed = source.RemoveWhere((key, value) => value % 2 == 1);
 
         // Assert
-        removed.Should().Be(2);
-        source.Should().Equal(new Dictionary<string, int> { ["b"] = 2 });
+        removed.ShouldBe(2);
+        source.ShouldBe(new Dictionary<string, int> { ["b"] = 2 });
     }
 
     [Fact]
@@ -188,8 +189,8 @@ public sealed class DictionaryMutationTests
         int removed = source.RemoveWhere((key, _) => key.StartsWith("tmp-", StringComparison.Ordinal));
 
         // Assert
-        removed.Should().Be(1);
-        source.Keys.Should().Equal("keep");
+        removed.ShouldBe(1);
+        source.Keys.ShouldBe(new[] { "keep" });
     }
 
     [Fact]
@@ -202,8 +203,8 @@ public sealed class DictionaryMutationTests
         int removed = source.RemoveWhere((_, _) => false);
 
         // Assert
-        removed.Should().Be(0);
-        source.Should().HaveCount(1);
+        removed.ShouldBe(0);
+        source.Count().ShouldBe(1);
     }
 
     [Fact]
@@ -213,7 +214,7 @@ public sealed class DictionaryMutationTests
         int removed = new Dictionary<int, int>().RemoveWhere((_, _) => true);
 
         // Assert
-        removed.Should().Be(0);
+        removed.ShouldBe(0);
     }
 
     [Fact]
@@ -226,7 +227,7 @@ public sealed class DictionaryMutationTests
         Action act = () => source.RemoveWhere((_, _) => true);
 
         // Assert
-        act.Should().Throw<ArgumentNullException>().WithParameterName("source");
+        Should.Throw<ArgumentNullException>(act).ParamName.ShouldBe("source");
     }
 
     [Fact]
@@ -239,7 +240,7 @@ public sealed class DictionaryMutationTests
         Action act = () => new Dictionary<string, int>().RemoveWhere(predicate);
 
         // Assert
-        act.Should().Throw<ArgumentNullException>().WithParameterName("predicate");
+        Should.Throw<ArgumentNullException>(act).ParamName.ShouldBe("predicate");
     }
 
     [Fact]
@@ -252,8 +253,8 @@ public sealed class DictionaryMutationTests
         int result = source.AddOrUpdate("a", 1, (key, existing) => existing + 100);
 
         // Assert
-        result.Should().Be(1);
-        source["a"].Should().Be(1);
+        result.ShouldBe(1);
+        source["a"].ShouldBe(1);
     }
 
     [Fact]
@@ -271,9 +272,9 @@ public sealed class DictionaryMutationTests
         });
 
         // Assert
-        result.Should().Be(101);
-        source["a"].Should().Be(101);
-        seenKey.Should().Be("a");
+        result.ShouldBe(101);
+        source["a"].ShouldBe(101);
+        seenKey.ShouldBe("a");
     }
 
     [Fact]
@@ -286,7 +287,7 @@ public sealed class DictionaryMutationTests
         Action act = () => source.AddOrUpdate("a", 1, (_, existing) => existing);
 
         // Assert
-        act.Should().Throw<ArgumentNullException>().WithParameterName("source");
+        Should.Throw<ArgumentNullException>(act).ParamName.ShouldBe("source");
     }
 
     [Fact]
@@ -299,6 +300,6 @@ public sealed class DictionaryMutationTests
         Action act = () => new Dictionary<string, int>().AddOrUpdate("a", 1, updateValueFactory);
 
         // Assert
-        act.Should().Throw<ArgumentNullException>().WithParameterName("updateValueFactory");
+        Should.Throw<ArgumentNullException>(act).ParamName.ShouldBe("updateValueFactory");
     }
 }

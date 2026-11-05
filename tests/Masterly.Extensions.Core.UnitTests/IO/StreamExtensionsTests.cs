@@ -4,7 +4,7 @@ using System.Linq;
 using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
-using FluentAssertions;
+using Shouldly;
 using Xunit;
 
 namespace Masterly.Extensions.Core.UnitTests.IO;
@@ -21,7 +21,7 @@ public sealed class StreamExtensionsTests
         string result = await stream.ReadAllTextAsync();
 
         // Assert
-        result.Should().Be("مرحبا, world");
+        result.ShouldBe("مرحبا, world");
     }
 
     [Fact]
@@ -35,7 +35,7 @@ public sealed class StreamExtensionsTests
         string result = await stream.ReadAllTextAsync();
 
         // Assert
-        result.Should().Be("keep");
+        result.ShouldBe("keep");
     }
 
     [Fact]
@@ -48,8 +48,8 @@ public sealed class StreamExtensionsTests
         await stream.ReadAllTextAsync();
 
         // Assert
-        stream.CanRead.Should().BeTrue();
-        stream.Position.Should().Be(stream.Length);
+        stream.CanRead.ShouldBeTrue();
+        stream.Position.ShouldBe(stream.Length);
     }
 
     [Fact]
@@ -63,7 +63,7 @@ public sealed class StreamExtensionsTests
         string result = await stream.ReadAllTextAsync();
 
         // Assert
-        result.Should().Be("héllo");
+        result.ShouldBe("héllo");
     }
 
     [Fact]
@@ -77,7 +77,7 @@ public sealed class StreamExtensionsTests
         string result = await stream.ReadAllTextAsync();
 
         // Assert
-        result.Should().Be("text");
+        result.ShouldBe("text");
     }
 
     [Fact]
@@ -91,7 +91,7 @@ public sealed class StreamExtensionsTests
         string result = await stream.ReadAllTextAsync(latin1);
 
         // Assert
-        result.Should().Be("café");
+        result.ShouldBe("café");
     }
 
     [Fact]
@@ -104,7 +104,7 @@ public sealed class StreamExtensionsTests
         string result = await stream.ReadAllTextAsync();
 
         // Assert
-        result.Should().BeEmpty();
+        result.ShouldBeEmpty();
     }
 
     [Fact]
@@ -118,7 +118,7 @@ public sealed class StreamExtensionsTests
         Func<Task> act = () => stream.ReadAllTextAsync(cancellationToken: cancelled);
 
         // Assert
-        await act.Should().ThrowAsync<OperationCanceledException>();
+        await Should.ThrowAsync<OperationCanceledException>(act);
     }
 
     [Fact]
@@ -134,7 +134,7 @@ public sealed class StreamExtensionsTests
             .WithTimeout(TimeSpan.FromSeconds(10));
 
         // Assert
-        await act.Should().ThrowAsync<OperationCanceledException>();
+        await Should.ThrowAsync<OperationCanceledException>(act);
     }
 
     [Fact]
@@ -148,7 +148,7 @@ public sealed class StreamExtensionsTests
         string result = await stream.ReadAllTextAsync();
 
         // Assert
-        result.Should().Be(text);
+        result.ShouldBe(text);
     }
 
     [Fact]
@@ -161,7 +161,7 @@ public sealed class StreamExtensionsTests
         Action act = () => stream.ReadAllTextAsync();
 
         // Assert
-        act.Should().Throw<ArgumentNullException>().WithParameterName("stream");
+        Should.Throw<ArgumentNullException>(act).ParamName.ShouldBe("stream");
     }
 
     [Fact]
@@ -175,7 +175,7 @@ public sealed class StreamExtensionsTests
         byte[] result = await stream.ToByteArrayAsync();
 
         // Assert
-        result.Should().Equal(3, 4, 5);
+        result.ShouldBe(new byte[] { 3, 4, 5 });
     }
 
     [Fact]
@@ -188,7 +188,7 @@ public sealed class StreamExtensionsTests
         await stream.ToByteArrayAsync();
 
         // Assert
-        stream.CanRead.Should().BeTrue();
+        stream.CanRead.ShouldBeTrue();
     }
 
     [Fact]
@@ -201,7 +201,7 @@ public sealed class StreamExtensionsTests
         byte[] result = await stream.ToByteArrayAsync();
 
         // Assert
-        result.Should().BeEmpty();
+        result.ShouldBeEmpty();
     }
 
     [Fact]
@@ -215,7 +215,7 @@ public sealed class StreamExtensionsTests
         byte[] result = await stream.ToByteArrayAsync();
 
         // Assert
-        result.Should().Equal(bytes);
+        result.ShouldBe(bytes);
     }
 
     [Fact]
@@ -229,7 +229,7 @@ public sealed class StreamExtensionsTests
         Func<Task> act = () => stream.ToByteArrayAsync(cancelled);
 
         // Assert
-        await act.Should().ThrowAsync<OperationCanceledException>();
+        await Should.ThrowAsync<OperationCanceledException>(act);
     }
 
     [Fact]
@@ -242,7 +242,7 @@ public sealed class StreamExtensionsTests
         Action act = () => stream.ToByteArrayAsync();
 
         // Assert
-        act.Should().Throw<ArgumentNullException>().WithParameterName("stream");
+        Should.Throw<ArgumentNullException>(act).ParamName.ShouldBe("stream");
     }
 
     /// <summary>

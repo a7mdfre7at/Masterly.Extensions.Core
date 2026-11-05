@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
-using FluentAssertions;
+using Shouldly;
 using Xunit;
 
 namespace Masterly.Extensions.Core.UnitTests.Collections;
@@ -25,7 +25,7 @@ public sealed class EnumerableExtensionsTests
         IEnumerable<int> result = new[] { 1, 2 }.Union(3);
 
         // Assert
-        result.Should().Equal(1, 2, 3);
+        result.ShouldBe(new[] { 1, 2, 3 });
     }
 
     [Fact]
@@ -35,7 +35,7 @@ public sealed class EnumerableExtensionsTests
         IEnumerable<int> result = new[] { 1, 2, 2 }.Union(2);
 
         // Assert
-        result.Should().Equal(1, 2);
+        result.ShouldBe(new[] { 1, 2 });
     }
 
     [Fact]
@@ -48,7 +48,7 @@ public sealed class EnumerableExtensionsTests
         Action act = () => source.Union(1);
 
         // Assert
-        act.Should().Throw<ArgumentNullException>().WithParameterName("source");
+        Should.Throw<ArgumentNullException>(act).ParamName.ShouldBe("source");
     }
 
     [Fact]
@@ -58,7 +58,7 @@ public sealed class EnumerableExtensionsTests
         bool result = Enumerable.Empty<int>().IsEmpty();
 
         // Assert
-        result.Should().BeTrue();
+        result.ShouldBeTrue();
     }
 
     [Fact]
@@ -68,7 +68,7 @@ public sealed class EnumerableExtensionsTests
         bool result = new[] { 1 }.IsEmpty();
 
         // Assert
-        result.Should().BeFalse();
+        result.ShouldBeFalse();
     }
 
     [Fact]
@@ -81,7 +81,7 @@ public sealed class EnumerableExtensionsTests
         Action act = () => source.IsEmpty();
 
         // Assert
-        act.Should().Throw<ArgumentNullException>().WithParameterName("source");
+        Should.Throw<ArgumentNullException>(act).ParamName.ShouldBe("source");
     }
 
     [Fact]
@@ -91,9 +91,9 @@ public sealed class EnumerableExtensionsTests
         List<int[]> result = new[] { 1, 2, 3 }.Split(2).Select(chunk => chunk.ToArray()).ToList();
 
         // Assert
-        result.Should().HaveCount(2);
-        result[0].Should().Equal(1, 2);
-        result[1].Should().Equal(3);
+        result.Count().ShouldBe(2);
+        result[0].ShouldBe(new[] { 1, 2 });
+        result[1].ShouldBe(new[] { 3 });
     }
 
     [Fact]
@@ -103,8 +103,8 @@ public sealed class EnumerableExtensionsTests
         List<int[]> result = new[] { 1, 2, 3, 4 }.Split(2).Select(chunk => chunk.ToArray()).ToList();
 
         // Assert
-        result.Should().HaveCount(2);
-        result[1].Should().Equal(3, 4);
+        result.Count().ShouldBe(2);
+        result[1].ShouldBe(new[] { 3, 4 });
     }
 
     [Fact]
@@ -114,7 +114,7 @@ public sealed class EnumerableExtensionsTests
         IEnumerable<IEnumerable<int>> result = Array.Empty<int>().Split(3);
 
         // Assert
-        result.Should().BeEmpty();
+        result.ShouldBeEmpty();
     }
 
     [Theory]
@@ -126,7 +126,7 @@ public sealed class EnumerableExtensionsTests
         Action act = () => new[] { 1, 2, 3 }.Split(size);
 
         // Assert
-        act.Should().Throw<ArgumentOutOfRangeException>().WithParameterName("size");
+        Should.Throw<ArgumentOutOfRangeException>(act).ParamName.ShouldBe("size");
     }
 
     [Fact]
@@ -139,7 +139,7 @@ public sealed class EnumerableExtensionsTests
         Action act = () => source.Split(2);
 
         // Assert
-        act.Should().Throw<ArgumentNullException>().WithParameterName("source");
+        Should.Throw<ArgumentNullException>(act).ParamName.ShouldBe("source");
     }
 
     [Theory]
@@ -153,7 +153,7 @@ public sealed class EnumerableExtensionsTests
         bool result = source.MatchAny(target);
 
         // Assert
-        result.Should().Be(expected);
+        result.ShouldBe(expected);
     }
 
     [Fact]
@@ -163,7 +163,7 @@ public sealed class EnumerableExtensionsTests
         bool result = new string?[] { "a" }.MatchAny(null, "a");
 
         // Assert
-        result.Should().BeTrue();
+        result.ShouldBeTrue();
     }
 
     [Fact]
@@ -173,7 +173,7 @@ public sealed class EnumerableExtensionsTests
         bool result = new string?[] { "a", null }.MatchAny(null, "b");
 
         // Assert
-        result.Should().BeTrue();
+        result.ShouldBeTrue();
     }
 
     [Fact]
@@ -183,7 +183,7 @@ public sealed class EnumerableExtensionsTests
         bool result = new[] { "Apple" }.MatchAny(new[] { "APPLE" }, StringComparer.OrdinalIgnoreCase);
 
         // Assert
-        result.Should().BeTrue();
+        result.ShouldBeTrue();
     }
 
     [Fact]
@@ -193,7 +193,7 @@ public sealed class EnumerableExtensionsTests
         Action act = () => new[] { 1 }.MatchAny((int[])null!);
 
         // Assert
-        act.Should().Throw<ArgumentNullException>().WithParameterName("target");
+        Should.Throw<ArgumentNullException>(act).ParamName.ShouldBe("target");
     }
 
     [Fact]
@@ -206,7 +206,7 @@ public sealed class EnumerableExtensionsTests
         Action act = () => source.MatchAny(1);
 
         // Assert
-        act.Should().Throw<ArgumentNullException>().WithParameterName("source");
+        Should.Throw<ArgumentNullException>(act).ParamName.ShouldBe("source");
     }
 
     [Theory]
@@ -222,7 +222,7 @@ public sealed class EnumerableExtensionsTests
         bool result = source.MatchAll(target);
 
         // Assert
-        result.Should().Be(expected);
+        result.ShouldBe(expected);
     }
 
     [Fact]
@@ -232,7 +232,7 @@ public sealed class EnumerableExtensionsTests
         bool result = new[] { 1, 1 }.MatchAll(1, 2);
 
         // Assert
-        result.Should().BeFalse();
+        result.ShouldBeFalse();
     }
 
     [Fact]
@@ -242,7 +242,7 @@ public sealed class EnumerableExtensionsTests
         bool result = new[] { 1, 2, 2 }.MatchAll(2, 1, 2);
 
         // Assert
-        result.Should().BeTrue();
+        result.ShouldBeTrue();
     }
 
     [Fact]
@@ -253,8 +253,8 @@ public sealed class EnumerableExtensionsTests
         bool different = new string?[] { null, "a" }.MatchAll("a", null, null);
 
         // Assert
-        same.Should().BeTrue();
-        different.Should().BeFalse();
+        same.ShouldBeTrue();
+        different.ShouldBeFalse();
     }
 
     [Fact]
@@ -264,7 +264,7 @@ public sealed class EnumerableExtensionsTests
         bool result = new[] { "a", "B" }.MatchAll(new[] { "b", "A" }, StringComparer.OrdinalIgnoreCase);
 
         // Assert
-        result.Should().BeTrue();
+        result.ShouldBeTrue();
     }
 
     [Fact]
@@ -274,7 +274,7 @@ public sealed class EnumerableExtensionsTests
         Action act = () => new[] { 1 }.MatchAll((int[])null!);
 
         // Assert
-        act.Should().Throw<ArgumentNullException>().WithParameterName("target");
+        Should.Throw<ArgumentNullException>(act).ParamName.ShouldBe("target");
     }
 
     [Fact]
@@ -287,7 +287,7 @@ public sealed class EnumerableExtensionsTests
         Action act = () => source.MatchAll(1);
 
         // Assert
-        act.Should().Throw<ArgumentNullException>().WithParameterName("source");
+        Should.Throw<ArgumentNullException>(act).ParamName.ShouldBe("source");
     }
 
     [Theory]
@@ -300,7 +300,7 @@ public sealed class EnumerableExtensionsTests
         bool result = source.AllIn(target);
 
         // Assert
-        result.Should().Be(expected);
+        result.ShouldBe(expected);
     }
 
     [Fact]
@@ -310,7 +310,7 @@ public sealed class EnumerableExtensionsTests
         bool result = new[] { "A" }.AllIn(new[] { "a", "b" }, StringComparer.OrdinalIgnoreCase);
 
         // Assert
-        result.Should().BeTrue();
+        result.ShouldBeTrue();
     }
 
     [Fact]
@@ -320,7 +320,7 @@ public sealed class EnumerableExtensionsTests
         Action act = () => new[] { 1 }.AllIn((int[])null!);
 
         // Assert
-        act.Should().Throw<ArgumentNullException>().WithParameterName("target");
+        Should.Throw<ArgumentNullException>(act).ParamName.ShouldBe("target");
     }
 
     [Fact]
@@ -333,7 +333,7 @@ public sealed class EnumerableExtensionsTests
         Action act = () => source.AllIn(1);
 
         // Assert
-        act.Should().Throw<ArgumentNullException>().WithParameterName("source");
+        Should.Throw<ArgumentNullException>(act).ParamName.ShouldBe("source");
     }
 
     [Theory]
@@ -346,7 +346,7 @@ public sealed class EnumerableExtensionsTests
         bool result = source.ContainsAll(target);
 
         // Assert
-        result.Should().Be(expected);
+        result.ShouldBe(expected);
     }
 
     [Fact]
@@ -356,7 +356,7 @@ public sealed class EnumerableExtensionsTests
         bool result = new[] { "a", "b" }.ContainsAll(new[] { "B" }, StringComparer.OrdinalIgnoreCase);
 
         // Assert
-        result.Should().BeTrue();
+        result.ShouldBeTrue();
     }
 
     [Fact]
@@ -366,7 +366,7 @@ public sealed class EnumerableExtensionsTests
         Action act = () => new[] { 1 }.ContainsAll((int[])null!);
 
         // Assert
-        act.Should().Throw<ArgumentNullException>().WithParameterName("target");
+        Should.Throw<ArgumentNullException>(act).ParamName.ShouldBe("target");
     }
 
     [Fact]
@@ -379,7 +379,7 @@ public sealed class EnumerableExtensionsTests
         Action act = () => source.ContainsAll(1);
 
         // Assert
-        act.Should().Throw<ArgumentNullException>().WithParameterName("source");
+        Should.Throw<ArgumentNullException>(act).ParamName.ShouldBe("source");
     }
 
     [Fact]
@@ -392,7 +392,7 @@ public sealed class EnumerableExtensionsTests
         string result = rows.ToHtmlTable();
 
         // Assert
-        result.Should().Be(
+        result.ShouldBe(
             "<table><thead><tr><th>Name</th><th>Age</th></tr></thead>"
             + "<tbody><tr><td>Ahmad</td><td>30</td></tr></tbody></table>");
     }
@@ -407,8 +407,8 @@ public sealed class EnumerableExtensionsTests
         string result = rows.ToHtmlTable();
 
         // Assert
-        result.Should().Contain("<td>&lt;script&gt;alert(&#39;x&#39;)&lt;/script&gt;</td>");
-        result.Should().NotContain("<script>");
+        result.ShouldContain("<td>&lt;script&gt;alert(&#39;x&#39;)&lt;/script&gt;</td>", Case.Sensitive);
+        result.ShouldNotContain("<script>", Case.Sensitive);
     }
 
     [Fact]
@@ -421,7 +421,7 @@ public sealed class EnumerableExtensionsTests
         string result = rows.ToHtmlTable();
 
         // Assert
-        result.Should().Contain("<tr><td></td><td>1</td></tr>");
+        result.ShouldContain("<tr><td></td><td>1</td></tr>", Case.Sensitive);
     }
 
     [Fact]
@@ -431,7 +431,7 @@ public sealed class EnumerableExtensionsTests
         string result = Array.Empty<HtmlRow>().ToHtmlTable();
 
         // Assert
-        result.Should().Be("<table><thead><tr><th>Name</th><th>Age</th></tr></thead><tbody></tbody></table>");
+        result.ShouldBe("<table><thead><tr><th>Name</th><th>Age</th></tr></thead><tbody></tbody></table>");
     }
 
     [Fact]
@@ -444,6 +444,6 @@ public sealed class EnumerableExtensionsTests
         Action act = () => source.ToHtmlTable();
 
         // Assert
-        act.Should().Throw<ArgumentNullException>().WithParameterName("source");
+        Should.Throw<ArgumentNullException>(act).ParamName.ShouldBe("source");
     }
 }

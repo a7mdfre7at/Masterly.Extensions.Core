@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
 using System.Numerics;
-using FluentAssertions;
+using Shouldly;
 using Xunit;
 
 namespace Masterly.Extensions.Core.UnitTests.Strings;
@@ -22,7 +22,7 @@ public sealed class StringTryParseTests
         int? result = text.TryParse<int>();
 
         // Assert
-        result.Should().Be(expected);
+        result.ShouldBe(expected);
     }
 
     [Theory]
@@ -37,7 +37,7 @@ public sealed class StringTryParseTests
         int? result = text.TryParse<int>();
 
         // Assert
-        result.Should().BeNull();
+        result.ShouldBeNull();
     }
 
     [Theory]
@@ -51,7 +51,7 @@ public sealed class StringTryParseTests
         int? result = text.TryParse<int>();
 
         // Assert
-        result.Should().BeNull();
+        result.ShouldBeNull();
     }
 
     [Fact]
@@ -61,7 +61,7 @@ public sealed class StringTryParseTests
         long? result = "99999999999".TryParse<long>();
 
         // Assert
-        result.Should().Be(99_999_999_999L);
+        result.ShouldBe(99_999_999_999L);
     }
 
     [Theory]
@@ -73,7 +73,7 @@ public sealed class StringTryParseTests
         short? result = text.TryParse<short>();
 
         // Assert
-        result.Should().Be(expected);
+        result.ShouldBe(expected);
     }
 
     [Fact]
@@ -83,7 +83,7 @@ public sealed class StringTryParseTests
         short? result = "32768".TryParse<short>();
 
         // Assert
-        result.Should().BeNull();
+        result.ShouldBeNull();
     }
 
     [Theory]
@@ -95,7 +95,7 @@ public sealed class StringTryParseTests
         byte? result = text.TryParse<byte>();
 
         // Assert
-        result.Should().Be(expected);
+        result.ShouldBe(expected);
     }
 
     [Theory]
@@ -107,7 +107,7 @@ public sealed class StringTryParseTests
         byte? result = text.TryParse<byte>();
 
         // Assert
-        result.Should().BeNull();
+        result.ShouldBeNull();
     }
 
     [Theory]
@@ -120,7 +120,7 @@ public sealed class StringTryParseTests
         double? result = text.TryParse<double>();
 
         // Assert
-        result.Should().Be(expected);
+        result.ShouldBe(expected);
     }
 
     [Fact]
@@ -133,7 +133,7 @@ public sealed class StringTryParseTests
         double? result = "1.5".TryParse<double>();
 
         // Assert
-        result.Should().Be(1.5);
+        result.ShouldBe(1.5);
     }
 
     [Theory]
@@ -148,7 +148,7 @@ public sealed class StringTryParseTests
         double? result = text.TryParse<double>();
 
         // Assert
-        result.Should().BeNull();
+        result.ShouldBeNull();
     }
 
     [Theory]
@@ -160,7 +160,7 @@ public sealed class StringTryParseTests
         decimal? result = text.TryParse<decimal>();
 
         // Assert
-        result.Should().BeNull();
+        result.ShouldBeNull();
     }
 
     [Theory]
@@ -172,7 +172,7 @@ public sealed class StringTryParseTests
         DayOfWeek? result = text.TryParse<DayOfWeek>();
 
         // Assert
-        result.Should().BeNull();
+        result.ShouldBeNull();
     }
 
     [Theory]
@@ -184,7 +184,7 @@ public sealed class StringTryParseTests
         FileShare? result = text.TryParse<FileShare>();
 
         // Assert
-        result.Should().Be(expected);
+        result.ShouldBe(expected);
     }
 
     [Fact]
@@ -194,7 +194,7 @@ public sealed class StringTryParseTests
         FileShare? result = "64".TryParse<FileShare>();
 
         // Assert
-        result.Should().BeNull();
+        result.ShouldBeNull();
     }
 
     [Fact]
@@ -204,7 +204,7 @@ public sealed class StringTryParseTests
         float? result = "2.5".TryParse<float>();
 
         // Assert
-        result.Should().Be(2.5f);
+        result.ShouldBe(2.5f);
     }
 
     [Theory]
@@ -217,7 +217,7 @@ public sealed class StringTryParseTests
         decimal? result = text.TryParse<decimal>();
 
         // Assert
-        result.Should().Be(decimal.Parse(expected, CultureInfo.InvariantCulture));
+        result.ShouldBe(decimal.Parse(expected, CultureInfo.InvariantCulture));
     }
 
     [Theory]
@@ -230,7 +230,7 @@ public sealed class StringTryParseTests
         decimal? result = text.TryParse<decimal>();
 
         // Assert
-        result.Should().BeNull();
+        result.ShouldBeNull();
     }
 
     [Fact]
@@ -240,7 +240,7 @@ public sealed class StringTryParseTests
         decimal? result = "1e3".TryParse<decimal>();
 
         // Assert
-        result.Should().BeNull();
+        result.ShouldBeNull();
     }
 
     [Theory]
@@ -253,7 +253,7 @@ public sealed class StringTryParseTests
         bool? result = text.TryParse<bool>();
 
         // Assert
-        result.Should().Be(expected);
+        result.ShouldBe(expected);
     }
 
     [Theory]
@@ -265,7 +265,7 @@ public sealed class StringTryParseTests
         bool? result = text.TryParse<bool>();
 
         // Assert
-        result.Should().BeNull();
+        result.ShouldBeNull();
     }
 
     [Theory]
@@ -278,7 +278,7 @@ public sealed class StringTryParseTests
         Guid? result = text.TryParse<Guid>();
 
         // Assert
-        result.Should().Be(new Guid("3f2504e0-4f89-11d3-9a0c-0305e82c3301"));
+        result.ShouldBe(new Guid("3f2504e0-4f89-11d3-9a0c-0305e82c3301"));
     }
 
     [Fact]
@@ -288,7 +288,7 @@ public sealed class StringTryParseTests
         Guid? result = "not-a-guid".TryParse<Guid>();
 
         // Assert
-        result.Should().BeNull();
+        result.ShouldBeNull();
     }
 
     [Fact]
@@ -298,8 +298,8 @@ public sealed class StringTryParseTests
         DateTime? result = "2024-01-15T10:30:00Z".TryParse<DateTime>();
 
         // Assert
-        result.Should().Be(new DateTime(2024, 1, 15, 10, 30, 0, DateTimeKind.Utc));
-        result!.Value.Kind.Should().Be(DateTimeKind.Utc);
+        result.ShouldBe(new DateTime(2024, 1, 15, 10, 30, 0, DateTimeKind.Utc));
+        result!.Value.Kind.ShouldBe(DateTimeKind.Utc);
     }
 
     [Theory]
@@ -314,8 +314,8 @@ public sealed class StringTryParseTests
         DateTime? result = text.TryParse<DateTime>();
 
         // Assert
-        result.Should().Be(new DateTime(2024, 1, 15, 7, 30, 0, DateTimeKind.Utc));
-        result!.Value.Kind.Should().Be(DateTimeKind.Utc);
+        result.ShouldBe(new DateTime(2024, 1, 15, 7, 30, 0, DateTimeKind.Utc));
+        result!.Value.Kind.ShouldBe(DateTimeKind.Utc);
     }
 
     [Fact]
@@ -325,8 +325,8 @@ public sealed class StringTryParseTests
         DateTime? result = "2024-01-15T10:30:00".TryParse<DateTime>();
 
         // Assert
-        result.Should().Be(new DateTime(2024, 1, 15, 10, 30, 0, DateTimeKind.Unspecified));
-        result!.Value.Kind.Should().Be(DateTimeKind.Unspecified);
+        result.ShouldBe(new DateTime(2024, 1, 15, 10, 30, 0, DateTimeKind.Unspecified));
+        result!.Value.Kind.ShouldBe(DateTimeKind.Unspecified);
     }
 
     [Fact]
@@ -339,7 +339,7 @@ public sealed class StringTryParseTests
         DateTime? result = "01/02/2024".TryParse<DateTime>();
 
         // Assert
-        result.Should().Be(new DateTime(2024, 1, 2));
+        result.ShouldBe(new DateTime(2024, 1, 2));
     }
 
     [Fact]
@@ -349,7 +349,7 @@ public sealed class StringTryParseTests
         DateTime? result = "2024-13-45".TryParse<DateTime>();
 
         // Assert
-        result.Should().BeNull();
+        result.ShouldBeNull();
     }
 
     [Fact]
@@ -359,8 +359,8 @@ public sealed class StringTryParseTests
         DateTimeOffset? result = "2024-01-15T10:30:00+03:00".TryParse<DateTimeOffset>();
 
         // Assert
-        result.Should().Be(new DateTimeOffset(2024, 1, 15, 10, 30, 0, TimeSpan.FromHours(3)));
-        result!.Value.Offset.Should().Be(TimeSpan.FromHours(3));
+        result.ShouldBe(new DateTimeOffset(2024, 1, 15, 10, 30, 0, TimeSpan.FromHours(3)));
+        result!.Value.Offset.ShouldBe(TimeSpan.FromHours(3));
     }
 
     [Fact]
@@ -370,8 +370,8 @@ public sealed class StringTryParseTests
         DateTimeOffset? result = "2024-01-15T10:30:00".TryParse<DateTimeOffset>();
 
         // Assert
-        result.Should().Be(new DateTimeOffset(2024, 1, 15, 10, 30, 0, TimeSpan.Zero));
-        result!.Value.Offset.Should().Be(TimeSpan.Zero);
+        result.ShouldBe(new DateTimeOffset(2024, 1, 15, 10, 30, 0, TimeSpan.Zero));
+        result!.Value.Offset.ShouldBe(TimeSpan.Zero);
     }
 
     [Fact]
@@ -381,8 +381,8 @@ public sealed class StringTryParseTests
         DateTimeOffset? result = "2024-01-15T10:30:00Z".TryParse<DateTimeOffset>();
 
         // Assert
-        result.Should().Be(new DateTimeOffset(2024, 1, 15, 10, 30, 0, TimeSpan.Zero));
-        result!.Value.Offset.Should().Be(TimeSpan.Zero);
+        result.ShouldBe(new DateTimeOffset(2024, 1, 15, 10, 30, 0, TimeSpan.Zero));
+        result!.Value.Offset.ShouldBe(TimeSpan.Zero);
     }
 
     [Theory]
@@ -399,7 +399,7 @@ public sealed class StringTryParseTests
         TimeSpan? result = text.TryParse<TimeSpan>();
 
         // Assert
-        result.Should().Be(new TimeSpan(days, hours, minutes, seconds));
+        result.ShouldBe(new TimeSpan(days, hours, minutes, seconds));
     }
 
     [Fact]
@@ -409,7 +409,7 @@ public sealed class StringTryParseTests
         TimeSpan? result = "1h30m".TryParse<TimeSpan>();
 
         // Assert
-        result.Should().BeNull();
+        result.ShouldBeNull();
     }
 
     [Fact]
@@ -419,7 +419,7 @@ public sealed class StringTryParseTests
         char? result = " x ".TryParse<char>();
 
         // Assert
-        result.Should().Be('x');
+        result.ShouldBe('x');
     }
 
     [Fact]
@@ -429,7 +429,7 @@ public sealed class StringTryParseTests
         char? result = "xy".TryParse<char>();
 
         // Assert
-        result.Should().BeNull();
+        result.ShouldBeNull();
     }
 
     [Theory]
@@ -444,7 +444,7 @@ public sealed class StringTryParseTests
         DayOfWeek? result = text.TryParse<DayOfWeek>();
 
         // Assert
-        result.Should().Be(expected);
+        result.ShouldBe(expected);
     }
 
     [Theory]
@@ -458,7 +458,7 @@ public sealed class StringTryParseTests
         DayOfWeek? result = text.TryParse<DayOfWeek>();
 
         // Assert
-        result.Should().BeNull();
+        result.ShouldBeNull();
     }
 
     [Fact]
@@ -468,7 +468,7 @@ public sealed class StringTryParseTests
         DayOfWeek? result = "Funday".TryParse<DayOfWeek>();
 
         // Assert
-        result.Should().BeNull();
+        result.ShouldBeNull();
     }
 
     [Fact]
@@ -478,7 +478,7 @@ public sealed class StringTryParseTests
         ushort? result = "65535".TryParse<ushort>();
 
         // Assert
-        result.Should().Be(ushort.MaxValue);
+        result.ShouldBe(ushort.MaxValue);
     }
 
     [Fact]
@@ -488,7 +488,7 @@ public sealed class StringTryParseTests
         uint? result = "-1".TryParse<uint>();
 
         // Assert
-        result.Should().BeNull();
+        result.ShouldBeNull();
     }
 
     [Fact]
@@ -498,7 +498,7 @@ public sealed class StringTryParseTests
         ulong? result = "18446744073709551615".TryParse<ulong>();
 
         // Assert
-        result.Should().Be(ulong.MaxValue);
+        result.ShouldBe(ulong.MaxValue);
     }
 
     [Fact]
@@ -508,7 +508,7 @@ public sealed class StringTryParseTests
         sbyte? result = "-5".TryParse<sbyte>();
 
         // Assert
-        result.Should().Be((sbyte)-5);
+        result.ShouldBe((sbyte)-5);
     }
 
     [Theory]
@@ -520,7 +520,7 @@ public sealed class StringTryParseTests
         sbyte? result = text.TryParse<sbyte>();
 
         // Assert
-        result.Should().BeNull();
+        result.ShouldBeNull();
     }
 
     [Theory]
@@ -534,7 +534,7 @@ public sealed class StringTryParseTests
         uint? result = text.TryParse<uint>();
 
         // Assert
-        result.Should().BeNull();
+        result.ShouldBeNull();
     }
 
     [Theory]
@@ -546,7 +546,7 @@ public sealed class StringTryParseTests
         ushort? result = text.TryParse<ushort>();
 
         // Assert
-        result.Should().BeNull();
+        result.ShouldBeNull();
     }
 
     [Theory]
@@ -558,7 +558,7 @@ public sealed class StringTryParseTests
         ulong? result = text.TryParse<ulong>();
 
         // Assert
-        result.Should().BeNull();
+        result.ShouldBeNull();
     }
 
     [Theory]
@@ -570,7 +570,7 @@ public sealed class StringTryParseTests
         sbyte? result = text.TryParse<sbyte>();
 
         // Assert
-        result.Should().BeNull();
+        result.ShouldBeNull();
     }
 
     [Theory]
@@ -582,7 +582,7 @@ public sealed class StringTryParseTests
         uint? result = text.TryParse<uint>();
 
         // Assert
-        result.Should().Be(expected);
+        result.ShouldBe(expected);
     }
 
     [Fact]
@@ -592,7 +592,7 @@ public sealed class StringTryParseTests
         KeyValuePair<int, int>? result = "1,2".TryParse<KeyValuePair<int, int>>();
 
         // Assert
-        result.Should().BeNull();
+        result.ShouldBeNull();
     }
 
     [Theory]
@@ -605,7 +605,7 @@ public sealed class StringTryParseTests
         Int128? result = text.TryParse<Int128>();
 
         // Assert
-        result.Should().Be(Int128.Parse(expected, CultureInfo.InvariantCulture));
+        result.ShouldBe(Int128.Parse(expected, CultureInfo.InvariantCulture));
     }
 
     [Theory]
@@ -623,7 +623,7 @@ public sealed class StringTryParseTests
         Int128? result = text.TryParse<Int128>();
 
         // Assert
-        result.Should().BeNull();
+        result.ShouldBeNull();
     }
 
     [Theory]
@@ -637,7 +637,7 @@ public sealed class StringTryParseTests
         UInt128? result = text.TryParse<UInt128>();
 
         // Assert
-        result.Should().BeNull();
+        result.ShouldBeNull();
     }
 
     [Fact]
@@ -647,7 +647,7 @@ public sealed class StringTryParseTests
         UInt128? result = "340282366920938463463374607431768211455".TryParse<UInt128>();
 
         // Assert
-        result.Should().Be(UInt128.MaxValue);
+        result.ShouldBe(UInt128.MaxValue);
     }
 
     [Theory]
@@ -661,7 +661,7 @@ public sealed class StringTryParseTests
         Half? result = text.TryParse<Half>();
 
         // Assert
-        result.Should().Be((Half)expected);
+        result.ShouldBe((Half)expected);
     }
 
     [Theory]
@@ -677,7 +677,7 @@ public sealed class StringTryParseTests
         Half? result = text.TryParse<Half>();
 
         // Assert
-        result.Should().BeNull();
+        result.ShouldBeNull();
     }
 
     [Theory]
@@ -691,8 +691,8 @@ public sealed class StringTryParseTests
         Half? result = text.TryParse<Half>();
 
         // Assert
-        result.Should().NotBeNull();
-        Half.IsNaN(result.GetValueOrDefault()).Should().BeTrue();
+        result.ShouldNotBeNull();
+        Half.IsNaN(result.GetValueOrDefault()).ShouldBeTrue();
     }
 
     [Theory]
@@ -719,7 +719,7 @@ public sealed class StringTryParseTests
         Half? result = text.TryParse<Half>();
 
         // Assert
-        result.Should().Be(expected);
+        result.ShouldBe(expected);
     }
 
     [Fact]
@@ -729,7 +729,7 @@ public sealed class StringTryParseTests
         Half? result = "-Infinity".TryParse<Half>();
 
         // Assert
-        result.Should().Be(Half.NegativeInfinity);
+        result.ShouldBe(Half.NegativeInfinity);
     }
 
     [Theory]
@@ -741,7 +741,7 @@ public sealed class StringTryParseTests
         BigInteger? result = text.TryParse<BigInteger>();
 
         // Assert
-        result.Should().Be(BigInteger.Parse(expected, CultureInfo.InvariantCulture));
+        result.ShouldBe(BigInteger.Parse(expected, CultureInfo.InvariantCulture));
     }
 
     [Theory]
@@ -754,7 +754,7 @@ public sealed class StringTryParseTests
         BigInteger? result = text.TryParse<BigInteger>();
 
         // Assert
-        result.Should().BeNull();
+        result.ShouldBeNull();
     }
 
     [Theory]
@@ -766,7 +766,7 @@ public sealed class StringTryParseTests
         nint? result = text.TryParse<nint>();
 
         // Assert
-        result.Should().Be((nint)expected);
+        result.ShouldBe((nint)expected);
     }
 
     [Theory]
@@ -779,7 +779,7 @@ public sealed class StringTryParseTests
         nint? result = text.TryParse<nint>();
 
         // Assert
-        result.Should().BeNull();
+        result.ShouldBeNull();
     }
 
     [Theory]
@@ -791,7 +791,7 @@ public sealed class StringTryParseTests
         nuint? result = text.TryParse<nuint>();
 
         // Assert
-        result.Should().Be((nuint)expected);
+        result.ShouldBe((nuint)expected);
     }
 
     [Theory]
@@ -803,6 +803,6 @@ public sealed class StringTryParseTests
         nuint? result = text.TryParse<nuint>();
 
         // Assert
-        result.Should().BeNull();
+        result.ShouldBeNull();
     }
 }

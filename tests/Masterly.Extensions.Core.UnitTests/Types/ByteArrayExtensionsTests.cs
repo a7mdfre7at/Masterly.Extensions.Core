@@ -1,5 +1,5 @@
 using System;
-using FluentAssertions;
+using Shouldly;
 using Xunit;
 
 namespace Masterly.Extensions.Core.UnitTests.Types;
@@ -16,7 +16,7 @@ public sealed class ByteArrayExtensionsTests
         string result = bytes.ToHex();
 
         // Assert
-        result.Should().Be(expected);
+        result.ShouldBe(expected);
     }
 
     [Theory]
@@ -29,7 +29,7 @@ public sealed class ByteArrayExtensionsTests
         byte[] result = bytes.ToHex().FromHex();
 
         // Assert
-        result.Should().Equal(bytes);
+        result.ShouldBe(bytes);
     }
 
     [Fact]
@@ -42,7 +42,7 @@ public sealed class ByteArrayExtensionsTests
         Action act = () => bytes.ToHex();
 
         // Assert
-        act.Should().Throw<ArgumentNullException>().WithParameterName("bytes");
+        Should.Throw<ArgumentNullException>(act).ParamName.ShouldBe("bytes");
     }
 
     [Theory]
@@ -56,8 +56,10 @@ public sealed class ByteArrayExtensionsTests
         string result = bytes.ToBase64Url();
 
         // Assert
-        result.Should().Be(expected);
-        result.Should().NotContainAny("+", "/", "=");
+        result.ShouldBe(expected);
+        result.ShouldNotContain("+");
+        result.ShouldNotContain("/");
+        result.ShouldNotContain("=");
     }
 
     [Theory]
@@ -73,7 +75,7 @@ public sealed class ByteArrayExtensionsTests
         byte[] result = bytes.ToBase64Url().FromBase64Url();
 
         // Assert
-        result.Should().Equal(bytes);
+        result.ShouldBe(bytes);
     }
 
     [Fact]
@@ -86,6 +88,6 @@ public sealed class ByteArrayExtensionsTests
         Action act = () => bytes.ToBase64Url();
 
         // Assert
-        act.Should().Throw<ArgumentNullException>().WithParameterName("bytes");
+        Should.Throw<ArgumentNullException>(act).ParamName.ShouldBe("bytes");
     }
 }

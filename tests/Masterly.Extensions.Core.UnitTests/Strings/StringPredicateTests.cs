@@ -1,5 +1,5 @@
 using System;
-using FluentAssertions;
+using Shouldly;
 using Xunit;
 
 namespace Masterly.Extensions.Core.UnitTests.Strings;
@@ -17,7 +17,7 @@ public sealed class StringPredicateTests
         bool result = str.ContainsIgnoreCase(toCheck);
 
         // Assert
-        result.Should().Be(expected);
+        result.ShouldBe(expected);
     }
 
     [Fact]
@@ -30,7 +30,7 @@ public sealed class StringPredicateTests
         bool result = str.ContainsIgnoreCase("a");
 
         // Assert
-        result.Should().BeFalse();
+        result.ShouldBeFalse();
     }
 
     [Fact]
@@ -40,7 +40,7 @@ public sealed class StringPredicateTests
         Action act = () => "abc".ContainsIgnoreCase((string)null!);
 
         // Assert
-        act.Should().Throw<ArgumentNullException>();
+        Should.Throw<ArgumentNullException>(act);
     }
 
     [Fact]
@@ -50,7 +50,7 @@ public sealed class StringPredicateTests
         Action act = () => "abc".ContainsIgnoreCase((string)null!);
 
         // Assert
-        act.Should().Throw<ArgumentNullException>().WithParameterName("toCheck");
+        Should.Throw<ArgumentNullException>(act).ParamName.ShouldBe("toCheck");
     }
 
     [Fact]
@@ -63,7 +63,7 @@ public sealed class StringPredicateTests
         Action act = () => str.ContainsIgnoreCase((string)null!);
 
         // Assert
-        act.Should().Throw<ArgumentNullException>();
+        Should.Throw<ArgumentNullException>(act);
     }
 
     [Theory]
@@ -75,7 +75,7 @@ public sealed class StringPredicateTests
         bool result = str.ContainsIgnoreCase("planet", "WORLD");
 
         // Assert
-        result.Should().Be(expected);
+        result.ShouldBe(expected);
     }
 
     [Fact]
@@ -85,7 +85,7 @@ public sealed class StringPredicateTests
         Action act = () => "abc".ContainsIgnoreCase((string[])null!);
 
         // Assert
-        act.Should().Throw<ArgumentNullException>();
+        Should.Throw<ArgumentNullException>(act);
     }
 
 #pragma warning disable CS0618 // The obsolete overloads must keep working.
@@ -97,8 +97,8 @@ public sealed class StringPredicateTests
         bool caseInsensitive = "Hello".ContainsIgnoreCase(StringComparison.OrdinalIgnoreCase, "hello");
 
         // Assert
-        caseSensitive.Should().BeFalse();
-        caseInsensitive.Should().BeTrue();
+        caseSensitive.ShouldBeFalse();
+        caseInsensitive.ShouldBeTrue();
     }
 
     [Fact]
@@ -108,7 +108,7 @@ public sealed class StringPredicateTests
         bool result = "Hello".ContainsIgnoreCase(StringComparison.Ordinal, "x", "ell");
 
         // Assert
-        result.Should().BeTrue();
+        result.ShouldBeTrue();
     }
 #pragma warning restore CS0618
 
@@ -121,7 +121,7 @@ public sealed class StringPredicateTests
         bool result = str.Contains("q", "b");
 
         // Assert
-        result.Should().Be(expected);
+        result.ShouldBe(expected);
     }
 
     [Fact]
@@ -131,7 +131,7 @@ public sealed class StringPredicateTests
         bool result = "abc".Contains("q", "B");
 
         // Assert
-        result.Should().BeFalse();
+        result.ShouldBeFalse();
     }
 
     [Fact]
@@ -144,7 +144,7 @@ public sealed class StringPredicateTests
         bool result = str.Contains("a", "b");
 
         // Assert
-        result.Should().BeFalse();
+        result.ShouldBeFalse();
     }
 
     [Fact]
@@ -154,7 +154,7 @@ public sealed class StringPredicateTests
         Action act = () => "abc".Contains("a", null!);
 
         // Assert
-        act.Should().Throw<ArgumentNullException>();
+        Should.Throw<ArgumentNullException>(act);
     }
 
     [Fact]
@@ -164,7 +164,7 @@ public sealed class StringPredicateTests
         bool result = "ABC".ContainsAny(StringComparison.OrdinalIgnoreCase, "x", "b");
 
         // Assert
-        result.Should().BeTrue();
+        result.ShouldBeTrue();
     }
 
     [Fact]
@@ -174,7 +174,7 @@ public sealed class StringPredicateTests
         bool result = "ABC".ContainsAny(StringComparison.Ordinal, "b");
 
         // Assert
-        result.Should().BeFalse();
+        result.ShouldBeFalse();
     }
 
     [Fact]
@@ -187,7 +187,7 @@ public sealed class StringPredicateTests
         bool result = str.ContainsAny(StringComparison.Ordinal, "a");
 
         // Assert
-        result.Should().BeFalse();
+        result.ShouldBeFalse();
     }
 
     [Fact]
@@ -197,7 +197,7 @@ public sealed class StringPredicateTests
         Action act = () => "abc".ContainsAny(StringComparison.Ordinal, null!);
 
         // Assert
-        act.Should().Throw<ArgumentNullException>();
+        Should.Throw<ArgumentNullException>(act);
     }
 
     [Theory]
@@ -212,7 +212,7 @@ public sealed class StringPredicateTests
         bool result = str.EqualsIgnoreCase(toCheck);
 
         // Assert
-        result.Should().Be(expected);
+        result.ShouldBe(expected);
     }
 
     [Theory]
@@ -230,7 +230,7 @@ public sealed class StringPredicateTests
         bool result = value.IsBase64();
 
         // Assert
-        result.Should().Be(expected);
+        result.ShouldBe(expected);
     }
 
     [Theory]
@@ -242,7 +242,7 @@ public sealed class StringPredicateTests
         bool result = str.StartsWith("q", "a");
 
         // Assert
-        result.Should().Be(expected);
+        result.ShouldBe(expected);
     }
 
     [Fact]
@@ -252,7 +252,7 @@ public sealed class StringPredicateTests
         bool result = "abc".StartsWith("q", "A");
 
         // Assert
-        result.Should().BeFalse();
+        result.ShouldBeFalse();
     }
 
     [Fact]
@@ -265,7 +265,7 @@ public sealed class StringPredicateTests
         bool result = str.StartsWith("a", "b");
 
         // Assert
-        result.Should().BeFalse();
+        result.ShouldBeFalse();
     }
 
     [Fact]
@@ -275,7 +275,7 @@ public sealed class StringPredicateTests
         Action act = () => "abc".StartsWith("a", null!);
 
         // Assert
-        act.Should().Throw<ArgumentNullException>();
+        Should.Throw<ArgumentNullException>(act);
     }
 
     [Theory]
@@ -290,7 +290,7 @@ public sealed class StringPredicateTests
         bool result = str.StartsWithIgnoreCase(toCheck);
 
         // Assert
-        result.Should().Be(expected);
+        result.ShouldBe(expected);
     }
 
     [Fact]
@@ -300,7 +300,7 @@ public sealed class StringPredicateTests
         bool result = "Hello".StartsWithIgnoreCase("x", "hEL");
 
         // Assert
-        result.Should().BeTrue();
+        result.ShouldBeTrue();
     }
 
     [Fact]
@@ -313,7 +313,7 @@ public sealed class StringPredicateTests
         bool result = str.StartsWithIgnoreCase("a");
 
         // Assert
-        result.Should().BeFalse();
+        result.ShouldBeFalse();
     }
 
     [Fact]
@@ -323,7 +323,7 @@ public sealed class StringPredicateTests
         Action act = () => "abc".StartsWithIgnoreCase((string)null!);
 
         // Assert
-        act.Should().Throw<ArgumentNullException>();
+        Should.Throw<ArgumentNullException>(act);
     }
 
     [Theory]
@@ -335,7 +335,7 @@ public sealed class StringPredicateTests
         bool result = str.EndsWith("q", "bc");
 
         // Assert
-        result.Should().Be(expected);
+        result.ShouldBe(expected);
     }
 
     [Fact]
@@ -348,7 +348,7 @@ public sealed class StringPredicateTests
         bool result = str.EndsWith("a", "b");
 
         // Assert
-        result.Should().BeFalse();
+        result.ShouldBeFalse();
     }
 
     [Fact]
@@ -358,7 +358,7 @@ public sealed class StringPredicateTests
         Action act = () => "abc".EndsWith("a", null!);
 
         // Assert
-        act.Should().Throw<ArgumentNullException>();
+        Should.Throw<ArgumentNullException>(act);
     }
 
     [Theory]
@@ -370,7 +370,7 @@ public sealed class StringPredicateTests
         bool result = str.EndsWithIgnoreCase(toCheck);
 
         // Assert
-        result.Should().Be(expected);
+        result.ShouldBe(expected);
     }
 
     [Fact]
@@ -380,7 +380,7 @@ public sealed class StringPredicateTests
         bool result = "Hello".EndsWithIgnoreCase("x", "LLO");
 
         // Assert
-        result.Should().BeTrue();
+        result.ShouldBeTrue();
     }
 
     [Fact]
@@ -393,7 +393,7 @@ public sealed class StringPredicateTests
         bool result = str.EndsWithIgnoreCase("a");
 
         // Assert
-        result.Should().BeFalse();
+        result.ShouldBeFalse();
     }
 
     [Fact]
@@ -403,7 +403,7 @@ public sealed class StringPredicateTests
         Action act = () => "abc".EndsWithIgnoreCase((string)null!);
 
         // Assert
-        act.Should().Throw<ArgumentNullException>();
+        Should.Throw<ArgumentNullException>(act);
     }
 
     [Theory]
@@ -417,7 +417,7 @@ public sealed class StringPredicateTests
         bool result = str.IsNullOrEmpty();
 
         // Assert
-        result.Should().Be(expected);
+        result.ShouldBe(expected);
     }
 
     [Theory]
@@ -431,6 +431,6 @@ public sealed class StringPredicateTests
         bool result = str.IsNullOrWhiteSpace();
 
         // Assert
-        result.Should().Be(expected);
+        result.ShouldBe(expected);
     }
 }

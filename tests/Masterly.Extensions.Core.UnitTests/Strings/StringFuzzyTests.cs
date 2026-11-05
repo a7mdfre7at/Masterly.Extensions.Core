@@ -1,6 +1,6 @@
 using System;
 using System.ComponentModel;
-using FluentAssertions;
+using Shouldly;
 using Xunit;
 
 namespace Masterly.Extensions.Core.UnitTests.Strings;
@@ -30,7 +30,7 @@ public sealed class StringFuzzyTests
         Status? result = text.ToClosestEnum<Status>();
 
         // Assert
-        result.Should().Be(expected);
+        result.ShouldBe(expected);
     }
 
     [Fact]
@@ -40,7 +40,7 @@ public sealed class StringFuzzyTests
         Status? result = "Active".ToClosestEnum<Status>();
 
         // Assert
-        result.Should().Be(Status.Active);
+        result.ShouldBe(Status.Active);
     }
 
     [Fact]
@@ -50,7 +50,7 @@ public sealed class StringFuzzyTests
         Status? result = "  ARCHIVED ".ToClosestEnum<Status>();
 
         // Assert
-        result.Should().Be(Status.Archived);
+        result.ShouldBe(Status.Archived);
     }
 
     [Fact]
@@ -60,7 +60,7 @@ public sealed class StringFuzzyTests
         Status? result = "waiting for payment".ToClosestEnum<Status>();
 
         // Assert
-        result.Should().Be(Status.Pending);
+        result.ShouldBe(Status.Pending);
     }
 
     [Fact]
@@ -70,7 +70,7 @@ public sealed class StringFuzzyTests
         Status? result = "xyzqw".ToClosestEnum<Status>();
 
         // Assert
-        result.Should().BeNull();
+        result.ShouldBeNull();
     }
 
     [Theory]
@@ -83,7 +83,7 @@ public sealed class StringFuzzyTests
         Status? result = text.ToClosestEnum<Status>();
 
         // Assert
-        result.Should().BeNull();
+        result.ShouldBeNull();
     }
 
     [Fact]
@@ -94,8 +94,8 @@ public sealed class StringFuzzyTests
         Status? strict = "actv".ToClosestEnum<Status>(0.9);
 
         // Assert
-        loose.Should().Be(Status.Active);
-        strict.Should().BeNull();
+        loose.ShouldBe(Status.Active);
+        strict.ShouldBeNull();
     }
 
     [Theory]
@@ -107,7 +107,7 @@ public sealed class StringFuzzyTests
         Action act = () => "active".ToClosestEnum<Status>(minSimilarity);
 
         // Assert
-        act.Should().Throw<ArgumentOutOfRangeException>().WithParameterName("minSimilarity");
+        Should.Throw<ArgumentOutOfRangeException>(act).ParamName.ShouldBe("minSimilarity");
     }
 
     [Fact]
@@ -117,6 +117,6 @@ public sealed class StringFuzzyTests
         DayOfWeek? result = "Sonday".ToClosestEnum<DayOfWeek>();
 
         // Assert
-        result.Should().Be(DayOfWeek.Sunday);
+        result.ShouldBe(DayOfWeek.Sunday);
     }
 }

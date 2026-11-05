@@ -1,6 +1,6 @@
 using System;
 using System.Collections.Generic;
-using FluentAssertions;
+using Shouldly;
 using Xunit;
 
 namespace Masterly.Extensions.Core.UnitTests.Objects;
@@ -64,7 +64,7 @@ public sealed class ObjectQueryStringTests
         string result = query.ToQueryString();
 
         // Assert
-        result.Should().Be("Term=a%20b%26c&Page=2");
+        result.ShouldBe("Term=a%20b%26c&Page=2");
     }
 
     [Fact]
@@ -77,7 +77,7 @@ public sealed class ObjectQueryStringTests
         string result = query.ToQueryString();
 
         // Assert
-        result.Should().Be("Page=1&Address.City=Amman");
+        result.ShouldBe("Page=1&Address.City=Amman");
     }
 
     [Fact]
@@ -90,7 +90,7 @@ public sealed class ObjectQueryStringTests
         string result = query.ToQueryString();
 
         // Assert
-        result.Should().Be("Page=1&Ids=1&Ids=2");
+        result.ShouldBe("Page=1&Ids=1&Ids=2");
     }
 
     [Fact]
@@ -103,7 +103,7 @@ public sealed class ObjectQueryStringTests
         string result = query.ToQueryString(collectionSeparator: ",");
 
         // Assert
-        result.Should().Be("Page=1&Ids=1%2C2");
+        result.ShouldBe("Page=1&Ids=1%2C2");
     }
 
     [Fact]
@@ -124,9 +124,9 @@ public sealed class ObjectQueryStringTests
         string result = query.ToQueryString();
 
         // Assert (the key "Items[0].Name" is percent-encoded like every other key)
-        Uri.UnescapeDataString(result).Should().Be(
+        Uri.UnescapeDataString(result).ShouldBe(
             "Page=1&Items[0].Name=pen&Items[0].Quantity=2&Items[1].Name=ink&Items[1].Quantity=1");
-        result.Should().StartWith("Page=1&Items%5B0%5D.Name=pen");
+        result.ShouldStartWith("Page=1&Items%5B0%5D.Name=pen", Case.Sensitive);
     }
 
     [Fact]
@@ -147,7 +147,7 @@ public sealed class ObjectQueryStringTests
         string result = query.ToQueryString();
 
         // Assert
-        result.Should().Be(
+        result.ShouldBe(
             "Price=1.5&At=2024-01-02T03%3A04%3A05.0000000Z&Day=Friday&Active=true"
             + "&Id=7c9e6679-7425-40de-944b-e07fc1f90ae7");
     }
@@ -162,7 +162,7 @@ public sealed class ObjectQueryStringTests
         string result = query.ToQueryString();
 
         // Assert
-        result.Should().Be("q=x&n=3");
+        result.ShouldBe("q=x&n=3");
     }
 
     [Fact]
@@ -175,7 +175,7 @@ public sealed class ObjectQueryStringTests
         string result = address.ToQueryString();
 
         // Assert
-        result.Should().BeEmpty();
+        result.ShouldBeEmpty();
     }
 
     [Fact]
@@ -189,7 +189,7 @@ public sealed class ObjectQueryStringTests
         Action act = () => node.ToQueryString();
 
         // Assert
-        act.Should().Throw<InvalidOperationException>();
+        Should.Throw<InvalidOperationException>(act);
     }
 
     [Fact]
@@ -202,6 +202,6 @@ public sealed class ObjectQueryStringTests
         Action act = () => query.ToQueryString();
 
         // Assert
-        act.Should().Throw<ArgumentNullException>().WithParameterName("source");
+        Should.Throw<ArgumentNullException>(act).ParamName.ShouldBe("source");
     }
 }

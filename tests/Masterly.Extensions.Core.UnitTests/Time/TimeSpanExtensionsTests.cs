@@ -1,6 +1,6 @@
 using System;
 using System.Globalization;
-using FluentAssertions;
+using Shouldly;
 using Xunit;
 
 namespace Masterly.Extensions.Core.UnitTests.Time;
@@ -19,7 +19,7 @@ public sealed class TimeSpanExtensionsTests
         TimeSpan result = 250.Milliseconds();
 
         // Assert
-        result.Should().Be(TimeSpan.FromMilliseconds(250));
+        result.ShouldBe(TimeSpan.FromMilliseconds(250));
     }
 
     [Fact]
@@ -29,7 +29,7 @@ public sealed class TimeSpanExtensionsTests
         TimeSpan result = 45.Seconds();
 
         // Assert
-        result.Should().Be(TimeSpan.FromSeconds(45));
+        result.ShouldBe(TimeSpan.FromSeconds(45));
     }
 
     [Fact]
@@ -39,7 +39,7 @@ public sealed class TimeSpanExtensionsTests
         TimeSpan result = 5.Minutes();
 
         // Assert
-        result.Should().Be(TimeSpan.FromMinutes(5));
+        result.ShouldBe(TimeSpan.FromMinutes(5));
     }
 
     [Fact]
@@ -49,7 +49,7 @@ public sealed class TimeSpanExtensionsTests
         TimeSpan result = 3.Hours();
 
         // Assert
-        result.Should().Be(TimeSpan.FromHours(3));
+        result.ShouldBe(TimeSpan.FromHours(3));
     }
 
     [Fact]
@@ -59,7 +59,7 @@ public sealed class TimeSpanExtensionsTests
         TimeSpan result = 2.Days();
 
         // Assert
-        result.Should().Be(TimeSpan.FromDays(2));
+        result.ShouldBe(TimeSpan.FromDays(2));
     }
 
     [Fact]
@@ -69,7 +69,7 @@ public sealed class TimeSpanExtensionsTests
         TimeSpan result = 2.Weeks();
 
         // Assert
-        result.Should().Be(TimeSpan.FromDays(14));
+        result.ShouldBe(TimeSpan.FromDays(14));
     }
 
     [Fact]
@@ -79,7 +79,7 @@ public sealed class TimeSpanExtensionsTests
         TimeSpan result = 1.5.Milliseconds();
 
         // Assert
-        result.Should().Be(TimeSpan.FromTicks(15_000));
+        result.ShouldBe(TimeSpan.FromTicks(15_000));
     }
 
     [Fact]
@@ -89,7 +89,7 @@ public sealed class TimeSpanExtensionsTests
         TimeSpan result = 1.5.Seconds();
 
         // Assert
-        result.Should().Be(TimeSpan.FromMilliseconds(1500));
+        result.ShouldBe(TimeSpan.FromMilliseconds(1500));
     }
 
     [Fact]
@@ -99,7 +99,7 @@ public sealed class TimeSpanExtensionsTests
         TimeSpan result = 0.5.Minutes();
 
         // Assert
-        result.Should().Be(TimeSpan.FromSeconds(30));
+        result.ShouldBe(TimeSpan.FromSeconds(30));
     }
 
     [Fact]
@@ -109,7 +109,7 @@ public sealed class TimeSpanExtensionsTests
         TimeSpan result = 1.5.Hours();
 
         // Assert
-        result.Should().Be(TimeSpan.FromMinutes(90));
+        result.ShouldBe(TimeSpan.FromMinutes(90));
     }
 
     [Fact]
@@ -119,7 +119,7 @@ public sealed class TimeSpanExtensionsTests
         TimeSpan result = 0.5.Days();
 
         // Assert
-        result.Should().Be(TimeSpan.FromHours(12));
+        result.ShouldBe(TimeSpan.FromHours(12));
     }
 
     [Fact]
@@ -129,7 +129,7 @@ public sealed class TimeSpanExtensionsTests
         TimeSpan result = 0.5.Weeks();
 
         // Assert
-        result.Should().Be(TimeSpan.FromHours(84));
+        result.ShouldBe(TimeSpan.FromHours(84));
     }
 
     [Fact]
@@ -139,7 +139,7 @@ public sealed class TimeSpanExtensionsTests
         DateTime result = 2.Hours().Before(Moment);
 
         // Assert
-        result.Should().Be(new DateTime(2024, 5, 15, 10, 0, 0, DateTimeKind.Utc));
+        result.ShouldBe(new DateTime(2024, 5, 15, 10, 0, 0, DateTimeKind.Utc));
     }
 
     [Fact]
@@ -149,7 +149,7 @@ public sealed class TimeSpanExtensionsTests
         DateTime result = 30.Minutes().After(Moment);
 
         // Assert
-        result.Should().Be(new DateTime(2024, 5, 15, 12, 30, 0, DateTimeKind.Utc));
+        result.ShouldBe(new DateTime(2024, 5, 15, 12, 30, 0, DateTimeKind.Utc));
     }
 
     [Fact]
@@ -159,8 +159,8 @@ public sealed class TimeSpanExtensionsTests
         DateTimeOffset result = 1.Days().Before(OffsetMoment);
 
         // Assert
-        result.Should().Be(new DateTimeOffset(2024, 5, 14, 12, 0, 0, TimeSpan.FromHours(3)));
-        result.Offset.Should().Be(TimeSpan.FromHours(3));
+        result.ShouldBe(new DateTimeOffset(2024, 5, 14, 12, 0, 0, TimeSpan.FromHours(3)));
+        result.Offset.ShouldBe(TimeSpan.FromHours(3));
     }
 
     [Fact]
@@ -170,8 +170,8 @@ public sealed class TimeSpanExtensionsTests
         DateTimeOffset result = 1.Weeks().After(OffsetMoment);
 
         // Assert
-        result.Should().Be(new DateTimeOffset(2024, 5, 22, 12, 0, 0, TimeSpan.FromHours(3)));
-        result.Offset.Should().Be(TimeSpan.FromHours(3));
+        result.ShouldBe(new DateTimeOffset(2024, 5, 22, 12, 0, 0, TimeSpan.FromHours(3)));
+        result.Offset.ShouldBe(TimeSpan.FromHours(3));
     }
 
     [Theory]
@@ -192,7 +192,7 @@ public sealed class TimeSpanExtensionsTests
         string result = TimeSpan.Parse(span, CultureInfo.InvariantCulture).ToHumanString();
 
         // Assert
-        result.Should().Be(expected);
+        result.ShouldBe(expected);
     }
 
     [Theory]
@@ -204,7 +204,7 @@ public sealed class TimeSpanExtensionsTests
         string result = TimeSpan.FromTicks(ticks).ToHumanString();
 
         // Assert
-        result.Should().Be("0 seconds");
+        result.ShouldBe("0 seconds");
     }
 
     [Theory]
@@ -221,7 +221,7 @@ public sealed class TimeSpanExtensionsTests
         string result = TimeSpan.Parse(span, CultureInfo.InvariantCulture).ToHumanString(maxUnits);
 
         // Assert
-        result.Should().Be(expected);
+        result.ShouldBe(expected);
     }
 
     [Theory]
@@ -233,7 +233,7 @@ public sealed class TimeSpanExtensionsTests
         Action act = () => TimeSpan.FromMinutes(5).ToHumanString(maxUnits);
 
         // Assert
-        act.Should().Throw<ArgumentOutOfRangeException>().WithParameterName("maxUnits");
+        Should.Throw<ArgumentOutOfRangeException>(act).ParamName.ShouldBe("maxUnits");
     }
 
     [Fact]
@@ -246,7 +246,7 @@ public sealed class TimeSpanExtensionsTests
         string result = TimeSpan.FromDays(1234).ToHumanString();
 
         // Assert
-        result.Should().Be("1234 days");
+        result.ShouldBe("1234 days");
     }
 
     [Theory]
@@ -264,7 +264,7 @@ public sealed class TimeSpanExtensionsTests
         TimeSpan result = original.ToHumanString().ToTimeSpan();
 
         // Assert
-        result.Should().Be(original);
+        result.ShouldBe(original);
     }
 
     [Fact]
@@ -277,7 +277,7 @@ public sealed class TimeSpanExtensionsTests
         TimeSpan result = original.ToHumanString().ToTimeSpan();
 
         // Assert
-        result.Should().Be(original);
+        result.ShouldBe(original);
     }
 
     [Fact]
@@ -287,6 +287,6 @@ public sealed class TimeSpanExtensionsTests
         Func<string> act = () => TimeSpan.MinValue.ToHumanString();
 
         // Assert
-        act.Should().NotThrow().Which.Should().StartWith("minus 10675199 days");
+        Should.NotThrow(act).ShouldStartWith("minus 10675199 days", Case.Sensitive);
     }
 }

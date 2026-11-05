@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Text.Json;
 using System.Text.Json.Nodes;
-using FluentAssertions;
+using Shouldly;
 using Xunit;
 
 namespace Masterly.Extensions.Core.UnitTests.Objects;
@@ -21,7 +21,7 @@ public sealed class ObjectSafeJsonTests
         string json = user.ToSafeJson();
 
         // Assert
-        json.Should().Be("{\"Name\":\"Ahmad\",\"Password\":\"***\",\"ApiToken\":\"***\"}");
+        json.ShouldBe("{\"Name\":\"Ahmad\",\"Password\":\"***\",\"ApiToken\":\"***\"}");
     }
 
     [Theory]
@@ -53,7 +53,7 @@ public sealed class ObjectSafeJsonTests
         string? value = ReadStringProperty(source.ToSafeJson(), name);
 
         // Assert
-        value.Should().Be(Mask);
+        value.ShouldBe(Mask);
     }
 
     [Theory]
@@ -74,7 +74,7 @@ public sealed class ObjectSafeJsonTests
         string? value = ReadStringProperty(source.ToSafeJson(), name);
 
         // Assert
-        value.Should().Be(Mask);
+        value.ShouldBe(Mask);
     }
 
     [Theory]
@@ -94,7 +94,7 @@ public sealed class ObjectSafeJsonTests
         string? value = ReadStringProperty(source.ToSafeJson(), name);
 
         // Assert
-        value.Should().Be("visible");
+        value.ShouldBe("visible");
     }
 
     [Fact]
@@ -112,7 +112,7 @@ public sealed class ObjectSafeJsonTests
         string json = order.ToSafeJson();
 
         // Assert
-        json.Should().Be(
+        json.ShouldBe(
             "{\"Id\":7,\"Customer\":{\"Name\":\"Ann\",\"Password\":\"***\"},"
             + "\"Payments\":[{\"CardNumber\":\"***\",\"Amount\":10},{\"CardNumber\":\"***\",\"Amount\":20}]}");
     }
@@ -127,7 +127,7 @@ public sealed class ObjectSafeJsonTests
         string json = request.ToSafeJson();
 
         // Assert
-        json.Should().Be("{\"Url\":\"/api\",\"Authorization\":\"***\"}");
+        json.ShouldBe("{\"Url\":\"/api\",\"Authorization\":\"***\"}");
     }
 
     [Fact]
@@ -140,7 +140,7 @@ public sealed class ObjectSafeJsonTests
         string json = user.ToSafeJson();
 
         // Assert
-        json.Should().Be("{\"Name\":\"Ann\",\"Password\":null}");
+        json.ShouldBe("{\"Name\":\"Ann\",\"Password\":null}");
     }
 
     [Fact]
@@ -153,7 +153,7 @@ public sealed class ObjectSafeJsonTests
         string json = tokens.ToSafeJson();
 
         // Assert
-        json.Should().Be("[{\"Token\":\"***\"},{\"Token\":\"***\"}]");
+        json.ShouldBe("[{\"Token\":\"***\"},{\"Token\":\"***\"}]");
     }
 
     [Fact]
@@ -166,7 +166,7 @@ public sealed class ObjectSafeJsonTests
         string json = employee.ToSafeJson("salary", "National_Id");
 
         // Assert
-        json.Should().Be("{\"Name\":\"Ann\",\"Salary\":\"***\",\"BaseSalary\":4000,\"NationalId\":\"***\"}");
+        json.ShouldBe("{\"Name\":\"Ann\",\"Salary\":\"***\",\"BaseSalary\":4000,\"NationalId\":\"***\"}");
     }
 
     [Fact]
@@ -179,7 +179,7 @@ public sealed class ObjectSafeJsonTests
         string json = value.ToSafeJson();
 
         // Assert
-        json.Should().Be("null");
+        json.ShouldBe("null");
     }
 
     [Fact]
@@ -189,7 +189,7 @@ public sealed class ObjectSafeJsonTests
         string json = "hello".ToSafeJson();
 
         // Assert
-        json.Should().Be("\"hello\"");
+        json.ShouldBe("\"hello\"");
     }
 
     [Fact]
@@ -202,9 +202,9 @@ public sealed class ObjectSafeJsonTests
         string json = credentials.ToSafeJson();
 
         // Assert
-        json.Should().Contain("\"Password\":\"***\"");
-        credentials.Password.Should().Be("hunter2");
-        credentials.UserName.Should().Be("ann");
+        json.ShouldContain("\"Password\":\"***\"", Case.Sensitive);
+        credentials.Password.ShouldBe("hunter2");
+        credentials.UserName.ShouldBe("ann");
     }
 
     [Fact]
@@ -217,7 +217,7 @@ public sealed class ObjectSafeJsonTests
         Action act = () => value.ToSafeJson(null!);
 
         // Assert
-        act.Should().Throw<ArgumentNullException>().WithParameterName("additionalSensitiveNames");
+        Should.Throw<ArgumentNullException>(act).ParamName.ShouldBe("additionalSensitiveNames");
     }
 
     [Fact]
@@ -231,7 +231,7 @@ public sealed class ObjectSafeJsonTests
         Action act = () => node.ToSafeJson();
 
         // Assert
-        act.Should().Throw<JsonException>();
+        Should.Throw<JsonException>(act);
     }
 
     private static string? ReadStringProperty(string json, string name)

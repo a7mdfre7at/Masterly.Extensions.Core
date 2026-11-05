@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Runtime.CompilerServices;
-using FluentAssertions;
+using Shouldly;
 using Xunit;
 
 namespace Masterly.Extensions.Core.UnitTests.Exceptions;
@@ -19,7 +19,7 @@ public sealed class ExceptionNavigationTests
         Exception result = exception.GetRootCause();
 
         // Assert
-        result.Should().BeSameAs(root);
+        result.ShouldBeSameAs(root);
     }
 
     [Fact]
@@ -32,7 +32,7 @@ public sealed class ExceptionNavigationTests
         Exception result = exception.GetRootCause();
 
         // Assert
-        result.Should().BeSameAs(exception);
+        result.ShouldBeSameAs(exception);
     }
 
     [Fact]
@@ -49,7 +49,7 @@ public sealed class ExceptionNavigationTests
         Exception result = exception.GetRootCause();
 
         // Assert
-        result.Should().BeSameAs(root);
+        result.ShouldBeSameAs(root);
     }
 
     [Fact]
@@ -62,7 +62,7 @@ public sealed class ExceptionNavigationTests
         Exception result = aggregate.GetRootCause();
 
         // Assert
-        result.Should().BeSameAs(aggregate);
+        result.ShouldBeSameAs(aggregate);
     }
 
     [Fact]
@@ -75,7 +75,7 @@ public sealed class ExceptionNavigationTests
         Action act = () => exception.GetRootCause();
 
         // Assert
-        act.Should().Throw<ArgumentNullException>().WithParameterName("exception");
+        Should.Throw<ArgumentNullException>(act).ParamName.ShouldBe("exception");
     }
 
     [Fact]
@@ -90,7 +90,7 @@ public sealed class ExceptionNavigationTests
         IReadOnlyList<Exception> result = exception.GetAllExceptions();
 
         // Assert
-        result.Should().Equal(exception, middle, inner);
+        result.ShouldBe(new[] { exception, middle, inner });
     }
 
     [Fact]
@@ -107,7 +107,7 @@ public sealed class ExceptionNavigationTests
         IReadOnlyList<Exception> result = exception.GetAllExceptions();
 
         // Assert
-        result.Should().Equal(exception, aggregate, first, second, deep);
+        result.ShouldBe(new[] { exception, aggregate, first, second, deep });
     }
 
     [Fact]
@@ -120,7 +120,7 @@ public sealed class ExceptionNavigationTests
         IReadOnlyList<Exception> result = exception.GetAllExceptions();
 
         // Assert
-        result.Should().ContainSingle().Which.Should().BeSameAs(exception);
+        result.ShouldHaveSingleItem().ShouldBeSameAs(exception);
     }
 
     [Fact]
@@ -133,7 +133,7 @@ public sealed class ExceptionNavigationTests
         Action act = () => exception.GetAllExceptions();
 
         // Assert
-        act.Should().Throw<ArgumentNullException>().WithParameterName("exception");
+        Should.Throw<ArgumentNullException>(act).ParamName.ShouldBe("exception");
     }
 
     [Fact]
@@ -146,7 +146,7 @@ public sealed class ExceptionNavigationTests
         Action act = () => stored.Rethrow();
 
         // Assert
-        act.Should().Throw<InvalidOperationException>().Which.Should().BeSameAs(stored);
+        Should.Throw<InvalidOperationException>(act).ShouldBeSameAs(stored);
     }
 
     [Fact]
@@ -159,8 +159,7 @@ public sealed class ExceptionNavigationTests
         Action act = () => stored.Rethrow();
 
         // Assert
-        act.Should().Throw<InvalidOperationException>()
-            .Which.StackTrace.Should().Contain(nameof(ThrowFromHelper));
+        Should.Throw<InvalidOperationException>(act).StackTrace.ShouldNotBeNull().ShouldContain(nameof(ThrowFromHelper), Case.Sensitive);
     }
 
     [Fact]
@@ -173,7 +172,7 @@ public sealed class ExceptionNavigationTests
         Action act = () => exception.Rethrow();
 
         // Assert
-        act.Should().Throw<ArgumentNullException>().WithParameterName("exception");
+        Should.Throw<ArgumentNullException>(act).ParamName.ShouldBe("exception");
     }
 
     private static Exception CatchFromHelper()

@@ -2,7 +2,7 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
-using FluentAssertions;
+using Shouldly;
 using Xunit;
 
 namespace Masterly.Extensions.Core.UnitTests.Objects;
@@ -20,8 +20,9 @@ public sealed class ObjectMappingEdgeCaseTests
         ScoreBoard copy = source.MapTo<ScoreBoard>();
 
         // Assert
-        copy.Current.Should().NotBeSameAs(scores).And.BeEquivalentTo(scores);
-        copy.Previous.Should().BeSameAs(copy.Current);
+        copy.Current.ShouldNotBeSameAs(scores);
+        copy.Current.ShouldBe(scores, ignoreOrder: true);
+        copy.Previous.ShouldBeSameAs(copy.Current);
     }
 
     [Fact]
@@ -36,7 +37,7 @@ public sealed class ObjectMappingEdgeCaseTests
         LimitsHolder copy = source.MapTo<LimitsHolder>();
 
         // Assert
-        copy.Limits.Should().BeSameAs(limits);
+        copy.Limits.ShouldBeSameAs(limits);
     }
 
     [Fact]
@@ -49,7 +50,7 @@ public sealed class ObjectMappingEdgeCaseTests
         ReadingDto dto = source.MapTo<ReadingDto>();
 
         // Assert
-        dto.Temperature.Should().Be(21.5);
+        dto.Temperature.ShouldBe(21.5);
     }
 
     [Fact]
@@ -62,8 +63,8 @@ public sealed class ObjectMappingEdgeCaseTests
         CredentialsDto dto = source.MapTo<CredentialsDto>();
 
         // Assert
-        dto.User.Should().Be("ann");
-        dto.Secret.Should().BeNull();
+        dto.User.ShouldBe("ann");
+        dto.Secret.ShouldBeNull();
     }
 
     [Fact]
@@ -77,7 +78,7 @@ public sealed class ObjectMappingEdgeCaseTests
         Grid copy = source.MapTo<Grid>();
 
         // Assert
-        copy.Cells.Should().BeSameAs(cells);
+        copy.Cells.ShouldBeSameAs(cells);
     }
 
     [Fact]
@@ -91,7 +92,7 @@ public sealed class ObjectMappingEdgeCaseTests
         LooseBag copy = source.MapTo<LooseBag>();
 
         // Assert
-        copy.Items.Should().BeSameAs(items);
+        copy.Items.ShouldBeSameAs(items);
     }
 
     [Fact]
@@ -106,9 +107,9 @@ public sealed class ObjectMappingEdgeCaseTests
         target.UpdateFrom(source);
 
         // Assert
-        target.Name.Should().Be("new");
-        target.Home.Should().BeSameAs(shared);
-        shared.City.Should().Be("Amman");
+        target.Name.ShouldBe("new");
+        target.Home.ShouldBeSameAs(shared);
+        shared.City.ShouldBe("Amman");
     }
 
     public sealed class ScoreBoard

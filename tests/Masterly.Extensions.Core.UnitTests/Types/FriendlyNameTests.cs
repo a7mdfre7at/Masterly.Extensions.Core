@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
-using FluentAssertions;
+using Shouldly;
 using Xunit;
 
 namespace Masterly.Extensions.Core.UnitTests.Types;
@@ -61,7 +61,7 @@ public sealed class FriendlyNameTests
         string result = type.GetFriendlyName();
 
         // Assert
-        result.Should().Be(expected);
+        result.ShouldBe(expected);
     }
 
     [Fact]
@@ -74,7 +74,7 @@ public sealed class FriendlyNameTests
         string result = type.GetFriendlyName();
 
         // Assert
-        result.Should().Be("ref List<string>");
+        result.ShouldBe("ref List<string>");
     }
 
     [Fact]
@@ -87,7 +87,7 @@ public sealed class FriendlyNameTests
         string result = type.GetFriendlyName();
 
         // Assert
-        result.Should().Be("int*");
+        result.ShouldBe("int*");
     }
 
     [Fact]
@@ -100,7 +100,7 @@ public sealed class FriendlyNameTests
         string result = type.GetFriendlyName();
 
         // Assert
-        result.Should().Be("int**[]");
+        result.ShouldBe("int**[]");
     }
 
     [Fact]
@@ -113,7 +113,7 @@ public sealed class FriendlyNameTests
         Action act = () => type.GetFriendlyName();
 
         // Assert
-        act.Should().Throw<ArgumentNullException>().WithParameterName("type");
+        Should.Throw<ArgumentNullException>(act).ParamName.ShouldBe("type");
     }
 
     [Fact]
@@ -126,7 +126,7 @@ public sealed class FriendlyNameTests
         string result = parameter.GetFriendlyName();
 
         // Assert
-        result.Should().Be("TValue");
+        result.ShouldBe("TValue");
     }
 }
 

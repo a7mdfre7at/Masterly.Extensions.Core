@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using FluentAssertions;
+using Shouldly;
 using Xunit;
 
 namespace Masterly.Extensions.Core.UnitTests.Collections;
@@ -20,7 +20,7 @@ public sealed class EnumerableNaturalOrderTests
         string[] sorted = names.OrderByNatural().ToArray();
 
         // Assert
-        sorted.Should().Equal("IMG1.png", "img2.png", "img10.png", "img12.png");
+        sorted.ShouldBe(new[] { "IMG1.png", "img2.png", "img10.png", "img12.png" });
     }
 
     [Fact]
@@ -30,7 +30,7 @@ public sealed class EnumerableNaturalOrderTests
         string[] sorted = Array.Empty<string>().OrderByNatural().ToArray();
 
         // Assert
-        sorted.Should().BeEmpty();
+        sorted.ShouldBeEmpty();
     }
 
     [Fact]
@@ -43,7 +43,7 @@ public sealed class EnumerableNaturalOrderTests
         string[] sorted = names.OrderByNatural().ThenBy(name => name.Length).ToArray();
 
         // Assert
-        sorted.Should().Equal("a2", "a10", "b2");
+        sorted.ShouldBe(new[] { "a2", "a10", "b2" });
     }
 
     [Fact]
@@ -56,7 +56,7 @@ public sealed class EnumerableNaturalOrderTests
         Action act = () => source.OrderByNatural();
 
         // Assert
-        act.Should().Throw<ArgumentNullException>().WithParameterName("source");
+        Should.Throw<ArgumentNullException>(act).ParamName.ShouldBe("source");
     }
 
     [Fact]
@@ -69,7 +69,7 @@ public sealed class EnumerableNaturalOrderTests
         string[] sorted = names.OrderByNaturalDescending().ToArray();
 
         // Assert
-        sorted.Should().Equal("v1.10.0", "v1.2.10", "v1.2.9");
+        sorted.ShouldBe(new[] { "v1.10.0", "v1.2.10", "v1.2.9" });
     }
 
     [Fact]
@@ -82,7 +82,7 @@ public sealed class EnumerableNaturalOrderTests
         Action act = () => source.OrderByNaturalDescending();
 
         // Assert
-        act.Should().Throw<ArgumentNullException>().WithParameterName("source");
+        Should.Throw<ArgumentNullException>(act).ParamName.ShouldBe("source");
     }
 
     [Fact]
@@ -101,7 +101,7 @@ public sealed class EnumerableNaturalOrderTests
         int[] ids = documents.OrderByNatural(document => document.Name).Select(document => document.Id).ToArray();
 
         // Assert
-        ids.Should().Equal(4, 2, 3, 1);
+        ids.ShouldBe(new[] { 4, 2, 3, 1 });
     }
 
     [Fact]
@@ -114,7 +114,7 @@ public sealed class EnumerableNaturalOrderTests
         Action act = () => Array.Empty<Document>().OrderByNatural(keySelector);
 
         // Assert
-        act.Should().Throw<ArgumentNullException>().WithParameterName("keySelector");
+        Should.Throw<ArgumentNullException>(act).ParamName.ShouldBe("keySelector");
     }
 
     [Fact]
@@ -127,7 +127,7 @@ public sealed class EnumerableNaturalOrderTests
         Action act = () => source.OrderByNatural(document => document.Name);
 
         // Assert
-        act.Should().Throw<ArgumentNullException>().WithParameterName("source");
+        Should.Throw<ArgumentNullException>(act).ParamName.ShouldBe("source");
     }
 
     [Fact]
@@ -148,7 +148,7 @@ public sealed class EnumerableNaturalOrderTests
             .ToArray();
 
         // Assert
-        ids.Should().Equal(2, 1, 3);
+        ids.ShouldBe(new[] { 2, 1, 3 });
     }
 
     [Fact]
@@ -161,6 +161,6 @@ public sealed class EnumerableNaturalOrderTests
         Action act = () => Array.Empty<Document>().OrderByNaturalDescending(keySelector);
 
         // Assert
-        act.Should().Throw<ArgumentNullException>().WithParameterName("keySelector");
+        Should.Throw<ArgumentNullException>(act).ParamName.ShouldBe("keySelector");
     }
 }

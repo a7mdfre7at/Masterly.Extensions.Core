@@ -1,5 +1,5 @@
 using System;
-using FluentAssertions;
+using Shouldly;
 using Xunit;
 
 namespace Masterly.Extensions.Core.UnitTests.Strings;
@@ -31,7 +31,7 @@ public sealed class StringCompactTests
         long result = text.FromCompactString();
 
         // Assert
-        result.Should().Be(expected);
+        result.ShouldBe(expected);
     }
 
     [Theory]
@@ -47,7 +47,7 @@ public sealed class StringCompactTests
         long result = number.ToCompactString().FromCompactString();
 
         // Assert
-        result.Should().Be(number);
+        result.ShouldBe(number);
     }
 
     [Theory]
@@ -69,7 +69,7 @@ public sealed class StringCompactTests
         Action act = () => text.FromCompactString();
 
         // Assert
-        act.Should().Throw<FormatException>();
+        Should.Throw<FormatException>(act);
     }
 
     [Theory]
@@ -82,7 +82,7 @@ public sealed class StringCompactTests
         Action act = () => text.FromCompactString();
 
         // Assert
-        act.Should().Throw<OverflowException>();
+        Should.Throw<OverflowException>(act);
     }
 
     [Fact]
@@ -95,7 +95,7 @@ public sealed class StringCompactTests
         Action act = () => text.FromCompactString();
 
         // Assert
-        act.Should().Throw<ArgumentNullException>().WithParameterName("text");
+        Should.Throw<ArgumentNullException>(act).ParamName.ShouldBe("text");
     }
 
     [Fact]
@@ -108,6 +108,6 @@ public sealed class StringCompactTests
         long result = "1,250.5K".FromCompactString();
 
         // Assert
-        result.Should().Be(1_250_500);
+        result.ShouldBe(1_250_500);
     }
 }

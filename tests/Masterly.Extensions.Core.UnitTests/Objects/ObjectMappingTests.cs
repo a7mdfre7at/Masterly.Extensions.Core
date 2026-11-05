@@ -10,7 +10,7 @@ using System.Reflection;
 using System.Reflection.Emit;
 using System.Text.Json;
 using System.Text.Json.Nodes;
-using FluentAssertions;
+using Shouldly;
 using Xunit;
 
 namespace Masterly.Extensions.Core.UnitTests.Objects;
@@ -27,9 +27,9 @@ public sealed class ObjectMappingTests
         OrderDto dto = order.MapTo<OrderDto>();
 
         // Assert
-        dto.Id.Should().Be(7);
-        dto.Customer.Should().NotBeNull();
-        dto.Customer!.Name.Should().Be("Ahmad");
+        dto.Id.ShouldBe(7);
+        dto.Customer.ShouldNotBeNull();
+        dto.Customer!.Name.ShouldBe("Ahmad");
     }
 
     [Fact]
@@ -42,8 +42,8 @@ public sealed class ObjectMappingTests
         CustomerDto dto = source.MapTo<CustomerDto>();
 
         // Assert
-        dto.Id.Should().Be("5");
-        dto.Name.Should().Be("Ahmad");
+        dto.Id.ShouldBe("5");
+        dto.Name.ShouldBe("Ahmad");
     }
 
     [Fact]
@@ -57,8 +57,8 @@ public sealed class ObjectMappingTests
         OrderSummaryDto dto = source.MapTo<OrderSummaryDto>();
 
         // Assert
-        dto.Id.Should().Be("12");
-        dto.Total.Should().Be("1.5");
+        dto.Id.ShouldBe("12");
+        dto.Total.ShouldBe("1.5");
     }
 
     [Fact]
@@ -71,8 +71,8 @@ public sealed class ObjectMappingTests
         OrderDto dto = source.MapTo<OrderDto>();
 
         // Assert
-        dto.Id.Should().Be(42);
-        dto.Status.Should().Be(OrderStatus.Shipped);
+        dto.Id.ShouldBe(42);
+        dto.Status.ShouldBe(OrderStatus.Shipped);
     }
 
     [Fact]
@@ -85,7 +85,7 @@ public sealed class ObjectMappingTests
         OrderSummaryDto dto = order.MapTo<OrderSummaryDto>();
 
         // Assert
-        dto.Status.Should().Be("Paid");
+        dto.Status.ShouldBe("Paid");
     }
 
     [Fact]
@@ -98,9 +98,9 @@ public sealed class ObjectMappingTests
         OrderDto dto = order.MapTo<OrderDto>();
 
         // Assert
-        dto.Customer.Should().BeOfType<CustomerDto>();
-        dto.Customer!.Id.Should().Be("3");
-        dto.Customer.Name.Should().Be("Ahmad");
+        dto.Customer.ShouldBeOfType<CustomerDto>();
+        dto.Customer!.Id.ShouldBe("3");
+        dto.Customer.Name.ShouldBe("Ahmad");
     }
 
     [Fact]
@@ -113,9 +113,9 @@ public sealed class ObjectMappingTests
         OrderDto dto = order.MapTo<OrderDto>();
 
         // Assert
-        dto.Lines.Should().NotBeNull();
-        dto.Lines!.Select(line => line.Product).Should().Equal("Pen", "Book");
-        dto.Lines!.Select(line => line.Quantity).Should().Equal(2, 1);
+        dto.Lines.ShouldNotBeNull();
+        dto.Lines!.Select(line => line.Product).ShouldBe(new[] { "Pen", "Book" });
+        dto.Lines!.Select(line => line.Quantity).ShouldBe(new[] { 2, 1 });
     }
 
     [Fact]
@@ -128,10 +128,10 @@ public sealed class ObjectMappingTests
         OrderListsDto dto = order.MapTo<OrderListsDto>();
 
         // Assert
-        dto.Lines.Should().BeOfType<List<OrderLineDto>>();
-        dto.Lines!.Select(line => line.Product).Should().Equal("Pen", "Book");
-        dto.Tags.Should().NotBeNull();
-        dto.Tags!.Should().Equal("gift", "urgent");
+        dto.Lines.ShouldBeOfType<List<OrderLineDto>>();
+        dto.Lines!.Select(line => line.Product).ShouldBe(new[] { "Pen", "Book" });
+        dto.Tags.ShouldNotBeNull();
+        dto.Tags!.ShouldBe(new[] { "gift", "urgent" });
     }
 
     [Fact]
@@ -144,8 +144,8 @@ public sealed class ObjectMappingTests
         OrderDto dto = source.MapTo<OrderDto>();
 
         // Assert
-        dto.Id.Should().Be(1);
-        dto.Note.Should().Be("default note");
+        dto.Id.ShouldBe(1);
+        dto.Note.ShouldBe("default note");
     }
 
     [Fact]
@@ -158,8 +158,8 @@ public sealed class ObjectMappingTests
         OrderDto dto = source.MapTo<OrderDto>();
 
         // Assert
-        dto.Id.Should().Be(9);
-        dto.Computed.Should().Be("computed");
+        dto.Id.ShouldBe(9);
+        dto.Computed.ShouldBe("computed");
     }
 
     [Fact]
@@ -173,7 +173,7 @@ public sealed class ObjectMappingTests
         OrderDto dto = order.MapTo<OrderDto>();
 
         // Assert
-        dto.Customer.Should().BeNull();
+        dto.Customer.ShouldBeNull();
     }
 
     [Fact]
@@ -186,7 +186,7 @@ public sealed class ObjectMappingTests
         Action act = () => source.MapTo<OrderDto>();
 
         // Assert
-        act.Should().Throw<InvalidCastException>().WithMessage("*'Id'*");
+        Should.Throw<InvalidCastException>(act).Message.ShouldMatchWildcard("*'Id'*");
     }
 
     [Fact]
@@ -199,7 +199,7 @@ public sealed class ObjectMappingTests
         Action act = () => source.MapTo<OrderDto>();
 
         // Assert
-        act.Should().Throw<InvalidCastException>().WithMessage("*'Status'*");
+        Should.Throw<InvalidCastException>(act).Message.ShouldMatchWildcard("*'Status'*");
     }
 
     [Fact]
@@ -212,7 +212,7 @@ public sealed class ObjectMappingTests
         Action act = () => order.MapTo<OrderWithImmutableCustomerDto>();
 
         // Assert
-        act.Should().Throw<InvalidOperationException>().WithMessage("*'Customer'*parameterless constructor*");
+        Should.Throw<InvalidOperationException>(act).Message.ShouldMatchWildcard("*'Customer'*parameterless constructor*");
     }
 
     [Fact]
@@ -226,8 +226,8 @@ public sealed class ObjectMappingTests
         NodeDto dto = node.MapTo<NodeDto>();
 
         // Assert
-        dto.Name.Should().Be("loop");
-        dto.Next.Should().BeSameAs(dto);
+        dto.Name.ShouldBe("loop");
+        dto.Next.ShouldBeSameAs(dto);
     }
 
     [Fact]
@@ -240,7 +240,7 @@ public sealed class ObjectMappingTests
         Action act = () => node.MapTo<NodeDto>();
 
         // Assert
-        act.Should().Throw<InvalidOperationException>().WithMessage("*deeper than 16*");
+        Should.Throw<InvalidOperationException>(act).Message.ShouldMatchWildcard("*deeper than 16*");
     }
 
     [Fact]
@@ -255,11 +255,11 @@ public sealed class ObjectMappingTests
         EmployeeDto dto = employee.MapTo<EmployeeDto>();
 
         // Assert
-        dto.Manager.Should().NotBeSameAs(boss);
-        dto.Manager!.Name.Should().Be("boss");
-        dto.Manager.Reports.Should().ContainSingle();
-        dto.Manager.Reports[0].Name.Should().Be("employee");
-        dto.Manager.Reports[0].Manager.Should().BeSameAs(dto.Manager);
+        dto.Manager.ShouldNotBeSameAs(boss);
+        dto.Manager!.Name.ShouldBe("boss");
+        dto.Manager.Reports.ShouldHaveSingleItem();
+        dto.Manager.Reports[0].Name.ShouldBe("employee");
+        dto.Manager.Reports[0].Manager.ShouldBeSameAs(dto.Manager);
     }
 
     [Fact]
@@ -274,9 +274,9 @@ public sealed class ObjectMappingTests
         Employee copy = employee.MapTo<Employee>();
 
         // Assert
-        copy.Should().NotBeSameAs(employee);
-        copy.Manager.Should().NotBeSameAs(boss);
-        copy.Manager!.Reports.Should().ContainSingle().Which.Should().BeSameAs(copy);
+        copy.ShouldNotBeSameAs(employee);
+        copy.Manager.ShouldNotBeSameAs(boss);
+        copy.Manager!.Reports.ShouldHaveSingleItem().ShouldBeSameAs(copy);
     }
 
     [Fact]
@@ -291,9 +291,9 @@ public sealed class ObjectMappingTests
         ShopOrderDto dto = order.MapTo<ShopOrderDto>();
 
         // Assert
-        dto.Customer.Should().NotBeSameAs(customer);
-        dto.Customer!.Name.Should().Be("Ahmad");
-        dto.Customer.Orders.Should().ContainSingle().Which.Customer.Should().BeSameAs(dto.Customer);
+        dto.Customer.ShouldNotBeSameAs(customer);
+        dto.Customer!.Name.ShouldBe("Ahmad");
+        dto.Customer.Orders.ShouldHaveSingleItem().Customer.ShouldBeSameAs(dto.Customer);
     }
 
     [Fact]
@@ -308,9 +308,9 @@ public sealed class ObjectMappingTests
         LoopHolder holder = source.MapTo<LoopHolder>();
 
         // Assert
-        holder.Self.Should().NotBeSameAs(loop);
-        holder.Self!.Name.Should().Be("loop");
-        holder.Self.Self.Should().BeSameAs(holder.Self);
+        holder.Self.ShouldNotBeSameAs(loop);
+        holder.Self!.Name.ShouldBe("loop");
+        holder.Self.Self.ShouldBeSameAs(holder.Self);
     }
 
     [Fact]
@@ -326,8 +326,8 @@ public sealed class ObjectMappingTests
         target.UpdateFrom(source);
 
         // Assert
-        target.Name.Should().Be("source");
-        target.Self.Should().BeSameAs(target);
+        target.Name.ShouldBe("source");
+        target.Self.ShouldBeSameAs(target);
     }
 
     [Fact]
@@ -340,9 +340,9 @@ public sealed class ObjectMappingTests
         NodeDto dto = node.MapTo<NodeDto>();
 
         // Assert
-        dto.Name.Should().Be("first");
-        dto.Next!.Name.Should().Be("second");
-        dto.Next.Next.Should().BeNull();
+        dto.Name.ShouldBe("first");
+        dto.Next!.Name.ShouldBe("second");
+        dto.Next.Next.ShouldBeNull();
     }
 
     [Fact]
@@ -355,7 +355,7 @@ public sealed class ObjectMappingTests
         Action act = () => order.MapTo<OrderDto>();
 
         // Assert
-        act.Should().Throw<ArgumentNullException>().WithParameterName("source");
+        Should.Throw<ArgumentNullException>(act).ParamName.ShouldBe("source");
     }
 
     [Fact]
@@ -369,8 +369,8 @@ public sealed class ObjectMappingTests
         customer.UpdateFrom(patch);
 
         // Assert
-        customer.Name.Should().Be("Ahmad");
-        customer.Email.Should().Be("new@example.com");
+        customer.Name.ShouldBe("Ahmad");
+        customer.Email.ShouldBe("new@example.com");
     }
 
     [Fact]
@@ -384,8 +384,8 @@ public sealed class ObjectMappingTests
         customer.UpdateFrom(patch, ignoreNullValues: false);
 
         // Assert
-        customer.Name.Should().BeNull();
-        customer.Email.Should().Be("new@example.com");
+        customer.Name.ShouldBeNull();
+        customer.Email.ShouldBe("new@example.com");
     }
 
     [Fact]
@@ -399,7 +399,7 @@ public sealed class ObjectMappingTests
         Customer result = customer.UpdateFrom(patch);
 
         // Assert
-        result.Should().BeSameAs(customer);
+        result.ShouldBeSameAs(customer);
     }
 
     [Fact]
@@ -413,8 +413,8 @@ public sealed class ObjectMappingTests
         customer.UpdateFrom(patch);
 
         // Assert
-        customer.Id.Should().Be(8);
-        customer.Name.Should().Be("123");
+        customer.Id.ShouldBe(8);
+        customer.Name.ShouldBe("123");
     }
 
     [Fact]
@@ -428,7 +428,7 @@ public sealed class ObjectMappingTests
         Action act = () => customer.UpdateFrom(patch);
 
         // Assert
-        act.Should().Throw<InvalidCastException>().WithMessage("*'Id'*");
+        Should.Throw<InvalidCastException>(act).Message.ShouldMatchWildcard("*'Id'*");
     }
 
     [Fact]
@@ -441,7 +441,7 @@ public sealed class ObjectMappingTests
         Action act = () => customer.UpdateFrom(new CustomerPatch());
 
         // Assert
-        act.Should().Throw<ArgumentNullException>().WithParameterName("target");
+        Should.Throw<ArgumentNullException>(act).ParamName.ShouldBe("target");
     }
 
     [Fact]
@@ -454,7 +454,7 @@ public sealed class ObjectMappingTests
         Action act = () => customer.UpdateFrom(null!);
 
         // Assert
-        act.Should().Throw<ArgumentNullException>().WithParameterName("source");
+        Should.Throw<ArgumentNullException>(act).ParamName.ShouldBe("source");
     }
 
     [Fact]
@@ -467,9 +467,9 @@ public sealed class ObjectMappingTests
         Account account = source.MapTo<Account>();
 
         // Assert
-        account.Id.Should().Be(0);
-        account.IsAdmin.Should().BeFalse();
-        account.Name.Should().Be("Ahmad");
+        account.Id.ShouldBe(0);
+        account.IsAdmin.ShouldBeFalse();
+        account.Name.ShouldBe("Ahmad");
     }
 
     [Fact]
@@ -483,9 +483,9 @@ public sealed class ObjectMappingTests
         account.UpdateFrom(patch);
 
         // Assert
-        account.Id.Should().Be(0);
-        account.IsAdmin.Should().BeFalse();
-        account.Name.Should().Be("Omar");
+        account.Id.ShouldBe(0);
+        account.IsAdmin.ShouldBeFalse();
+        account.Name.ShouldBe("Omar");
     }
 
     [Fact]
@@ -499,8 +499,8 @@ public sealed class ObjectMappingTests
         member.UpdateFrom(patch);
 
         // Assert
-        member.Role.Should().Be("user");
-        member.Name.Should().Be("Ahmad");
+        member.Role.ShouldBe("user");
+        member.Name.ShouldBe("Ahmad");
     }
 
     [Fact]
@@ -514,9 +514,9 @@ public sealed class ObjectMappingTests
         profile.UpdateFrom(patch);
 
         // Assert
-        profile.Name.Should().Be("Alice2");
-        profile.IsLocked.Should().BeTrue();
-        profile.Age.Should().Be(30);
+        profile.Name.ShouldBe("Alice2");
+        profile.IsLocked.ShouldBeTrue();
+        profile.Age.ShouldBe(30);
     }
 
     [Fact]
@@ -530,8 +530,8 @@ public sealed class ObjectMappingTests
         profile.UpdateFrom(patch);
 
         // Assert
-        profile.IsLocked.Should().BeFalse();
-        profile.Age.Should().Be(30);
+        profile.IsLocked.ShouldBeFalse();
+        profile.Age.ShouldBe(30);
     }
 
     [Fact]
@@ -546,10 +546,10 @@ public sealed class ObjectMappingTests
         person.UpdateFrom(patch);
 
         // Assert
-        person.Address.Should().BeSameAs(address);
-        person.Address!.City.Should().Be("Irbid");
-        person.Address.Street.Should().Be("Main");
-        person.Name.Should().Be("Ahmad");
+        person.Address.ShouldBeSameAs(address);
+        person.Address!.City.ShouldBe("Irbid");
+        person.Address.Street.ShouldBe("Main");
+        person.Name.ShouldBe("Ahmad");
     }
 
     [Fact]
@@ -563,9 +563,9 @@ public sealed class ObjectMappingTests
         person.UpdateFrom(patch);
 
         // Assert
-        person.Address.Should().NotBeNull();
-        person.Address!.City.Should().Be("Irbid");
-        person.Address.Street.Should().BeNull();
+        person.Address.ShouldNotBeNull();
+        person.Address!.City.ShouldBe("Irbid");
+        person.Address.Street.ShouldBeNull();
     }
 
     [Fact]
@@ -580,9 +580,9 @@ public sealed class ObjectMappingTests
         person.UpdateFrom(patch, ignoreNullValues: false);
 
         // Assert
-        person.Address.Should().NotBeSameAs(address);
-        person.Address!.City.Should().Be("Irbid");
-        person.Address.Street.Should().BeNull();
+        person.Address.ShouldNotBeSameAs(address);
+        person.Address!.City.ShouldBe("Irbid");
+        person.Address.Street.ShouldBeNull();
     }
 
     [Fact]
@@ -596,8 +596,8 @@ public sealed class ObjectMappingTests
         dto.UpdateFrom(patch);
 
         // Assert
-        dto.P.X.Should().Be(5);
-        dto.P.Y.Should().Be(2);
+        dto.P.X.ShouldBe(5);
+        dto.P.Y.ShouldBe(2);
     }
 
     [Fact]
@@ -610,8 +610,8 @@ public sealed class ObjectMappingTests
         Person copy = person.MapTo<Person>();
 
         // Assert
-        copy.Tags.Should().NotBeSameAs(person.Tags);
-        copy.Tags.Should().Equal("t1");
+        copy.Tags.ShouldNotBeSameAs(person.Tags);
+        copy.Tags.ShouldBe(new[] { "t1" });
     }
 
     [Fact]
@@ -624,9 +624,9 @@ public sealed class ObjectMappingTests
         Person copy = person.MapTo<Person>();
 
         // Assert
-        copy.Address.Should().NotBeSameAs(person.Address);
-        copy.Address!.City.Should().Be("Amman");
-        copy.Address.Street.Should().Be("Main");
+        copy.Address.ShouldNotBeSameAs(person.Address);
+        copy.Address!.City.ShouldBe("Amman");
+        copy.Address.Street.ShouldBe("Main");
     }
 
     [Fact]
@@ -639,8 +639,8 @@ public sealed class ObjectMappingTests
         FrozenHolder copy = holder.MapTo<FrozenHolder>();
 
         // Assert
-        copy.Value.Should().NotBeSameAs(holder.Value);
-        copy.Value!.Code.Should().Be("A1");
+        copy.Value.ShouldNotBeSameAs(holder.Value);
+        copy.Value!.Code.ShouldBe("A1");
     }
 
     [Fact]
@@ -653,7 +653,7 @@ public sealed class ObjectMappingTests
         AccountHolder copy = holder.MapTo<AccountHolder>();
 
         // Assert
-        copy.Account.Should().BeSameAs(holder.Account);
+        copy.Account.ShouldBeSameAs(holder.Account);
     }
 
     [Fact]
@@ -668,8 +668,8 @@ public sealed class ObjectMappingTests
         WalletHolder copy = holder.MapTo<WalletHolder>();
 
         // Assert
-        copy.Wallet.Should().BeSameAs(wallet);
-        copy.Wallet!.Balance.Should().Be(100m);
+        copy.Wallet.ShouldBeSameAs(wallet);
+        copy.Wallet!.Balance.ShouldBe(100m);
     }
 
     [Fact]
@@ -682,8 +682,8 @@ public sealed class ObjectMappingTests
         JsonHolder copy = holder.MapTo<JsonHolder>();
 
         // Assert
-        copy.Meta.Should().BeSameAs(holder.Meta);
-        copy.Meta!.ToJsonString().Should().Be("{\"a\":1}");
+        copy.Meta.ShouldBeSameAs(holder.Meta);
+        copy.Meta!.ToJsonString().ShouldBe("{\"a\":1}");
     }
 
     [Fact]
@@ -697,7 +697,7 @@ public sealed class ObjectMappingTests
         PayloadHolder copy = holder.MapTo<PayloadHolder>();
 
         // Assert
-        copy.Payload.Should().BeSameAs(payload);
+        copy.Payload.ShouldBeSameAs(payload);
     }
 
     [Fact]
@@ -710,7 +710,7 @@ public sealed class ObjectMappingTests
         QueueHolder copy = holder.MapTo<QueueHolder>();
 
         // Assert
-        copy.Queue.Should().BeSameAs(holder.Queue);
+        copy.Queue.ShouldBeSameAs(holder.Queue);
     }
 
     [Fact]
@@ -723,7 +723,7 @@ public sealed class ObjectMappingTests
         BasketDto dto = basket.MapTo<BasketDto>();
 
         // Assert
-        dto.CustomerId.Should().Be(7);
+        dto.CustomerId.ShouldBe(7);
     }
 
     [Fact]
@@ -736,7 +736,7 @@ public sealed class ObjectMappingTests
         BasketHolderDto dto = holder.MapTo<BasketHolderDto>();
 
         // Assert
-        dto.Basket!.CustomerId.Should().Be(7);
+        dto.Basket!.CustomerId.ShouldBe(7);
     }
 
     [Fact]
@@ -749,8 +749,8 @@ public sealed class ObjectMappingTests
         InitRecord record = source.MapTo<InitRecord>();
 
         // Assert
-        record.Name.Should().Be("Ahmad");
-        record.Age.Should().Be(3);
+        record.Name.ShouldBe("Ahmad");
+        record.Age.ShouldBe(3);
     }
 
     [Fact]
@@ -763,8 +763,8 @@ public sealed class ObjectMappingTests
         Member member = source.MapTo<Member>();
 
         // Assert
-        member.Role.Should().Be("admin");
-        member.Name.Should().Be("Ahmad");
+        member.Role.ShouldBe("admin");
+        member.Name.ShouldBe("Ahmad");
     }
 
     [Fact]
@@ -779,9 +779,9 @@ public sealed class ObjectMappingTests
         holder.UpdateFrom(patch);
 
         // Assert
-        holder.Member.Should().BeSameAs(member);
-        member.Role.Should().Be("user");
-        member.Name.Should().Be("Ahmad");
+        holder.Member.ShouldBeSameAs(member);
+        member.Role.ShouldBe("user");
+        member.Name.ShouldBe("Ahmad");
     }
 
     [Fact]
@@ -795,7 +795,7 @@ public sealed class ObjectMappingTests
         holder.UpdateFrom(patch);
 
         // Assert
-        holder.Member!.Role.Should().Be("admin");
+        holder.Member!.Role.ShouldBe("admin");
     }
 
     [Fact]
@@ -809,9 +809,9 @@ public sealed class ObjectMappingTests
         holder.UpdateFrom(patch);
 
         // Assert
-        holder.Pet.Should().BeOfType<Cat>().Which.Lives.Should().Be(9);
-        holder.Pet!.Name.Should().Be("tom");
-        holder.Pet.Should().NotBeSameAs(patch.Pet);
+        holder.Pet.ShouldBeOfType<Cat>().Lives.ShouldBe(9);
+        holder.Pet!.Name.ShouldBe("tom");
+        holder.Pet.ShouldNotBeSameAs(patch.Pet);
     }
 
     [Fact]
@@ -826,9 +826,9 @@ public sealed class ObjectMappingTests
         holder.UpdateFrom(patch);
 
         // Assert
-        holder.Pet.Should().BeSameAs(dog);
-        dog.Name.Should().Be("max");
-        dog.Breed.Should().Be("lab");
+        holder.Pet.ShouldBeSameAs(dog);
+        dog.Name.ShouldBe("max");
+        dog.Breed.ShouldBe("lab");
     }
 
     [Fact]
@@ -841,7 +841,7 @@ public sealed class ObjectMappingTests
         HashSetDto dto = source.MapTo<HashSetDto>();
 
         // Assert
-        dto.Values.Should().BeEquivalentTo(new long[] { 1, 2, 3 });
+        dto.Values.ShouldBe(new long[] { 1, 2, 3 }, ignoreOrder: true);
     }
 
     [Fact]
@@ -854,10 +854,10 @@ public sealed class ObjectMappingTests
         OrderCollectionsDto dto = order.MapTo<OrderCollectionsDto>();
 
         // Assert
-        dto.Lines.Should().BeOfType<ObservableCollection<OrderLineDto>>();
-        dto.Lines!.Select(line => line.Product).Should().Equal("Pen", "Book");
-        dto.Tags.Should().BeOfType<Collection<string>>();
-        dto.Tags.Should().Equal("gift", "urgent");
+        dto.Lines.ShouldBeOfType<ObservableCollection<OrderLineDto>>();
+        dto.Lines!.Select(line => line.Product).ShouldBe(new[] { "Pen", "Book" });
+        dto.Tags.ShouldBeOfType<Collection<string>>();
+        dto.Tags.ShouldBe(new[] { "gift", "urgent" });
     }
 
     [Fact]
@@ -870,9 +870,9 @@ public sealed class ObjectMappingTests
         LinkedSetDto dto = source.MapTo<LinkedSetDto>();
 
         // Assert
-        dto.Lines.Should().Equal("a", "b");
-        dto.Tags.Should().BeOfType<HashSet<string>>();
-        dto.Tags.Should().BeEquivalentTo(new[] { "x", "y" });
+        dto.Lines.ShouldBe(new[] { "a", "b" });
+        dto.Tags.ShouldBeOfType<HashSet<string>>();
+        dto.Tags.ShouldBe(new[] { "x", "y" }, ignoreOrder: true);
     }
 
     [Fact]
@@ -885,7 +885,7 @@ public sealed class ObjectMappingTests
         Action act = () => source.MapTo<ReadOnlyCollectionDto>();
 
         // Assert
-        act.Should().Throw<InvalidOperationException>().WithMessage("*'Values'*");
+        Should.Throw<InvalidOperationException>(act).Message.ShouldMatchWildcard("*'Values'*");
     }
 
     [Fact]
@@ -899,9 +899,9 @@ public sealed class ObjectMappingTests
         ScoresDto dto = source.MapTo<ScoresDto>();
 
         // Assert
-        dto.Scores.Should().NotBeSameAs(scores);
-        dto.Scores.Should().BeEquivalentTo(scores);
-        dto.Scores!.Comparer.Should().BeSameAs(StringComparer.OrdinalIgnoreCase);
+        dto.Scores.ShouldNotBeSameAs(scores);
+        dto.Scores.ShouldBe(scores, ignoreOrder: true);
+        dto.Scores!.Comparer.ShouldBeSameAs(StringComparer.OrdinalIgnoreCase);
     }
 
     [Fact]
@@ -914,7 +914,7 @@ public sealed class ObjectMappingTests
         Action act = () => source.MapTo<LongScoresDto>();
 
         // Assert
-        act.Should().Throw<InvalidOperationException>().WithMessage("*'Scores'*");
+        Should.Throw<InvalidOperationException>(act).Message.ShouldMatchWildcard("*'Scores'*");
     }
 
     [Fact]
@@ -927,7 +927,7 @@ public sealed class ObjectMappingTests
         TreeNodeDto dto = tree.MapTo<TreeNodeDto>();
 
         // Assert
-        CountLevels(dto).Should().Be(12);
+        CountLevels(dto).ShouldBe(12);
     }
 
     [Fact]
@@ -940,8 +940,8 @@ public sealed class ObjectMappingTests
         PointStructDto dto = source.MapTo<PointStructDto>();
 
         // Assert
-        dto.P.X.Should().Be(3);
-        dto.P.Y.Should().Be(4);
+        dto.P.X.ShouldBe(3);
+        dto.P.Y.ShouldBe(4);
     }
 
     [Fact]
@@ -954,7 +954,7 @@ public sealed class ObjectMappingTests
         NullablePointDto dto = source.MapTo<NullablePointDto>();
 
         // Assert
-        dto.P.Should().Be(new Point { X = 3, Y = 4 });
+        dto.P.ShouldBe(new Point { X = 3, Y = 4 });
     }
 
     [Fact]
@@ -967,7 +967,7 @@ public sealed class ObjectMappingTests
         Action act = () => source.MapTo<IntArrayDto>();
 
         // Assert
-        act.Should().Throw<InvalidCastException>().WithMessage("*'Values'*");
+        Should.Throw<InvalidCastException>(act).Message.ShouldMatchWildcard("*'Values'*");
     }
 
     [Fact]
@@ -980,7 +980,7 @@ public sealed class ObjectMappingTests
         Action act = () => source.MapTo<OrderSummaryDto>();
 
         // Assert
-        act.Should().Throw<InvalidCastException>().WithMessage("*'Status'*");
+        Should.Throw<InvalidCastException>(act).Message.ShouldMatchWildcard("*'Status'*");
     }
 
     [Fact]
@@ -993,7 +993,7 @@ public sealed class ObjectMappingTests
         Action act = () => source.MapTo<OrderSummaryDto>();
 
         // Assert
-        act.Should().Throw<InvalidCastException>().WithMessage("*'Id'*");
+        Should.Throw<InvalidCastException>(act).Message.ShouldMatchWildcard("*'Id'*");
     }
 
     [Fact]
@@ -1006,7 +1006,7 @@ public sealed class ObjectMappingTests
         Action act = () => source.MapTo<OrderListsDto>();
 
         // Assert
-        act.Should().Throw<InvalidCastException>().WithMessage("*'Tags'*");
+        Should.Throw<InvalidCastException>(act).Message.ShouldMatchWildcard("*'Tags'*");
     }
 
     [Fact]
@@ -1019,7 +1019,7 @@ public sealed class ObjectMappingTests
         Action act = () => source.MapTo<OrderDto>();
 
         // Assert
-        act.Should().Throw<InvalidCastException>().WithMessage("*'Id'*");
+        Should.Throw<InvalidCastException>(act).Message.ShouldMatchWildcard("*'Id'*");
     }
 
     [Fact]
@@ -1033,7 +1033,7 @@ public sealed class ObjectMappingTests
         Action act = () => profile.UpdateFrom(patch, ignoreNullValues: false);
 
         // Assert
-        act.Should().Throw<InvalidCastException>().WithMessage("*'Age'*");
+        Should.Throw<InvalidCastException>(act).Message.ShouldMatchWildcard("*'Age'*");
     }
 
     [Fact]
@@ -1046,8 +1046,8 @@ public sealed class ObjectMappingTests
         DerivedEntity entity = source.MapTo<DerivedEntity>();
 
         // Assert
-        entity.Id.Should().Be("x");
-        entity.Name.Should().Be("Ahmad");
+        entity.Id.ShouldBe("x");
+        entity.Name.ShouldBe("Ahmad");
     }
 
     [Fact]
@@ -1061,7 +1061,7 @@ public sealed class ObjectMappingTests
         entity.UpdateFrom(patch);
 
         // Assert
-        entity.Name.Should().Be("Ahmad");
+        entity.Name.ShouldBe("Ahmad");
     }
 
     [Fact]
@@ -1074,8 +1074,8 @@ public sealed class ObjectMappingTests
         CustomerDto dto = entity.MapTo<CustomerDto>();
 
         // Assert
-        dto.Id.Should().Be("abc");
-        dto.Name.Should().Be("Ahmad");
+        dto.Id.ShouldBe("abc");
+        dto.Name.ShouldBe("Ahmad");
     }
 
     [Fact]
@@ -1088,8 +1088,8 @@ public sealed class ObjectMappingTests
         CaseCollisionDto dto = source.MapTo<CaseCollisionDto>();
 
         // Assert
-        dto.NAME.Should().Be("upper");
-        dto.Name.Should().BeNull();
+        dto.NAME.ShouldBe("upper");
+        dto.Name.ShouldBeNull();
     }
 
     [Fact]
@@ -1102,7 +1102,9 @@ public sealed class ObjectMappingTests
         Action act = () => orders.MapTo<List<OrderDto>>();
 
         // Assert
-        act.Should().Throw<ArgumentException>().WithParameterName("source").WithMessage("*Select*");
+        Should.Throw<ArgumentException>(act).ShouldSatisfyAllConditions(
+            thrown => thrown.ParamName.ShouldBe("source"),
+            thrown => thrown.Message.ShouldMatchWildcard("*Select*"));
     }
 
     [Fact]
@@ -1117,9 +1119,9 @@ public sealed class ObjectMappingTests
         holder.UpdateFrom(patch);
 
         // Assert
-        holder.Permission.Should().BeSameAs(permission);
-        permission.Role.Should().Be("user");
-        permission.Scope.Should().Be("read");
+        holder.Permission.ShouldBeSameAs(permission);
+        permission.Role.ShouldBe("user");
+        permission.Scope.ShouldBe("read");
     }
 
     [Fact]
@@ -1134,9 +1136,9 @@ public sealed class ObjectMappingTests
         holder.UpdateFrom(patch);
 
         // Assert
-        holder.Record.Should().BeSameAs(record);
-        record.Name.Should().Be("a");
-        record.Age.Should().Be(1);
+        holder.Record.ShouldBeSameAs(record);
+        record.Name.ShouldBe("a");
+        record.Age.ShouldBe(1);
     }
 
     [Fact]
@@ -1151,9 +1153,10 @@ public sealed class ObjectMappingTests
         holder.UpdateFrom(patch);
 
         // Assert
-        holder.Value.Should().NotBeSameAs(frozen).And.NotBeSameAs(patch.Value);
-        holder.Value!.Code.Should().Be("B2");
-        frozen.Code.Should().Be("A1");
+        holder.Value.ShouldNotBeSameAs(frozen);
+        holder.Value.ShouldNotBeSameAs(patch.Value);
+        holder.Value!.Code.ShouldBe("B2");
+        frozen.Code.ShouldBe("A1");
     }
 
     [Fact]
@@ -1167,8 +1170,8 @@ public sealed class ObjectMappingTests
         product.UpdateFrom(patch);
 
         // Assert
-        product.Name.Should().Be("b");
-        product.Price.Should().Be(new Money(9, "EUR"));
+        product.Name.ShouldBe("b");
+        product.Price.ShouldBe(new Money(9, "EUR"));
     }
 
     [Fact]
@@ -1182,7 +1185,7 @@ public sealed class ObjectMappingTests
         holder.UpdateFrom(patch);
 
         // Assert
-        holder.Position.Should().Be(new Coordinates(1, 2));
+        holder.Position.ShouldBe(new Coordinates(1, 2));
     }
 
     [Fact]
@@ -1196,7 +1199,7 @@ public sealed class ObjectMappingTests
         holder.UpdateFrom(new { Meta = document.RootElement });
 
         // Assert
-        holder.Meta.GetProperty("v").GetInt32().Should().Be(2);
+        holder.Meta.GetProperty("v").GetInt32().ShouldBe(2);
     }
 
     [Fact]
@@ -1211,7 +1214,7 @@ public sealed class ObjectMappingTests
         holder.UpdateFrom(new { Meta = incoming.RootElement });
 
         // Assert
-        holder.Meta.GetProperty("v").GetInt32().Should().Be(2);
+        holder.Meta.GetProperty("v").GetInt32().ShouldBe(2);
     }
 
     [Fact]
@@ -1225,8 +1228,8 @@ public sealed class ObjectMappingTests
         holder.UpdateFrom(new VersionHolder { Version = new Version(2, 5) });
 
         // Assert
-        holder.Version.Should().Be(new Version(2, 5));
-        existing.Should().Be(new Version(1, 0));
+        holder.Version.ShouldBe(new Version(2, 5));
+        existing.ShouldBe(new Version(1, 0));
     }
 
     [Fact]
@@ -1239,7 +1242,7 @@ public sealed class ObjectMappingTests
         holder.UpdateFrom(new PayloadHolder { Payload = new Version(2, 5) });
 
         // Assert
-        holder.Payload.Should().Be(new Version(2, 5));
+        holder.Payload.ShouldBe(new Version(2, 5));
     }
 
     [Fact]
@@ -1252,7 +1255,7 @@ public sealed class ObjectMappingTests
         holder.UpdateFrom(new { Pair = (2, "b") });
 
         // Assert
-        holder.Pair.Should().Be((2, "b"));
+        holder.Pair.ShouldBe((2, "b"));
     }
 
     [Fact]
@@ -1266,7 +1269,7 @@ public sealed class ObjectMappingTests
         holder.UpdateFrom(patch);
 
         // Assert
-        holder.Grade!.Value.Should().Be(7);
+        holder.Grade!.Value.ShouldBe(7);
     }
 
     [Fact]
@@ -1281,9 +1284,9 @@ public sealed class ObjectMappingTests
         holder.UpdateFrom(patch);
 
         // Assert
-        holder.Record.Should().BeSameAs(record);
-        record.Name.Should().Be("a");
-        record.Age.Should().Be(1);
+        holder.Record.ShouldBeSameAs(record);
+        record.Name.ShouldBe("a");
+        record.Age.ShouldBe(1);
     }
 
     [Fact]
@@ -1297,9 +1300,9 @@ public sealed class ObjectMappingTests
         holder.UpdateFrom(new { Culture = new CultureInfo("fr-FR") });
 
         // Assert
-        holder.Culture!.Name.Should().Be("fr-FR");
-        existing.Name.Should().Be("en-US");
-        existing.NumberFormat.NumberDecimalSeparator.Should().Be(".");
+        holder.Culture!.Name.ShouldBe("fr-FR");
+        existing.Name.ShouldBe("en-US");
+        existing.NumberFormat.NumberDecimalSeparator.ShouldBe(".");
     }
 
     [Fact]
@@ -1312,7 +1315,7 @@ public sealed class ObjectMappingTests
         holder.UpdateFrom(new { Culture = new CultureInfo("en-US") });
 
         // Assert
-        holder.Culture!.Name.Should().Be("en-US");
+        holder.Culture!.Name.ShouldBe("en-US");
     }
 
     [Fact]
@@ -1327,8 +1330,8 @@ public sealed class ObjectMappingTests
         holder.UpdateFrom(patch);
 
         // Assert
-        holder.Culture.Should().BeSameAs(existing);
-        existing.NumberFormat.NumberDecimalSeparator.Should().Be(".");
+        holder.Culture.ShouldBeSameAs(existing);
+        existing.NumberFormat.NumberDecimalSeparator.ShouldBe(".");
     }
 
     [Fact]
@@ -1342,8 +1345,8 @@ public sealed class ObjectMappingTests
         holder.UpdateFrom(new { Address = IPAddress.Parse("10.0.0.2") });
 
         // Assert
-        holder.Address!.ToString().Should().Be("10.0.0.2");
-        existing.ToString().Should().Be("10.0.0.1");
+        holder.Address!.ToString().ShouldBe("10.0.0.2");
+        existing.ToString().ShouldBe("10.0.0.1");
     }
 
     [Fact]
@@ -1357,9 +1360,9 @@ public sealed class ObjectMappingTests
         Action act = () => holder.UpdateFrom(new { Address = new { ScopeId = 5L } });
 
         // Assert
-        act.Should().NotThrow();
-        holder.Address.Should().BeSameAs(existing);
-        existing.ToString().Should().Be("10.0.0.1");
+        Should.NotThrow(act);
+        holder.Address.ShouldBeSameAs(existing);
+        existing.ToString().ShouldBe("10.0.0.1");
     }
 
     [Fact]
@@ -1372,9 +1375,9 @@ public sealed class ObjectMappingTests
         Action act = () => format.UpdateFrom(new { NumberDecimalSeparator = string.Empty });
 
         // Assert
-        act.Should().Throw<InvalidOperationException>()
-            .WithMessage("*'NumberDecimalSeparator'*")
-            .WithInnerException<ArgumentException>();
+        Should.Throw<InvalidOperationException>(act).ShouldSatisfyAllConditions(
+            thrown => thrown.Message.ShouldMatchWildcard("*'NumberDecimalSeparator'*"),
+            thrown => thrown.InnerException.ShouldBeAssignableTo<ArgumentException>());
     }
 
     [Fact]
@@ -1390,11 +1393,12 @@ public sealed class ObjectMappingTests
         contact.UpdateFrom(patch);
 
         // Assert
-        contact.Primary.Should().BeSameAs(existing);
-        existing.City.Should().Be("new");
-        existing.Street.Should().Be("keep");
-        contact.Addresses.Should().ContainSingle().Which.Should().NotBeSameAs(existing).And.NotBeSameAs(incoming);
-        contact.Addresses[0].City.Should().Be("new");
+        contact.Primary.ShouldBeSameAs(existing);
+        existing.City.ShouldBe("new");
+        existing.Street.ShouldBe("keep");
+        contact.Addresses.ShouldHaveSingleItem().ShouldNotBeSameAs(existing);
+        contact.Addresses.ShouldHaveSingleItem().ShouldNotBeSameAs(incoming);
+        contact.Addresses[0].City.ShouldBe("new");
     }
 
     [Fact]
@@ -1408,8 +1412,8 @@ public sealed class ObjectMappingTests
         ReadOnlyNameTeamHolder copy = holder.MapTo<ReadOnlyNameTeamHolder>();
 
         // Assert
-        copy.Team.Should().BeSameAs(team);
-        copy.Team!.Name.Should().Be("core");
+        copy.Team.ShouldBeSameAs(team);
+        copy.Team!.Name.ShouldBe("core");
     }
 
     [Fact]
@@ -1424,8 +1428,8 @@ public sealed class ObjectMappingTests
         OwnedTeamHolder copy = holder.MapTo<OwnedTeamHolder>();
 
         // Assert
-        copy.Team.Should().BeSameAs(team);
-        copy.Team!.Owner.Should().Be("ahmad");
+        copy.Team.ShouldBeSameAs(team);
+        copy.Team!.Owner.ShouldBe("ahmad");
     }
 
     [Fact]
@@ -1439,8 +1443,8 @@ public sealed class ObjectMappingTests
         PlainTeamHolder copy = holder.MapTo<PlainTeamHolder>();
 
         // Assert
-        copy.Team.Should().NotBeSameAs(team);
-        copy.Team.Should().Equal("a", "b");
+        copy.Team.ShouldNotBeSameAs(team);
+        copy.Team.ShouldBe(new[] { "a", "b" });
     }
 
     [Fact]
@@ -1456,12 +1460,12 @@ public sealed class ObjectMappingTests
         target.UpdateFrom(patch);
 
         // Assert
-        target.Home.Should().BeSameAs(home);
-        home.City.Should().Be("X");
-        home.Street.Should().Be("HS");
-        target.Work.Should().NotBeSameAs(home);
-        target.Work!.City.Should().Be("X");
-        target.Work.Street.Should().BeNull();
+        target.Home.ShouldBeSameAs(home);
+        home.City.ShouldBe("X");
+        home.Street.ShouldBe("HS");
+        target.Work.ShouldNotBeSameAs(home);
+        target.Work!.City.ShouldBe("X");
+        target.Work.Street.ShouldBeNull();
     }
 
     [Fact]
@@ -1476,9 +1480,9 @@ public sealed class ObjectMappingTests
         holder.UpdateFrom(patch);
 
         // Assert
-        holder.Payload.Should().BeSameAs(address);
-        address.City.Should().Be("B");
-        address.Street.Should().Be("S");
+        holder.Payload.ShouldBeSameAs(address);
+        address.City.ShouldBe("B");
+        address.Street.ShouldBe("S");
     }
 
     [Fact]
@@ -1493,9 +1497,9 @@ public sealed class ObjectMappingTests
         holder.UpdateFrom(patch);
 
         // Assert
-        holder.Pet.Should().BeSameAs(dog);
-        dog.Name.Should().Be("max");
-        dog.Breed.Should().Be("lab");
+        holder.Pet.ShouldBeSameAs(dog);
+        dog.Name.ShouldBe("max");
+        dog.Breed.ShouldBe("lab");
     }
 
     [Fact]
@@ -1509,7 +1513,7 @@ public sealed class ObjectMappingTests
         holder.UpdateFrom(patch);
 
         // Assert
-        holder.Pet.Should().BeOfType<Animal>().Which.Name.Should().Be("max");
+        holder.Pet.ShouldBeOfType<Animal>().Name.ShouldBe("max");
     }
 
     [Fact]
@@ -1524,7 +1528,7 @@ public sealed class ObjectMappingTests
         holder.UpdateFrom(patch);
 
         // Assert
-        holder.Payload.Should().BeSameAs(value);
+        holder.Payload.ShouldBeSameAs(value);
     }
 
     [Fact]
@@ -1538,9 +1542,9 @@ public sealed class ObjectMappingTests
         TwoAddressLists copy = source.MapTo<TwoAddressLists>();
 
         // Assert
-        copy.First.Should().NotBeSameAs(addresses);
-        copy.Second.Should().BeSameAs(copy.First);
-        copy.First!.Should().ContainSingle().Which.City.Should().Be("A");
+        copy.First.ShouldNotBeSameAs(addresses);
+        copy.Second.ShouldBeSameAs(copy.First);
+        copy.First!.ShouldHaveSingleItem().City.ShouldBe("A");
     }
 
     [Fact]
@@ -1555,10 +1559,10 @@ public sealed class ObjectMappingTests
         PayloadHolder copy = holder.MapTo<PayloadHolder>();
 
         // Assert
-        List<object> copiedList = copy.Payload.Should().BeOfType<List<object>>().Subject;
-        copiedList.Should().NotBeSameAs(list);
-        copiedList[0].Should().Be("item");
-        copiedList[1].Should().BeSameAs(copiedList);
+        List<object> copiedList = copy.Payload.ShouldBeOfType<List<object>>();
+        copiedList.ShouldNotBeSameAs(list);
+        copiedList[0].ShouldBe("item");
+        copiedList[1].ShouldBeSameAs(copiedList);
     }
 
     [Fact]
@@ -1574,9 +1578,9 @@ public sealed class ObjectMappingTests
         PayloadHolder copy = holder.MapTo<PayloadHolder>();
 
         // Assert
-        object[] copiedArray = copy.Payload.Should().BeOfType<object[]>().Subject;
-        copiedArray.Should().NotBeSameAs(array);
-        copiedArray[1].Should().BeSameAs(copiedArray);
+        object[] copiedArray = copy.Payload.ShouldBeOfType<object[]>();
+        copiedArray.ShouldNotBeSameAs(array);
+        copiedArray[1].ShouldBeSameAs(copiedArray);
     }
 
     [Fact]
@@ -1589,7 +1593,7 @@ public sealed class ObjectMappingTests
         Action act = () => holder.MapTo<PayloadHolder>();
 
         // Assert
-        act.Should().Throw<InvalidOperationException>().WithMessage("*16 levels*");
+        Should.Throw<InvalidOperationException>(act).Message.ShouldMatchWildcard("*16 levels*");
     }
 
     [Fact]
@@ -1602,7 +1606,8 @@ public sealed class ObjectMappingTests
         PayloadHolder copy = holder.MapTo<PayloadHolder>();
 
         // Assert
-        copy.Payload.Should().BeOfType<List<object>>().And.NotBeSameAs(holder.Payload);
+        copy.Payload.ShouldBeOfType<List<object>>();
+        copy.Payload.ShouldNotBeSameAs(holder.Payload);
     }
 
     [Fact]
@@ -1618,7 +1623,7 @@ public sealed class ObjectMappingTests
         OrderDto dto = order.MapTo<OrderDto>();
 
         // Assert
-        dto.Lines.Should().HaveCount(40);
+        dto.Lines.ShouldNotBeNull().Count().ShouldBe(40);
     }
 
     [Fact]
@@ -1633,9 +1638,9 @@ public sealed class ObjectMappingTests
         TeamHolder copy = holder.MapTo<TeamHolder>();
 
         // Assert
-        copy.Team.Should().BeSameAs(team);
-        copy.Team!.Name.Should().Be("core");
-        copy.Team.Should().Equal("a", "b");
+        copy.Team.ShouldBeSameAs(team);
+        copy.Team!.Name.ShouldBe("core");
+        copy.Team.ShouldBe(new[] { "a", "b" });
     }
 
     [Fact]
@@ -1648,7 +1653,7 @@ public sealed class ObjectMappingTests
         Action act = () => source.MapTo<BasketHolder>();
 
         // Assert
-        act.Should().Throw<InvalidCastException>().WithMessage("*'Basket'*");
+        Should.Throw<InvalidCastException>(act).Message.ShouldMatchWildcard("*'Basket'*");
     }
 
     [Fact]
@@ -1661,7 +1666,7 @@ public sealed class ObjectMappingTests
         ListStructHolder copy = holder.MapTo<ListStructHolder>();
 
         // Assert
-        copy.Value.Items.Should().BeSameAs(holder.Value.Items);
+        copy.Value.Items.ShouldBeSameAs(holder.Value.Items);
     }
 
     [Fact]
@@ -1677,9 +1682,9 @@ public sealed class ObjectMappingTests
         buyer.UpdateFrom(new { Address = new { City = "B" } });
 
         // Assert
-        buyerType.GetProperty("Address")!.GetValue(buyer).Should().BeSameAs(address);
-        addressType.GetProperty("City")!.GetValue(address).Should().Be("B");
-        addressType.GetProperty("Street")!.GetValue(address).Should().Be("S");
+        buyerType.GetProperty("Address")!.GetValue(buyer).ShouldBeSameAs(address);
+        addressType.GetProperty("City")!.GetValue(address).ShouldBe("B");
+        addressType.GetProperty("Street")!.GetValue(address).ShouldBe("S");
     }
 
     [Fact]
@@ -1697,9 +1702,9 @@ public sealed class ObjectMappingTests
         buyer.UpdateFrom(source);
 
         // Assert
-        buyerType.GetProperty("Address")!.GetValue(buyer).Should().BeSameAs(address);
-        addressType.GetProperty("City")!.GetValue(address).Should().Be("B");
-        addressType.GetProperty("Street")!.GetValue(address).Should().Be("S");
+        buyerType.GetProperty("Address")!.GetValue(buyer).ShouldBeSameAs(address);
+        addressType.GetProperty("City")!.GetValue(address).ShouldBe("B");
+        addressType.GetProperty("Street")!.GetValue(address).ShouldBe("S");
     }
 
     [Fact]
@@ -1714,10 +1719,10 @@ public sealed class ObjectMappingTests
         copy.Addresses!.Add(new Address { City = "X" });
 
         // Assert
-        copy.Addresses.Should().NotBeSameAs(addresses);
-        addresses.Should().ContainSingle();
-        copy.Addresses.First().Should().NotBeSameAs(addresses.First());
-        copy.Addresses.First().City.Should().Be("A");
+        copy.Addresses.ShouldNotBeSameAs(addresses);
+        addresses.ShouldHaveSingleItem();
+        copy.Addresses.First().ShouldNotBeSameAs(addresses.First());
+        copy.Addresses.First().City.ShouldBe("A");
     }
 
     [Fact]
@@ -1731,8 +1736,8 @@ public sealed class ObjectMappingTests
         entity.UpdateFrom(new AddressListHolder { Addresses = incoming });
 
         // Assert
-        entity.Addresses.Should().NotBeSameAs(incoming);
-        entity.Addresses!.Should().ContainSingle().Which.City.Should().Be("A");
+        entity.Addresses.ShouldNotBeSameAs(incoming);
+        entity.Addresses!.ShouldHaveSingleItem().City.ShouldBe("A");
     }
 
     [Fact]
@@ -1753,13 +1758,13 @@ public sealed class ObjectMappingTests
         order.UpdateFrom(source);
 
         // Assert
-        billingGeo.Label.Should().Be("billing-geo");
-        shippingGeo.Label.Should().Be("shipping-geo");
-        source.Billing.City.Should().Be("b");
-        source.Billing.Geo.Should().BeSameAs(billingGeo);
-        order.Billing.Should().BeSameAs(shared);
-        shared.City.Should().Be("s");
-        shared.Geo.Should().BeSameAs(shippingGeo);
+        billingGeo.Label.ShouldBe("billing-geo");
+        shippingGeo.Label.ShouldBe("shipping-geo");
+        source.Billing.City.ShouldBe("b");
+        source.Billing.Geo.ShouldBeSameAs(billingGeo);
+        order.Billing.ShouldBeSameAs(shared);
+        shared.City.ShouldBe("s");
+        shared.Geo.ShouldBeSameAs(shippingGeo);
     }
 
     [Fact]
@@ -1780,9 +1785,9 @@ public sealed class ObjectMappingTests
         order.UpdateFrom(source);
 
         // Assert
-        billingRef.City.Should().Be("billing-ref");
-        shippingRef.City.Should().Be("shipping-ref");
-        shared.Inner!.Pin.Ref.Should().BeSameAs(shippingRef);
+        billingRef.City.ShouldBe("billing-ref");
+        shippingRef.City.ShouldBe("shipping-ref");
+        shared.Inner!.Pin.Ref.ShouldBeSameAs(shippingRef);
     }
 
     [Fact]
@@ -1803,8 +1808,8 @@ public sealed class ObjectMappingTests
         target.UpdateFrom(source);
 
         // Assert
-        source.First.Payload.Should().BeOfType<GeoPin>().Which.Ref.Should().BeSameAs(firstRef);
-        shared.Payload.Should().BeOfType<GeoPin>().Which.Ref.Should().BeSameAs(secondRef);
+        source.First.Payload.ShouldBeOfType<GeoPin>().Ref.ShouldBeSameAs(firstRef);
+        shared.Payload.ShouldBeOfType<GeoPin>().Ref.ShouldBeSameAs(secondRef);
     }
 
     [Fact]
@@ -1822,12 +1827,13 @@ public sealed class ObjectMappingTests
         target.UpdateFrom(source);
 
         // Assert
-        target.Name.Should().Be("s");
-        existing.Name.Should().Be("n2");
-        existing.Next.Should().NotBeSameAs(target).And.NotBeSameAs(last);
-        existing.Next!.Name.Should().Be("n3");
-        source.Name.Should().Be("s");
-        source.First!.Next.Should().BeSameAs(source);
+        target.Name.ShouldBe("s");
+        existing.Name.ShouldBe("n2");
+        existing.Next.ShouldNotBeSameAs(target);
+        existing.Next.ShouldNotBeSameAs(last);
+        existing.Next!.Name.ShouldBe("n3");
+        source.Name.ShouldBe("s");
+        source.First!.Next.ShouldBeSameAs(source);
     }
 
     [Fact]
@@ -1842,7 +1848,7 @@ public sealed class ObjectMappingTests
         holder.UpdateFrom(new { Payload = next });
 
         // Assert
-        holder.Payload.Should().BeSameAs(next);
+        holder.Payload.ShouldBeSameAs(next);
     }
 
     [Fact]
@@ -1857,7 +1863,7 @@ public sealed class ObjectMappingTests
         holder.UpdateFrom(new { Payload = next });
 
         // Assert
-        holder.Payload.Should().BeSameAs(next);
+        holder.Payload.ShouldBeSameAs(next);
     }
 
     [Fact]
@@ -1870,7 +1876,7 @@ public sealed class ObjectMappingTests
         Action act = () => target.UpdateFrom(new { Age = -1 });
 
         // Assert
-        act.Should().ThrowExactly<ArgumentOutOfRangeException>().WithParameterName("value");
+        Should.Throw<ArgumentOutOfRangeException>(act).ParamName.ShouldBe("value");
     }
 
     [Fact]
@@ -1883,7 +1889,7 @@ public sealed class ObjectMappingTests
         Action act = () => source.MapTo<GuardedAge>();
 
         // Assert
-        act.Should().ThrowExactly<ArgumentOutOfRangeException>().WithParameterName("value");
+        Should.Throw<ArgumentOutOfRangeException>(act).ParamName.ShouldBe("value");
     }
 
     [Fact]
@@ -1896,7 +1902,7 @@ public sealed class ObjectMappingTests
         Action act = () => source.MapTo<GuardedAge>();
 
         // Assert
-        act.Should().ThrowExactly<InvalidOperationException>().WithMessage("Age is not loaded.");
+        Should.Throw<InvalidOperationException>(act).Message.ShouldMatchWildcard("Age is not loaded.");
     }
 
     private static (Type Buyer, Type Address) EmitOwnTypesInMicrosoftNamespace()

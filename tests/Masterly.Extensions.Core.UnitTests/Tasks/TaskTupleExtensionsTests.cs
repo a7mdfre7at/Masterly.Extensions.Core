@@ -1,6 +1,6 @@
 using System;
 using System.Threading.Tasks;
-using FluentAssertions;
+using Shouldly;
 using Xunit;
 
 namespace Masterly.Extensions.Core.UnitTests.Tasks;
@@ -14,8 +14,8 @@ public sealed class TaskTupleExtensionsTests
         (int number, string text) = await (Task.FromResult(1), Task.FromResult("x"));
 
         // Assert
-        number.Should().Be(1);
-        text.Should().Be("x");
+        number.ShouldBe(1);
+        text.ShouldBe("x");
     }
 
     [Fact]
@@ -25,9 +25,9 @@ public sealed class TaskTupleExtensionsTests
         (int number, string text, bool flag) = await (Task.FromResult(1), Task.FromResult("x"), Task.FromResult(true));
 
         // Assert
-        number.Should().Be(1);
-        text.Should().Be("x");
-        flag.Should().BeTrue();
+        number.ShouldBe(1);
+        text.ShouldBe("x");
+        flag.ShouldBeTrue();
     }
 
     [Fact]
@@ -41,10 +41,10 @@ public sealed class TaskTupleExtensionsTests
             Task.FromResult(0.5));
 
         // Assert
-        number.Should().Be(1);
-        text.Should().Be("x");
-        flag.Should().BeTrue();
-        ratio.Should().Be(0.5);
+        number.ShouldBe(1);
+        text.ShouldBe("x");
+        flag.ShouldBeTrue();
+        ratio.ShouldBe(0.5);
     }
 
     [Fact]
@@ -59,11 +59,11 @@ public sealed class TaskTupleExtensionsTests
             Task.FromResult('z'));
 
         // Assert
-        number.Should().Be(1);
-        text.Should().Be("x");
-        flag.Should().BeTrue();
-        ratio.Should().Be(0.5);
-        letter.Should().Be('z');
+        number.ShouldBe(1);
+        text.ShouldBe("x");
+        flag.ShouldBeTrue();
+        ratio.ShouldBe(0.5);
+        letter.ShouldBe('z');
     }
 
     [Fact]
@@ -82,8 +82,8 @@ public sealed class TaskTupleExtensionsTests
         (int firstResult, int secondResult) = await pending;
 
         // Assert
-        firstResult.Should().Be(1);
-        secondResult.Should().Be(2);
+        firstResult.ShouldBe(1);
+        secondResult.ShouldBe(2);
     }
 
     [Fact]
@@ -97,7 +97,7 @@ public sealed class TaskTupleExtensionsTests
         Func<Task> act = async () => await (succeeding, failing);
 
         // Assert
-        await act.Should().ThrowAsync<InvalidOperationException>().WithMessage("boom");
+        (await Should.ThrowAsync<InvalidOperationException>(act)).Message.ShouldMatchWildcard("boom");
     }
 
     [Fact]
@@ -110,7 +110,7 @@ public sealed class TaskTupleExtensionsTests
         Func<Task> act = async () => await (missing, Task.FromResult(1));
 
         // Assert
-        await act.Should().ThrowAsync<ArgumentNullException>().WithParameterName("tasks");
+        (await Should.ThrowAsync<ArgumentNullException>(act)).ParamName.ShouldBe("tasks");
     }
 
     [Fact]
@@ -129,7 +129,7 @@ public sealed class TaskTupleExtensionsTests
         await pending;
 
         // Assert
-        pending.IsCompletedSuccessfully.Should().BeTrue();
+        pending.IsCompletedSuccessfully.ShouldBeTrue();
     }
 
     [Fact]
@@ -144,7 +144,7 @@ public sealed class TaskTupleExtensionsTests
         await (first, second, third);
 
         // Assert
-        second.IsCompletedSuccessfully.Should().BeTrue();
+        second.IsCompletedSuccessfully.ShouldBeTrue();
     }
 
     [Fact]
@@ -160,7 +160,7 @@ public sealed class TaskTupleExtensionsTests
         await (first, second, third, fourth);
 
         // Assert
-        third.IsCompletedSuccessfully.Should().BeTrue();
+        third.IsCompletedSuccessfully.ShouldBeTrue();
     }
 
     [Fact]
@@ -177,7 +177,7 @@ public sealed class TaskTupleExtensionsTests
         await (first, second, third, fourth, fifth);
 
         // Assert
-        fifth.IsCompletedSuccessfully.Should().BeTrue();
+        fifth.IsCompletedSuccessfully.ShouldBeTrue();
     }
 
     [Fact]
@@ -191,7 +191,7 @@ public sealed class TaskTupleExtensionsTests
         Func<Task> act = async () => await (succeeding, failing);
 
         // Assert
-        await act.Should().ThrowAsync<InvalidOperationException>().WithMessage("boom");
+        (await Should.ThrowAsync<InvalidOperationException>(act)).Message.ShouldMatchWildcard("boom");
     }
 
     [Fact]
@@ -205,7 +205,7 @@ public sealed class TaskTupleExtensionsTests
         Func<Task> act = async () => await (succeeding, missing);
 
         // Assert
-        await act.Should().ThrowAsync<ArgumentNullException>().WithParameterName("tasks");
+        (await Should.ThrowAsync<ArgumentNullException>(act)).ParamName.ShouldBe("tasks");
     }
 
     private static async Task<(int First, int Second)> AwaitPairAsync(Task<int> first, Task<int> second)

@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
-using FluentAssertions;
+using System.Linq;
+using Shouldly;
 using Xunit;
 
 namespace Masterly.Extensions.Core.UnitTests.Collections;
@@ -26,7 +27,7 @@ public sealed class TopologicalSortTests
         IReadOnlyList<string> result = source.TopologicalSort(item => dependencies[item]);
 
         // Assert
-        result.Should().Equal("core", "lib", "log", "app");
+        result.ShouldBe(new[] { "core", "lib", "log", "app" });
     }
 
     [Fact]
@@ -36,7 +37,7 @@ public sealed class TopologicalSortTests
         IReadOnlyList<int> result = new[] { 3, 1, 2 }.TopologicalSort(_ => null);
 
         // Assert
-        result.Should().Equal(3, 1, 2);
+        result.ShouldBe(new[] { 3, 1, 2 });
     }
 
     [Fact]
@@ -53,7 +54,7 @@ public sealed class TopologicalSortTests
         IReadOnlyList<string> result = new[] { "app" }.TopologicalSort(item => dependencies.GetValueOrDefault(item));
 
         // Assert
-        result.Should().Equal("core", "lib", "app");
+        result.ShouldBe(new[] { "core", "lib", "app" });
     }
 
     [Fact]
@@ -71,8 +72,7 @@ public sealed class TopologicalSortTests
         Action act = () => new[] { "A" }.TopologicalSort(item => dependencies[item]);
 
         // Assert
-        act.Should().Throw<CyclicDependencyException>()
-            .Which.Cycle.Should().Equal("A", "B", "C", "A");
+        Should.Throw<CyclicDependencyException>(act).Cycle.ShouldBe(new[] { "A", "B", "C", "A" });
     }
 
     [Fact]
@@ -90,8 +90,7 @@ public sealed class TopologicalSortTests
         Action act = () => new[] { "root" }.TopologicalSort(item => dependencies[item]);
 
         // Assert
-        act.Should().Throw<CyclicDependencyException>()
-            .Which.Cycle.Should().Equal("X", "Y", "X");
+        Should.Throw<CyclicDependencyException>(act).Cycle.ShouldBe(new[] { "X", "Y", "X" });
     }
 
     [Fact]
@@ -101,8 +100,7 @@ public sealed class TopologicalSortTests
         Action act = () => new[] { "A" }.TopologicalSort(item => new[] { item });
 
         // Assert
-        act.Should().Throw<CyclicDependencyException>()
-            .Which.Cycle.Should().Equal("A", "A");
+        Should.Throw<CyclicDependencyException>(act).Cycle.ShouldBe(new[] { "A", "A" });
     }
 
     [Fact]
@@ -113,9 +111,9 @@ public sealed class TopologicalSortTests
             item => item < DeepChainLength - 1 ? new[] { item + 1 } : null);
 
         // Assert
-        result.Should().HaveCount(DeepChainLength);
-        result[0].Should().Be(DeepChainLength - 1);
-        result[DeepChainLength - 1].Should().Be(0);
+        result.Count().ShouldBe(DeepChainLength);
+        result[0].ShouldBe(DeepChainLength - 1);
+        result[DeepChainLength - 1].ShouldBe(0);
     }
 
     [Fact]
@@ -134,7 +132,7 @@ public sealed class TopologicalSortTests
             StringComparer.OrdinalIgnoreCase);
 
         // Assert
-        result.Should().Equal("B", "A");
+        result.ShouldBe(new[] { "B", "A" });
     }
 
     [Fact]
@@ -147,7 +145,7 @@ public sealed class TopologicalSortTests
         Action act = () => source.TopologicalSort(_ => null);
 
         // Assert
-        act.Should().Throw<ArgumentNullException>().WithParameterName("source");
+        Should.Throw<ArgumentNullException>(act).ParamName.ShouldBe("source");
     }
 
     [Fact]
@@ -157,7 +155,7 @@ public sealed class TopologicalSortTests
         Action act = () => new[] { "A" }.TopologicalSort(null!);
 
         // Assert
-        act.Should().Throw<ArgumentNullException>().WithParameterName("dependenciesSelector");
+        Should.Throw<ArgumentNullException>(act).ParamName.ShouldBe("dependenciesSelector");
     }
 
     [Fact]
@@ -167,9 +165,9 @@ public sealed class TopologicalSortTests
         CyclicDependencyException result = new CyclicDependencyException(new object[] { "A", "B", "A" });
 
         // Assert
-        result.Message.Should().Be("Cyclic dependency detected: A -> B -> A");
-        result.Cycle.Should().Equal("A", "B", "A");
-        result.Should().BeAssignableTo<InvalidOperationException>();
+        result.Message.ShouldBe("Cyclic dependency detected: A -> B -> A");
+        result.Cycle.ShouldBe(new[] { "A", "B", "A" });
+        result.ShouldBeAssignableTo<InvalidOperationException>();
     }
 
     [Fact]
@@ -179,6 +177,6 @@ public sealed class TopologicalSortTests
         CyclicDependencyException result = new CyclicDependencyException(null!);
 
         // Assert
-        result.Cycle.Should().BeEmpty();
+        result.Cycle.ShouldBeEmpty();
     }
 }

@@ -1,7 +1,8 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Reflection;
-using FluentAssertions;
+using Shouldly;
 using Xunit;
 
 namespace Masterly.Extensions.Core.UnitTests.Types;
@@ -62,7 +63,7 @@ public sealed class MemberInfoExtensionsTests
         MarkerAttribute? result = typeof(AnnotatedBase).GetAttribute<MarkerAttribute>();
 
         // Assert
-        result.Should().NotBeNull();
+        result.ShouldNotBeNull();
     }
 
     [Fact]
@@ -72,7 +73,7 @@ public sealed class MemberInfoExtensionsTests
         MarkerAttribute? result = typeof(AnnotatedDerived).GetAttribute<MarkerAttribute>();
 
         // Assert
-        result.Should().NotBeNull();
+        result.ShouldNotBeNull();
     }
 
     [Fact]
@@ -82,7 +83,7 @@ public sealed class MemberInfoExtensionsTests
         MarkerAttribute? result = typeof(AnnotatedDerived).GetAttribute<MarkerAttribute>(inherit: false);
 
         // Assert
-        result.Should().BeNull();
+        result.ShouldBeNull();
     }
 
     [Fact]
@@ -95,7 +96,7 @@ public sealed class MemberInfoExtensionsTests
         MarkerAttribute? result = overriddenRun.GetAttribute<MarkerAttribute>();
 
         // Assert
-        result.Should().NotBeNull();
+        result.ShouldNotBeNull();
     }
 
     [Fact]
@@ -105,7 +106,7 @@ public sealed class MemberInfoExtensionsTests
         TagAttribute? result = PlainProperty.GetAttribute<TagAttribute>();
 
         // Assert
-        result.Should().BeNull();
+        result.ShouldBeNull();
     }
 
     [Fact]
@@ -115,7 +116,7 @@ public sealed class MemberInfoExtensionsTests
         Action act = () => TaggedProperty.GetAttribute<TagAttribute>();
 
         // Assert
-        act.Should().Throw<AmbiguousMatchException>();
+        Should.Throw<AmbiguousMatchException>(act);
     }
 
     [Fact]
@@ -128,7 +129,7 @@ public sealed class MemberInfoExtensionsTests
         Action act = () => member.GetAttribute<MarkerAttribute>();
 
         // Assert
-        act.Should().Throw<ArgumentNullException>().WithParameterName("member");
+        Should.Throw<ArgumentNullException>(act).ParamName.ShouldBe("member");
     }
 
     [Fact]
@@ -138,9 +139,9 @@ public sealed class MemberInfoExtensionsTests
         IReadOnlyList<TagAttribute> result = TaggedProperty.GetAttributes<TagAttribute>();
 
         // Assert
-        result.Should().HaveCount(2);
-        result[0].Name.Should().Be("first");
-        result[1].Name.Should().Be("second");
+        result.Count().ShouldBe(2);
+        result[0].Name.ShouldBe("first");
+        result[1].Name.ShouldBe("second");
     }
 
     [Fact]
@@ -150,7 +151,7 @@ public sealed class MemberInfoExtensionsTests
         IReadOnlyList<TagAttribute> result = RunMethod.GetAttributes<TagAttribute>();
 
         // Assert
-        result.Should().BeEmpty();
+        result.ShouldBeEmpty();
     }
 
     [Fact]
@@ -163,7 +164,7 @@ public sealed class MemberInfoExtensionsTests
         Action act = () => member.GetAttributes<TagAttribute>();
 
         // Assert
-        act.Should().Throw<ArgumentNullException>().WithParameterName("member");
+        Should.Throw<ArgumentNullException>(act).ParamName.ShouldBe("member");
     }
 
     [Fact]
@@ -173,7 +174,7 @@ public sealed class MemberInfoExtensionsTests
         bool result = RunMethod.HasAttribute<MarkerAttribute>();
 
         // Assert
-        result.Should().BeTrue();
+        result.ShouldBeTrue();
     }
 
     [Fact]
@@ -183,7 +184,7 @@ public sealed class MemberInfoExtensionsTests
         bool result = TaggedProperty.HasAttribute<MarkerAttribute>();
 
         // Assert
-        result.Should().BeFalse();
+        result.ShouldBeFalse();
     }
 
     [Fact]
@@ -193,7 +194,7 @@ public sealed class MemberInfoExtensionsTests
         bool result = typeof(AnnotatedDerived).HasAttribute<MarkerAttribute>();
 
         // Assert
-        result.Should().BeTrue();
+        result.ShouldBeTrue();
     }
 
     [Fact]
@@ -206,6 +207,6 @@ public sealed class MemberInfoExtensionsTests
         Action act = () => member.HasAttribute<MarkerAttribute>();
 
         // Assert
-        act.Should().Throw<ArgumentNullException>().WithParameterName("member");
+        Should.Throw<ArgumentNullException>(act).ParamName.ShouldBe("member");
     }
 }

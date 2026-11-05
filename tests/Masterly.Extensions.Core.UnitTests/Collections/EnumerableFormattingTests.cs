@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
-using FluentAssertions;
+using Shouldly;
 using Xunit;
 
 namespace Masterly.Extensions.Core.UnitTests.Collections;
@@ -22,7 +22,7 @@ public sealed class EnumerableFormattingTests
         string table = people.ToTable();
 
         // Assert
-        table.Should().Be(Lines(
+        table.ShouldBe(Lines(
             "┌───────┬─────┐",
             "│ Name  │ Age │",
             "├───────┼─────┤",
@@ -42,7 +42,7 @@ public sealed class EnumerableFormattingTests
         string table = products.ToTable();
 
         // Assert
-        table.Should().Be(Lines(
+        table.ShouldBe(Lines(
             "┌───────┬───────┐",
             "│ Title │ Price │",
             "├───────┼───────┤",
@@ -57,7 +57,7 @@ public sealed class EnumerableFormattingTests
         string table = new List<Person>().ToTable();
 
         // Assert
-        table.Should().Be(Lines(
+        table.ShouldBe(Lines(
             "┌──────┬─────┐",
             "│ Name │ Age │",
             "├──────┼─────┤",
@@ -74,7 +74,7 @@ public sealed class EnumerableFormattingTests
         string table = new[] { 1, 22, 333 }.ToTable();
 
         // Assert
-        table.Should().Be(Lines(
+        table.ShouldBe(Lines(
             "┌───────┐",
             "│ Value │",
             "├───────┤",
@@ -91,7 +91,7 @@ public sealed class EnumerableFormattingTests
         string table = new[] { "a", "longer" }.ToTable();
 
         // Assert
-        table.Should().Be(Lines(
+        table.ShouldBe(Lines(
             "┌────────┐",
             "│ Value  │",
             "├────────┤",
@@ -111,7 +111,7 @@ public sealed class EnumerableFormattingTests
         string table = people.ToTable();
 
         // Assert
-        table.Should().Be(Lines(
+        table.ShouldBe(Lines(
             "┌──────┬─────┐",
             "│ Name │ Age │",
             "├──────┼─────┤",
@@ -130,7 +130,7 @@ public sealed class EnumerableFormattingTests
         string table = people.ToTable();
 
         // Assert
-        table.Should().Be(Lines(
+        table.ShouldBe(Lines(
             "┌─────────┬─────┐",
             "│ Name    │ Age │",
             "├─────────┼─────┤",
@@ -148,7 +148,7 @@ public sealed class EnumerableFormattingTests
         string table = new[] { 1.5 }.ToTable();
 
         // Assert
-        table.Should().Contain("│   1,5 │");
+        table.ShouldContain("│   1,5 │", Case.Sensitive);
     }
 
     [Fact]
@@ -161,7 +161,7 @@ public sealed class EnumerableFormattingTests
         Action act = () => source.ToTable();
 
         // Assert
-        act.Should().Throw<ArgumentNullException>().WithParameterName("source");
+        Should.Throw<ArgumentNullException>(act).ParamName.ShouldBe("source");
     }
 
     [Fact]
@@ -175,7 +175,7 @@ public sealed class EnumerableFormattingTests
         string table = people.ToMarkdownTable();
 
         // Assert
-        table.Should().Be(Lines(
+        table.ShouldBe(Lines(
             "| Name | Age |",
             "| --- | ---: |",
             "| Ahmad | 30 |",
@@ -193,7 +193,7 @@ public sealed class EnumerableFormattingTests
         string table = people.ToMarkdownTable();
 
         // Assert
-        table.Should().Be(Lines(
+        table.ShouldBe(Lines(
             "| Name | Age |",
             "| --- | ---: |",
             "| A\\|B | 1 |"));
@@ -206,7 +206,7 @@ public sealed class EnumerableFormattingTests
         string table = new List<Person>().ToMarkdownTable();
 
         // Assert
-        table.Should().Be(Lines(
+        table.ShouldBe(Lines(
             "| Name | Age |",
             "| --- | ---: |"));
     }
@@ -218,7 +218,7 @@ public sealed class EnumerableFormattingTests
         string table = new[] { "x", null }.ToMarkdownTable();
 
         // Assert
-        table.Should().Be(Lines(
+        table.ShouldBe(Lines(
             "| Value |",
             "| --- |",
             "| x |",
@@ -235,7 +235,7 @@ public sealed class EnumerableFormattingTests
         Action act = () => source.ToMarkdownTable();
 
         // Assert
-        act.Should().Throw<ArgumentNullException>().WithParameterName("source");
+        Should.Throw<ArgumentNullException>(act).ParamName.ShouldBe("source");
     }
 
     [Fact]
@@ -251,7 +251,7 @@ public sealed class EnumerableFormattingTests
         string tree = root.ToTreeString(node => node.Children, node => node.Name);
 
         // Assert
-        tree.Should().Be(Lines(
+        tree.ShouldBe(Lines(
             "src",
             "├── Strings",
             "│   ├── Casing.cs",
@@ -267,7 +267,7 @@ public sealed class EnumerableFormattingTests
         string tree = Node("alone").ToTreeString(node => node.Children, node => node.Name);
 
         // Assert
-        tree.Should().Be("alone");
+        tree.ShouldBe("alone");
     }
 
     [Fact]
@@ -282,7 +282,7 @@ public sealed class EnumerableFormattingTests
             node => node.Name);
 
         // Assert
-        tree.Should().Be(Lines("root", "└── leaf"));
+        tree.ShouldBe(Lines("root", "└── leaf"));
     }
 
     [Fact]
@@ -297,7 +297,7 @@ public sealed class EnumerableFormattingTests
             node => node.Name == "unnamed" ? null : node.Name);
 
         // Assert
-        tree.Should().Be(Lines("root", "├── ", "└── b"));
+        tree.ShouldBe(Lines("root", "├── ", "└── b"));
     }
 
     [Fact]
@@ -310,7 +310,7 @@ public sealed class EnumerableFormattingTests
         string tree = roots.ToTreeString(node => node.Children, node => node.Name);
 
         // Assert
-        tree.Should().Be(Lines(
+        tree.ShouldBe(Lines(
             "first",
             "├── a",
             "└── b",
@@ -326,7 +326,7 @@ public sealed class EnumerableFormattingTests
         string tree = Array.Empty<TreeNode>().ToTreeString(node => node.Children, node => node.Name);
 
         // Assert
-        tree.Should().BeEmpty();
+        tree.ShouldBeEmpty();
     }
 
     [Fact]
@@ -340,10 +340,10 @@ public sealed class EnumerableFormattingTests
 
         // Assert
         string[] lines = tree.Split(Environment.NewLine);
-        lines.Should().HaveCount(500);
-        lines[0].Should().Be("0");
-        lines[1].Should().Be("└── 1");
-        lines[^1].Should().Be($"{new string(' ', 4 * 498)}└── 499");
+        lines.Count().ShouldBe(500);
+        lines[0].ShouldBe("0");
+        lines[1].ShouldBe("└── 1");
+        lines[^1].ShouldBe($"{new string(' ', 4 * 498)}└── 499");
     }
 
     [Fact]
@@ -357,7 +357,7 @@ public sealed class EnumerableFormattingTests
         Action act = () => loop.ToTreeString(node => node.Children, node => node.Name);
 
         // Assert
-        act.Should().Throw<InvalidOperationException>();
+        Should.Throw<InvalidOperationException>(act);
     }
 
     [Fact]
@@ -367,7 +367,7 @@ public sealed class EnumerableFormattingTests
         Action act = () => Node("root").ToTreeString(null!, node => node.Name);
 
         // Assert
-        act.Should().Throw<ArgumentNullException>().WithParameterName("childrenSelector");
+        Should.Throw<ArgumentNullException>(act).ParamName.ShouldBe("childrenSelector");
     }
 
     [Fact]
@@ -377,7 +377,7 @@ public sealed class EnumerableFormattingTests
         Action act = () => Node("root").ToTreeString(node => node.Children, null!);
 
         // Assert
-        act.Should().Throw<ArgumentNullException>().WithParameterName("labelSelector");
+        Should.Throw<ArgumentNullException>(act).ParamName.ShouldBe("labelSelector");
     }
 
     [Fact]
@@ -390,7 +390,7 @@ public sealed class EnumerableFormattingTests
         Action act = () => roots.ToTreeString(node => node.Children, node => node.Name);
 
         // Assert
-        act.Should().Throw<ArgumentNullException>().WithParameterName("roots");
+        Should.Throw<ArgumentNullException>(act).ParamName.ShouldBe("roots");
     }
 
     [Fact]
@@ -403,10 +403,10 @@ public sealed class EnumerableFormattingTests
         List<(char Key, IReadOnlyList<string> Items)> groups = items.GroupAdjacent(item => item[0]).ToList();
 
         // Assert
-        groups.Select(group => group.Key).Should().Equal('A', 'B', 'A');
-        groups[0].Items.Should().Equal("A1", "A2");
-        groups[1].Items.Should().Equal("B1");
-        groups[2].Items.Should().Equal("A3");
+        groups.Select(group => group.Key).ShouldBe(new[] { 'A', 'B', 'A' });
+        groups[0].Items.ShouldBe(new[] { "A1", "A2" });
+        groups[1].Items.ShouldBe(new[] { "B1" });
+        groups[2].Items.ShouldBe(new[] { "A3" });
     }
 
     [Fact]
@@ -416,9 +416,9 @@ public sealed class EnumerableFormattingTests
         List<(int Key, IReadOnlyList<int> Items)> groups = new[] { 2, 4, 6 }.GroupAdjacent(item => item % 2).ToList();
 
         // Assert
-        groups.Should().ContainSingle();
-        groups[0].Key.Should().Be(0);
-        groups[0].Items.Should().Equal(2, 4, 6);
+        groups.ShouldHaveSingleItem();
+        groups[0].Key.ShouldBe(0);
+        groups[0].Items.ShouldBe(new[] { 2, 4, 6 });
     }
 
     [Fact]
@@ -431,7 +431,7 @@ public sealed class EnumerableFormattingTests
         List<(string? Key, IReadOnlyList<string?> Items)> groups = items.GroupAdjacent(item => item).ToList();
 
         // Assert
-        groups.Select(group => group.Items.Count).Should().Equal(2, 1);
+        groups.Select(group => group.Items.Count).ShouldBe(new[] { 2, 1 });
     }
 
     [Fact]
@@ -441,7 +441,7 @@ public sealed class EnumerableFormattingTests
         IEnumerable<(int Key, IReadOnlyList<int> Items)> groups = Array.Empty<int>().GroupAdjacent(item => item);
 
         // Assert
-        groups.Should().BeEmpty();
+        groups.ShouldBeEmpty();
     }
 
     [Fact]
@@ -454,7 +454,7 @@ public sealed class EnumerableFormattingTests
         Action act = () => source.GroupAdjacent(item => item);
 
         // Assert
-        act.Should().Throw<ArgumentNullException>().WithParameterName("source");
+        Should.Throw<ArgumentNullException>(act).ParamName.ShouldBe("source");
     }
 
     [Fact]
@@ -464,7 +464,7 @@ public sealed class EnumerableFormattingTests
         Action act = () => new[] { 1 }.GroupAdjacent<int, int>(null!);
 
         // Assert
-        act.Should().Throw<ArgumentNullException>().WithParameterName("keySelector");
+        Should.Throw<ArgumentNullException>(act).ParamName.ShouldBe("keySelector");
     }
 
     [Fact]
@@ -477,7 +477,7 @@ public sealed class EnumerableFormattingTests
         string? result = commands.ClosestMatch("statsu");
 
         // Assert
-        result.Should().Be("status");
+        result.ShouldBe("status");
     }
 
     [Fact]
@@ -487,7 +487,7 @@ public sealed class EnumerableFormattingTests
         string? result = new[] { "Deploy", "STATUS" }.ClosestMatch("status");
 
         // Assert
-        result.Should().Be("STATUS");
+        result.ShouldBe("STATUS");
     }
 
     [Fact]
@@ -497,7 +497,7 @@ public sealed class EnumerableFormattingTests
         string? result = new[] { "build", "test" }.ClosestMatch("xyzzy");
 
         // Assert
-        result.Should().BeNull();
+        result.ShouldBeNull();
     }
 
     [Fact]
@@ -507,7 +507,7 @@ public sealed class EnumerableFormattingTests
         string? result = new[] { "abcd" }.ClosestMatch("abxy");
 
         // Assert
-        result.Should().Be("abcd");
+        result.ShouldBe("abcd");
     }
 
     [Fact]
@@ -517,7 +517,7 @@ public sealed class EnumerableFormattingTests
         string? result = new[] { "abcx", "abcy" }.ClosestMatch("abcz");
 
         // Assert
-        result.Should().Be("abcx");
+        result.ShouldBe("abcx");
     }
 
     [Fact]
@@ -530,7 +530,7 @@ public sealed class EnumerableFormattingTests
         string? result = candidates.ClosestMatch("status");
 
         // Assert
-        result.Should().Be("status");
+        result.ShouldBe("status");
     }
 
     [Fact]
@@ -540,7 +540,7 @@ public sealed class EnumerableFormattingTests
         string? result = Array.Empty<string>().ClosestMatch("status");
 
         // Assert
-        result.Should().BeNull();
+        result.ShouldBeNull();
     }
 
     [Fact]
@@ -554,8 +554,8 @@ public sealed class EnumerableFormattingTests
         string? withHighThreshold = candidates.ClosestMatch("abxy", 0.9);
 
         // Assert
-        withDefault.Should().Be("abcd");
-        withHighThreshold.Should().BeNull();
+        withDefault.ShouldBe("abcd");
+        withHighThreshold.ShouldBeNull();
     }
 
     [Fact]
@@ -565,7 +565,7 @@ public sealed class EnumerableFormattingTests
         string? result = new[] { "xyz", "uvw" }.ClosestMatch("abc", 0.0);
 
         // Assert
-        result.Should().Be("xyz");
+        result.ShouldBe("xyz");
     }
 
     [Fact]
@@ -575,7 +575,7 @@ public sealed class EnumerableFormattingTests
         string? result = new[] { "stop", "Status" }.ClosestMatch("status", 1.0);
 
         // Assert
-        result.Should().Be("Status");
+        result.ShouldBe("Status");
     }
 
     [Theory]
@@ -588,7 +588,7 @@ public sealed class EnumerableFormattingTests
         Action act = () => new[] { "a" }.ClosestMatch("a", minSimilarity);
 
         // Assert
-        act.Should().Throw<ArgumentOutOfRangeException>().WithParameterName("minSimilarity");
+        Should.Throw<ArgumentOutOfRangeException>(act).ParamName.ShouldBe("minSimilarity");
     }
 
     [Fact]
@@ -601,7 +601,7 @@ public sealed class EnumerableFormattingTests
         Action act = () => candidates.ClosestMatch("a");
 
         // Assert
-        act.Should().Throw<ArgumentNullException>().WithParameterName("candidates");
+        Should.Throw<ArgumentNullException>(act).ParamName.ShouldBe("candidates");
     }
 
     [Fact]
@@ -611,7 +611,7 @@ public sealed class EnumerableFormattingTests
         Action act = () => new[] { "a" }.ClosestMatch(null!);
 
         // Assert
-        act.Should().Throw<ArgumentNullException>().WithParameterName("input");
+        Should.Throw<ArgumentNullException>(act).ParamName.ShouldBe("input");
     }
 
     private static string Lines(params string[] lines)

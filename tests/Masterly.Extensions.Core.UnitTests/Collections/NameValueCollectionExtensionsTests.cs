@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Collections.Specialized;
-using FluentAssertions;
+using Shouldly;
 using Xunit;
 
 namespace Masterly.Extensions.Core.UnitTests.Collections;
@@ -23,7 +23,7 @@ public sealed class NameValueCollectionExtensionsTests
         string result = collection.ToQueryString();
 
         // Assert
-        result.Should().Be("a=1&a=2&b=3");
+        result.ShouldBe("a=1&a=2&b=3");
     }
 
     [Fact]
@@ -36,7 +36,7 @@ public sealed class NameValueCollectionExtensionsTests
         string result = collection.ToQueryString();
 
         // Assert
-        result.Should().Be("my%20key=x%26y%3Dz");
+        result.ShouldBe("my%20key=x%26y%3Dz");
     }
 
     [Fact]
@@ -49,7 +49,7 @@ public sealed class NameValueCollectionExtensionsTests
         string result = collection.ToQueryString();
 
         // Assert
-        result.Should().Be("k=");
+        result.ShouldBe("k=");
     }
 
     [Fact]
@@ -59,7 +59,7 @@ public sealed class NameValueCollectionExtensionsTests
         string result = new NameValueCollection().ToQueryString();
 
         // Assert
-        result.Should().BeEmpty();
+        result.ShouldBeEmpty();
     }
 
     [Fact]
@@ -72,7 +72,7 @@ public sealed class NameValueCollectionExtensionsTests
         Action act = () => collection.ToQueryString();
 
         // Assert
-        act.Should().Throw<ArgumentNullException>().WithParameterName("collection");
+        Should.Throw<ArgumentNullException>(act).ParamName.ShouldBe("collection");
     }
 
     [Fact]
@@ -90,7 +90,7 @@ public sealed class NameValueCollectionExtensionsTests
         string result = pairs.ToQueryString();
 
         // Assert
-        result.Should().Be("name=John%20Doe&empty=&q=a%2Bb");
+        result.ShouldBe("name=John%20Doe&empty=&q=a%2Bb");
     }
 
     [Fact]
@@ -107,7 +107,7 @@ public sealed class NameValueCollectionExtensionsTests
         string result = pairs.ToQueryString();
 
         // Assert
-        result.Should().Be("id=1&id=2");
+        result.ShouldBe("id=1&id=2");
     }
 
     [Fact]
@@ -120,6 +120,6 @@ public sealed class NameValueCollectionExtensionsTests
         Action act = () => pairs.ToQueryString();
 
         // Assert
-        act.Should().Throw<ArgumentNullException>().WithParameterName("collection");
+        Should.Throw<ArgumentNullException>(act).ParamName.ShouldBe("collection");
     }
 }

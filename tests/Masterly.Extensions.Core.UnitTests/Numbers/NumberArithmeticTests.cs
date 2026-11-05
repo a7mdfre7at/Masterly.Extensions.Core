@@ -1,6 +1,6 @@
 using System;
 using System.Collections.Generic;
-using FluentAssertions;
+using Shouldly;
 using Xunit;
 
 namespace Masterly.Extensions.Core.UnitTests.Numbers;
@@ -22,8 +22,8 @@ public sealed class NumberArithmeticTests
         bool odd = value.IsOdd();
 
         // Assert
-        even.Should().Be(expectedEven);
-        odd.Should().Be(!expectedEven);
+        even.ShouldBe(expectedEven);
+        odd.ShouldBe(!expectedEven);
     }
 
     [Theory]
@@ -40,8 +40,8 @@ public sealed class NumberArithmeticTests
         bool odd = value.IsOdd();
 
         // Assert
-        even.Should().Be(expectedEven);
-        odd.Should().Be(!expectedEven);
+        even.ShouldBe(expectedEven);
+        odd.ShouldBe(!expectedEven);
     }
 
     [Theory]
@@ -56,7 +56,7 @@ public sealed class NumberArithmeticTests
         double result = value.PercentOf(total);
 
         // Assert
-        result.Should().Be(expected);
+        result.ShouldBe(expected);
     }
 
     [Fact]
@@ -66,7 +66,7 @@ public sealed class NumberArithmeticTests
         double result = 1.PercentOf(3);
 
         // Assert
-        result.Should().BeApproximately(33.3333, 0.0001);
+        result.ShouldBe(33.3333, 0.0001);
     }
 
     [Fact]
@@ -76,7 +76,7 @@ public sealed class NumberArithmeticTests
         Action act = () => 5.PercentOf(0);
 
         // Assert
-        act.Should().Throw<ArgumentOutOfRangeException>().WithParameterName("total");
+        Should.Throw<ArgumentOutOfRangeException>(act).ParamName.ShouldBe("total");
     }
 
     [Fact]
@@ -86,7 +86,7 @@ public sealed class NumberArithmeticTests
         decimal result = 12.5m.PercentOf(50m);
 
         // Assert
-        result.Should().Be(25m);
+        result.ShouldBe(25m);
     }
 
     [Fact]
@@ -96,7 +96,7 @@ public sealed class NumberArithmeticTests
         Action act = () => 12.5m.PercentOf(0m);
 
         // Assert
-        act.Should().Throw<ArgumentOutOfRangeException>().WithParameterName("total");
+        Should.Throw<ArgumentOutOfRangeException>(act).ParamName.ShouldBe("total");
     }
 
     [Fact]
@@ -106,7 +106,7 @@ public sealed class NumberArithmeticTests
         double result = 0.5.PercentOf(2.0);
 
         // Assert
-        result.Should().Be(25d);
+        result.ShouldBe(25d);
     }
 
     [Fact]
@@ -116,7 +116,7 @@ public sealed class NumberArithmeticTests
         Action act = () => 0.5.PercentOf(0d);
 
         // Assert
-        act.Should().Throw<ArgumentOutOfRangeException>().WithParameterName("total");
+        Should.Throw<ArgumentOutOfRangeException>(act).ParamName.ShouldBe("total");
     }
 
     [Theory]
@@ -155,7 +155,7 @@ public sealed class NumberArithmeticTests
         string result = number.ToOrdinalWords();
 
         // Assert
-        result.Should().Be(expected);
+        result.ShouldBe(expected);
     }
 
     [Fact]
@@ -165,7 +165,7 @@ public sealed class NumberArithmeticTests
         string result = int.MaxValue.ToOrdinalWords();
 
         // Assert
-        result.Should().Be(
+        result.ShouldBe(
             "two billion one hundred forty-seven million four hundred eighty-three thousand six hundred forty-seventh");
     }
 
@@ -176,7 +176,7 @@ public sealed class NumberArithmeticTests
         Action act = () => (-1).ToOrdinalWords();
 
         // Assert
-        act.Should().Throw<ArgumentOutOfRangeException>().WithParameterName("number");
+        Should.Throw<ArgumentOutOfRangeException>(act).ParamName.ShouldBe("number");
     }
 
     [Theory]
@@ -192,7 +192,7 @@ public sealed class NumberArithmeticTests
         IReadOnlyList<int> result = value.Digits();
 
         // Assert
-        result.Should().Equal(expected);
+        result.ShouldBe(expected);
     }
 
     [Theory]
@@ -205,7 +205,7 @@ public sealed class NumberArithmeticTests
         IReadOnlyList<int> result = value.Digits();
 
         // Assert
-        result.Should().Equal(expected);
+        result.ShouldBe(expected);
     }
 
     [Theory]
@@ -219,7 +219,7 @@ public sealed class NumberArithmeticTests
         int result = value.DigitSum();
 
         // Assert
-        result.Should().Be(expected);
+        result.ShouldBe(expected);
     }
 
     [Theory]
@@ -232,7 +232,7 @@ public sealed class NumberArithmeticTests
         int result = value.DigitSum();
 
         // Assert
-        result.Should().Be(expected);
+        result.ShouldBe(expected);
     }
 
     [Theory]
@@ -256,7 +256,7 @@ public sealed class NumberArithmeticTests
         double result = value.Rescale(fromMin, fromMax, toMin, toMax);
 
         // Assert
-        result.Should().BeApproximately(expected, 1e-9);
+        result.ShouldBe(expected, 1e-9);
     }
 
     [Fact]
@@ -266,7 +266,7 @@ public sealed class NumberArithmeticTests
         double result = 37.0.Rescale(0, 100, 32, 212);
 
         // Assert
-        result.Should().BeApproximately(98.6, 1e-9);
+        result.ShouldBe(98.6, 1e-9);
     }
 
     [Fact]
@@ -276,6 +276,6 @@ public sealed class NumberArithmeticTests
         Action act = () => 1.0.Rescale(5, 5, 0, 100);
 
         // Assert
-        act.Should().Throw<ArgumentException>().WithParameterName("fromMax");
+        Should.Throw<ArgumentException>(act).ParamName.ShouldBe("fromMax");
     }
 }

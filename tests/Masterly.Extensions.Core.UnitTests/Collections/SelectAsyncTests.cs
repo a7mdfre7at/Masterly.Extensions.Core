@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
-using FluentAssertions;
+using Shouldly;
 using Xunit;
 
 namespace Masterly.Extensions.Core.UnitTests.Collections;
@@ -29,7 +29,7 @@ public sealed class SelectAsyncTests
         string[] results = await pending.WithTimeout(GenerousTimeout);
 
         // Assert
-        results.Should().Equal("a", "b", "c", "d");
+        results.ShouldBe(new[] { "a", "b", "c", "d" });
     }
 
     [Fact]
@@ -48,7 +48,7 @@ public sealed class SelectAsyncTests
             maxConcurrency: 3);
 
         // Assert
-        results.Should().Equal(30, 1, 20, 5, 10);
+        results.ShouldBe(new[] { 30, 1, 20, 5, 10 });
     }
 
     [Fact]
@@ -69,8 +69,8 @@ public sealed class SelectAsyncTests
             maxConcurrency: 3);
 
         // Assert
-        probe.Peak.Should().BeInRange(1, 3);
-        results.Should().Equal(Enumerable.Range(0, 30).Select(item => item * 2));
+        probe.Peak.ShouldBeInRange(1, 3);
+        results.ShouldBe(Enumerable.Range(0, 30).Select(item => item * 2));
     }
 
     [Fact]
@@ -95,8 +95,8 @@ public sealed class SelectAsyncTests
         int[] results = await pending.WithTimeout(GenerousTimeout);
 
         // Assert
-        startedBeforeRelease.Should().Be(3);
-        results.Should().Equal(0, 1, 2, 3, 4);
+        startedBeforeRelease.ShouldBe(3);
+        results.ShouldBe(new[] { 0, 1, 2, 3, 4 });
     }
 
     [Fact]
@@ -115,8 +115,8 @@ public sealed class SelectAsyncTests
             maxConcurrency: 2);
 
         // Assert
-        results.Should().BeEmpty();
-        calls.Should().Be(0);
+        results.ShouldBeEmpty();
+        calls.ShouldBe(0);
     }
 
     [Fact]
@@ -126,7 +126,7 @@ public sealed class SelectAsyncTests
         int[] results = await new[] { 1, 2 }.SelectAsync(item => Task.FromResult(item * 10), maxConcurrency: 50);
 
         // Assert
-        results.Should().Equal(10, 20);
+        results.ShouldBe(new[] { 10, 20 });
     }
 
     [Fact]
@@ -140,7 +140,7 @@ public sealed class SelectAsyncTests
         await source.SelectAsync(item => Task.FromResult(item), maxConcurrency: 2);
 
         // Assert
-        enumerations.Should().Be(1);
+        enumerations.ShouldBe(1);
     }
 
     [Fact]
@@ -160,8 +160,8 @@ public sealed class SelectAsyncTests
             maxConcurrency: 1);
 
         // Assert
-        await act.Should().ThrowAsync<InvalidOperationException>().WithMessage("item 1 failed");
-        started.Should().Be(2);
+        (await Should.ThrowAsync<InvalidOperationException>(act)).Message.ShouldMatchWildcard("item 1 failed");
+        started.ShouldBe(2);
     }
 
     [Fact]
@@ -191,8 +191,8 @@ public sealed class SelectAsyncTests
             .WithTimeout(GenerousTimeout);
 
         // Assert
-        await act.Should().ThrowAsync<InvalidOperationException>().WithMessage("boom");
-        slowItemToken.IsCancellationRequested.Should().BeTrue();
+        (await Should.ThrowAsync<InvalidOperationException>(act)).Message.ShouldMatchWildcard("boom");
+        slowItemToken.IsCancellationRequested.ShouldBeTrue();
     }
 
     [Fact]
@@ -213,8 +213,8 @@ public sealed class SelectAsyncTests
             cancelled);
 
         // Assert
-        await act.Should().ThrowAsync<OperationCanceledException>();
-        calls.Should().Be(0);
+        await Should.ThrowAsync<OperationCanceledException>(act);
+        calls.ShouldBe(0);
     }
 
     [Fact]
@@ -240,7 +240,7 @@ public sealed class SelectAsyncTests
         Func<Task> act = () => pending.WithTimeout(GenerousTimeout);
 
         // Assert
-        await act.Should().ThrowAsync<OperationCanceledException>();
+        await Should.ThrowAsync<OperationCanceledException>(act);
     }
 
     [Theory]
@@ -252,7 +252,7 @@ public sealed class SelectAsyncTests
         Action act = () => new[] { 1 }.SelectAsync(item => Task.FromResult(item), maxConcurrency);
 
         // Assert
-        act.Should().Throw<ArgumentOutOfRangeException>().WithParameterName("maxConcurrency");
+        Should.Throw<ArgumentOutOfRangeException>(act).ParamName.ShouldBe("maxConcurrency");
     }
 
     [Fact]
@@ -262,7 +262,7 @@ public sealed class SelectAsyncTests
         Action act = () => new[] { 1 }.SelectAsync((item, _) => Task.FromResult(item), 0, CancellationToken.None);
 
         // Assert
-        act.Should().Throw<ArgumentOutOfRangeException>().WithParameterName("maxConcurrency");
+        Should.Throw<ArgumentOutOfRangeException>(act).ParamName.ShouldBe("maxConcurrency");
     }
 
     [Fact]
@@ -275,7 +275,7 @@ public sealed class SelectAsyncTests
         Action act = () => source.SelectAsync(item => Task.FromResult(item), maxConcurrency: 1);
 
         // Assert
-        act.Should().Throw<ArgumentNullException>().WithParameterName("source");
+        Should.Throw<ArgumentNullException>(act).ParamName.ShouldBe("source");
     }
 
     [Fact]
@@ -288,7 +288,7 @@ public sealed class SelectAsyncTests
         Action act = () => new[] { 1 }.SelectAsync(selector, maxConcurrency: 1);
 
         // Assert
-        act.Should().Throw<ArgumentNullException>().WithParameterName("selector");
+        Should.Throw<ArgumentNullException>(act).ParamName.ShouldBe("selector");
     }
 
     [Fact]
@@ -301,7 +301,7 @@ public sealed class SelectAsyncTests
         Action act = () => source.SelectAsync((item, _) => Task.FromResult(item), 1, CancellationToken.None);
 
         // Assert
-        act.Should().Throw<ArgumentNullException>().WithParameterName("source");
+        Should.Throw<ArgumentNullException>(act).ParamName.ShouldBe("source");
     }
 
     [Fact]
@@ -314,7 +314,7 @@ public sealed class SelectAsyncTests
         Action act = () => new[] { 1 }.SelectAsync(selector, 1, CancellationToken.None);
 
         // Assert
-        act.Should().Throw<ArgumentNullException>().WithParameterName("selector");
+        Should.Throw<ArgumentNullException>(act).ParamName.ShouldBe("selector");
     }
 
     private static IEnumerable<int> CountEnumerations(Action onEnumerate, params int[] items)

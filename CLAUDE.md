@@ -13,13 +13,14 @@ dotnet restore
 dotnet build --configuration Release --no-restore   # same as CI
 dotnet test --no-restore                            # runs on net8.0 and net10.0
 
-# Run one test class or one test
-dotnet test --no-restore --filter "FullyQualifiedName~TypeExtensionsTests"
-dotnet test --no-restore --filter "FullyQualifiedName~StringCasingTests.ToKebabCase"
+# Run one test class or one test (xUnit v3 filter switches, not VSTest's --filter)
+dotnet test --no-restore --filter-class "*.TypeExtensionsTests"
+dotnet test --no-restore --filter-method "*.StringCasingTests.ToKebabCase*"
 
 dotnet pack src/Masterly.Extensions.Core -c Release -o artifacts
 ```
 
+- `global.json` sets the `dotnet test` runner to Microsoft.Testing.Platform: the test project is an xUnit v3 executable (`OutputType` Exe), with no VSTest adapter, `Microsoft.NET.Test.Sdk` or coverlet. CI passes `--report-xunit-trx` and `--coverage --coverage-output-format cobertura`.
 - The library targets `netstandard2.1;net10.0`. The test project targets `net8.0` (which exercises the netstandard2.1 build) and `net10.0`, so running tests needs both runtimes.
 - `nuget.config` pins restore to nuget.org. Without it, a machine-level private feed can make restore hang for minutes.
 - The build is strict (`Directory.Build.props`): `TreatWarningsAsErrors`, nullable enabled, and `.editorconfig` code style enforced at build time — no `var`, file-scoped namespaces, braces on every `if`, explicit access modifiers, no unused usings, XML docs on every public member (CS1591 is an error in the library).
@@ -39,7 +40,7 @@ dotnet pack src/Masterly.Extensions.Core -c Release -o artifacts
 - **Two classes are both named `ObjectExtensions`:** `Objects/ObjectExtensions.System.cs` (namespace `System`) and `Objects/ObjectExtensions.Reflection.cs` (namespace `System.Reflection`: `GetPropertyValue`, `SetPropertyValue`). Put a new object extension in the file whose namespace fits it.
 - **The 1.x class names `StringExtentions` and `EnumerableExtenstions` were misspelled.** 2.0 renamed them to `StringExtensions` and `EnumerableExtensions`; the old names are gone (callers who invoked the methods statically must update). Do not reintroduce the old spellings.
 - **Behavior rules:** invalid arguments throw `ArgumentNullException` / `ArgumentOutOfRangeException` with the parameter name; string predicates return `false` for a `null` receiver; comparisons are ordinal and formatting invariant; nothing reads the system clock (callers pass "now"). Use `#if NET5_0_OR_GREATER` etc. for faster modern APIs, keeping the netstandard2.1 path.
-- Tests use xUnit and FluentAssertions, live in `tests/Masterly.Extensions.Core.UnitTests/<Area>/`, are named `Method_WhenScenario_ShouldExpectation`, and use `// Arrange / Act / Assert` blocks.
+- Tests use xUnit v3 and Shouldly, live in `tests/Masterly.Extensions.Core.UnitTests/<Area>/`, are named `Method_WhenScenario_ShouldExpectation`, and use `// Arrange / Act / Assert` blocks.
 - `benchmarks/Masterly.Extensions.Core.Benchmarks` is a BenchmarkDotNet console app (net10.0 only, not packed, not run by `dotnet test`): `dotnet run -c Release --project benchmarks/Masterly.Extensions.Core.Benchmarks -- --filter *StringBenchmarks*`.
 - `README.md` lists every public method with an example, grouped by area. Update it when you add or remove a public method. `README.nuget.md` is the short readme that ships inside the package. Record user-visible changes in `CHANGELOG.md`.
 

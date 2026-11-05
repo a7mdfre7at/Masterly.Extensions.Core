@@ -1,5 +1,5 @@
 using System;
-using FluentAssertions;
+using Shouldly;
 using Xunit;
 
 namespace Masterly.Extensions.Core.UnitTests.Strings;
@@ -21,7 +21,7 @@ public sealed class StringSimilarityTests
         int result = str.LevenshteinDistance(other);
 
         // Assert
-        result.Should().Be(expected);
+        result.ShouldBe(expected);
     }
 
     [Fact]
@@ -31,7 +31,7 @@ public sealed class StringSimilarityTests
         int result = "ABC".LevenshteinDistance("abd", ignoreCase: true);
 
         // Assert
-        result.Should().Be(1);
+        result.ShouldBe(1);
     }
 
     [Fact]
@@ -44,7 +44,7 @@ public sealed class StringSimilarityTests
         Action act = () => str.LevenshteinDistance("a");
 
         // Assert
-        act.Should().Throw<ArgumentNullException>().WithParameterName("str");
+        Should.Throw<ArgumentNullException>(act).ParamName.ShouldBe("str");
     }
 
     [Fact]
@@ -54,7 +54,7 @@ public sealed class StringSimilarityTests
         Action act = () => "a".LevenshteinDistance(null!);
 
         // Assert
-        act.Should().Throw<ArgumentNullException>().WithParameterName("other");
+        Should.Throw<ArgumentNullException>(act).ParamName.ShouldBe("other");
     }
 
     [Theory]
@@ -69,7 +69,7 @@ public sealed class StringSimilarityTests
         double result = str.Similarity(other);
 
         // Assert
-        result.Should().BeApproximately(expected, 0.0001);
+        result.ShouldBe(expected, 0.0001);
     }
 
     [Fact]
@@ -79,7 +79,7 @@ public sealed class StringSimilarityTests
         double result = "HELLO".Similarity("hello", ignoreCase: true);
 
         // Assert
-        result.Should().Be(1.0);
+        result.ShouldBe(1.0);
     }
 
     [Fact]
@@ -92,7 +92,7 @@ public sealed class StringSimilarityTests
         Action act = () => str.Similarity("a");
 
         // Assert
-        act.Should().Throw<ArgumentNullException>().WithParameterName("str");
+        Should.Throw<ArgumentNullException>(act).ParamName.ShouldBe("str");
     }
 
     [Fact]
@@ -102,6 +102,6 @@ public sealed class StringSimilarityTests
         Action act = () => "a".Similarity(null!);
 
         // Assert
-        act.Should().Throw<ArgumentNullException>().WithParameterName("other");
+        Should.Throw<ArgumentNullException>(act).ParamName.ShouldBe("other");
     }
 }

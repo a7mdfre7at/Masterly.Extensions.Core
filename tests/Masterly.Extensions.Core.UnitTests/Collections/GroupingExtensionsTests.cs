@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using FluentAssertions;
+using Shouldly;
 using Xunit;
 
 namespace Masterly.Extensions.Core.UnitTests.Collections;
@@ -29,7 +29,7 @@ public sealed class GroupingExtensionsTests
         }
 
         // Assert
-        totals.Should().Equal(new Dictionary<string, decimal> { ["Open"] = 15m, ["Shipped"] = 20m });
+        totals.ShouldBe(new Dictionary<string, decimal> { ["Open"] = 15m, ["Shipped"] = 20m });
     }
 
     [Fact]
@@ -47,7 +47,7 @@ public sealed class GroupingExtensionsTests
 #pragma warning restore IDE0008
 
         // Assert
-        seen.Should().Equal("1:a", "2:bb,cc");
+        seen.ShouldBe(new[] { "1:a", "2:bb,cc" });
     }
 
     [Fact]
@@ -60,8 +60,8 @@ public sealed class GroupingExtensionsTests
         (bool key, IEnumerable<int> items) = grouping;
 
         // Assert
-        key.Should().BeTrue();
-        items.Should().BeSameAs(grouping);
+        key.ShouldBeTrue();
+        items.ShouldBeSameAs(grouping);
     }
 
     [Fact]
@@ -74,6 +74,6 @@ public sealed class GroupingExtensionsTests
         Action act = () => grouping.Deconstruct(out int _, out IEnumerable<int> _);
 
         // Assert
-        act.Should().Throw<ArgumentNullException>().WithParameterName("grouping");
+        Should.Throw<ArgumentNullException>(act).ParamName.ShouldBe("grouping");
     }
 }

@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text.Json;
-using FluentAssertions;
+using Shouldly;
 using Xunit;
 
 namespace Masterly.Extensions.Core.UnitTests.Objects;
@@ -20,7 +20,7 @@ public sealed class ObjectComparisonTests
         IReadOnlyList<PropertyChange> result = before.CompareProperties(after);
 
         // Assert
-        result.Should().BeEmpty();
+        result.ShouldBeEmpty();
     }
 
     [Fact]
@@ -33,7 +33,7 @@ public sealed class ObjectComparisonTests
         IReadOnlyList<PropertyChange> result = customer.CompareProperties(customer);
 
         // Assert
-        result.Should().BeEmpty();
+        result.ShouldBeEmpty();
     }
 
     [Fact]
@@ -48,10 +48,10 @@ public sealed class ObjectComparisonTests
         IReadOnlyList<PropertyChange> result = before.CompareProperties(after);
 
         // Assert
-        PropertyChange change = result.Should().ContainSingle().Subject;
-        change.PropertyName.Should().Be("Email");
-        change.OldValue.Should().Be("a@x.com");
-        change.NewValue.Should().Be("b@x.com");
+        PropertyChange change = result.ShouldHaveSingleItem();
+        change.PropertyName.ShouldBe("Email");
+        change.OldValue.ShouldBe("a@x.com");
+        change.NewValue.ShouldBe("b@x.com");
     }
 
     [Fact]
@@ -67,7 +67,7 @@ public sealed class ObjectComparisonTests
         IReadOnlyList<PropertyChange> result = before.CompareProperties(after);
 
         // Assert
-        result.Select(change => change.PropertyName).Should().Equal("Email", "Age");
+        result.Select(change => change.PropertyName).ShouldBe(new[] { "Email", "Age" });
     }
 
     [Fact]
@@ -82,7 +82,7 @@ public sealed class ObjectComparisonTests
         IReadOnlyList<PropertyChange> result = before.CompareProperties(after);
 
         // Assert
-        result.Should().BeEmpty();
+        result.ShouldBeEmpty();
     }
 
     [Fact]
@@ -97,9 +97,9 @@ public sealed class ObjectComparisonTests
         IReadOnlyList<PropertyChange> result = before.CompareProperties(after);
 
         // Assert
-        PropertyChange change = result.Should().ContainSingle().Subject;
-        change.PropertyName.Should().Be("Tags");
-        change.ToString().Should().Be("Tags: [\"vip\", \"new\"] -> [\"vip\", \"gold\"]");
+        PropertyChange change = result.ShouldHaveSingleItem();
+        change.PropertyName.ShouldBe("Tags");
+        change.ToString().ShouldBe("Tags: [\"vip\", \"new\"] -> [\"vip\", \"gold\"]");
     }
 
     [Fact]
@@ -114,7 +114,7 @@ public sealed class ObjectComparisonTests
         IReadOnlyList<PropertyChange> result = before.CompareProperties(after);
 
         // Assert
-        result.Should().ContainSingle().Which.PropertyName.Should().Be("Tags");
+        result.ShouldHaveSingleItem().PropertyName.ShouldBe("Tags");
     }
 
     [Fact]
@@ -129,9 +129,9 @@ public sealed class ObjectComparisonTests
         IReadOnlyList<PropertyChange> result = before.CompareProperties(after);
 
         // Assert
-        PropertyChange change = result.Should().ContainSingle().Subject;
-        change.PropertyName.Should().Be("Address.City");
-        change.ToString().Should().Be("Address.City: \"Amman\" -> \"Irbid\"");
+        PropertyChange change = result.ShouldHaveSingleItem();
+        change.PropertyName.ShouldBe("Address.City");
+        change.ToString().ShouldBe("Address.City: \"Amman\" -> \"Irbid\"");
     }
 
     [Fact]
@@ -146,10 +146,10 @@ public sealed class ObjectComparisonTests
         IReadOnlyList<PropertyChange> result = before.CompareProperties(after);
 
         // Assert
-        PropertyChange change = result.Should().ContainSingle().Subject;
-        change.PropertyName.Should().Be("Address");
-        change.OldValue.Should().BeNull();
-        change.NewValue.Should().BeSameAs(after.Address);
+        PropertyChange change = result.ShouldHaveSingleItem();
+        change.PropertyName.ShouldBe("Address");
+        change.OldValue.ShouldBeNull();
+        change.NewValue.ShouldBeSameAs(after.Address);
     }
 
     [Fact]
@@ -162,7 +162,7 @@ public sealed class ObjectComparisonTests
         IReadOnlyList<PropertyChange> result = customer.CompareProperties(customer.DeepClone());
 
         // Assert
-        result.Should().BeEmpty();
+        result.ShouldBeEmpty();
     }
 
     [Fact]
@@ -178,7 +178,7 @@ public sealed class ObjectComparisonTests
         IReadOnlyList<PropertyChange> result = order.CompareProperties(order.DeepClone());
 
         // Assert
-        result.Should().BeEmpty();
+        result.ShouldBeEmpty();
     }
 
     [Fact]
@@ -192,7 +192,7 @@ public sealed class ObjectComparisonTests
         IReadOnlyList<PropertyChange> result = before.CompareProperties(after);
 
         // Assert
-        result.Should().ContainSingle().Which.PropertyName.Should().Be("Day");
+        result.ShouldHaveSingleItem().PropertyName.ShouldBe("Day");
     }
 
     [Fact]
@@ -206,7 +206,7 @@ public sealed class ObjectComparisonTests
         IReadOnlyList<PropertyChange> result = before.CompareProperties(after);
 
         // Assert
-        result.Should().ContainSingle().Which.PropertyName.Should().Be("Radius");
+        result.ShouldHaveSingleItem().PropertyName.ShouldBe("Radius");
     }
 
     [Fact]
@@ -222,7 +222,7 @@ public sealed class ObjectComparisonTests
         Action act = () => before.CompareProperties(after);
 
         // Assert
-        act.Should().Throw<InvalidOperationException>();
+        Should.Throw<InvalidOperationException>(act);
     }
 
     [Fact]
@@ -235,7 +235,7 @@ public sealed class ObjectComparisonTests
         Action act = () => before.CompareProperties(CreateCustomer());
 
         // Assert
-        act.Should().Throw<ArgumentNullException>().WithParameterName("before");
+        Should.Throw<ArgumentNullException>(act).ParamName.ShouldBe("before");
     }
 
     [Fact]
@@ -248,7 +248,7 @@ public sealed class ObjectComparisonTests
         Action act = () => CreateCustomer().CompareProperties(after);
 
         // Assert
-        act.Should().Throw<ArgumentNullException>().WithParameterName("after");
+        Should.Throw<ArgumentNullException>(act).ParamName.ShouldBe("after");
     }
 
     [Fact]
@@ -261,7 +261,7 @@ public sealed class ObjectComparisonTests
         string result = change.ToString();
 
         // Assert
-        result.Should().Be("Email: \"a@x.com\" -> \"b@x.com\"");
+        result.ShouldBe("Email: \"a@x.com\" -> \"b@x.com\"");
     }
 
     [Fact]
@@ -274,7 +274,7 @@ public sealed class ObjectComparisonTests
         string result = change.ToString();
 
         // Assert
-        result.Should().Be("Phone: null -> \"123\"");
+        result.ShouldBe("Phone: null -> \"123\"");
     }
 
     [Fact]
@@ -288,7 +288,7 @@ public sealed class ObjectComparisonTests
         string result = change.ToString();
 
         // Assert
-        result.Should().Be("Price: 1234.5 -> 2.25");
+        result.ShouldBe("Price: 1234.5 -> 2.25");
     }
 
     [Fact]
@@ -301,7 +301,7 @@ public sealed class ObjectComparisonTests
         string result = change.ToString();
 
         // Assert
-        result.Should().Be("Tags: [\"a\", \"b\"] -> [1.5, null]");
+        result.ShouldBe("Tags: [\"a\", \"b\"] -> [1.5, null]");
     }
 
     [Fact]
@@ -311,7 +311,7 @@ public sealed class ObjectComparisonTests
         Action act = () => _ = new PropertyChange(null!, 1, 2);
 
         // Assert
-        act.Should().Throw<ArgumentNullException>().WithParameterName("propertyName");
+        Should.Throw<ArgumentNullException>(act).ParamName.ShouldBe("propertyName");
     }
 
     [Fact]
@@ -326,9 +326,9 @@ public sealed class ObjectComparisonTests
         copy.Address!.City = "Irbid";
 
         // Assert
-        copy.Should().NotBeSameAs(original);
-        original.Tags.Should().Equal("vip", "new");
-        original.Address!.City.Should().Be("Amman");
+        copy.ShouldNotBeSameAs(original);
+        original.Tags.ShouldBe(new[] { "vip", "new" });
+        original.Address!.City.ShouldBe("Amman");
     }
 
     [Fact]
@@ -341,9 +341,9 @@ public sealed class ObjectComparisonTests
         Customer copy = original.DeepClone();
 
         // Assert
-        copy.Should().BeEquivalentTo(original);
-        copy.Address.Should().NotBeSameAs(original.Address);
-        copy.Tags.Should().NotBeSameAs(original.Tags);
+        copy.ShouldBeEquivalentTo(original);
+        copy.Address.ShouldNotBeSameAs(original.Address);
+        copy.Tags.ShouldNotBeSameAs(original.Tags);
     }
 
     [Fact]
@@ -356,9 +356,9 @@ public sealed class ObjectComparisonTests
         Shape copy = original.DeepClone();
 
         // Assert
-        Circle circle = copy.Should().BeOfType<Circle>().Subject;
-        circle.Radius.Should().Be(3);
-        circle.Name.Should().Be("wheel");
+        Circle circle = copy.ShouldBeOfType<Circle>();
+        circle.Radius.ShouldBe(3);
+        circle.Name.ShouldBe("wheel");
     }
 
     [Fact]
@@ -371,10 +371,11 @@ public sealed class ObjectComparisonTests
         Point copy = original.DeepClone();
 
         // Assert
-        copy.Should().NotBeSameAs(original);
-        copy.X.Should().Be(1);
-        copy.Y.Should().Be(2);
-        copy.Labels.Should().Equal("origin").And.NotBeSameAs(original.Labels);
+        copy.ShouldNotBeSameAs(original);
+        copy.X.ShouldBe(1);
+        copy.Y.ShouldBe(2);
+        copy.Labels.ShouldBe(new[] { "origin" });
+        copy.Labels.ShouldNotBeSameAs(original.Labels);
     }
 
     [Fact]
@@ -388,8 +389,9 @@ public sealed class ObjectComparisonTests
         Counter copy = original.DeepClone();
 
         // Assert
-        copy.Count.Should().Be(5);
-        copy.Values.Should().Equal(9).And.NotBeSameAs(original.Values);
+        copy.Count.ShouldBe(5);
+        copy.Values.ShouldBe(new[] { 9 });
+        copy.Values.ShouldNotBeSameAs(original.Values);
     }
 
     [Fact]
@@ -403,7 +405,7 @@ public sealed class ObjectComparisonTests
         Action act = () => node.DeepClone();
 
         // Assert
-        act.Should().Throw<JsonException>();
+        Should.Throw<JsonException>(act);
     }
 
     [Fact]
@@ -416,7 +418,7 @@ public sealed class ObjectComparisonTests
         Action act = () => source.DeepClone();
 
         // Assert
-        act.Should().Throw<ArgumentNullException>().WithParameterName("source");
+        Should.Throw<ArgumentNullException>(act).ParamName.ShouldBe("source");
     }
 
     [Fact]
@@ -429,7 +431,7 @@ public sealed class ObjectComparisonTests
         Account copy = original.DeepClone();
 
         // Assert
-        copy.Owner.Should().Be("Ann");
+        copy.Owner.ShouldBe("Ann");
     }
 
     [Fact]
@@ -443,7 +445,7 @@ public sealed class ObjectComparisonTests
         Account copy = original.DeepClone();
 
         // Assert
-        copy.Roles.Should().Equal("admin");
+        copy.Roles.ShouldBe(new[] { "admin" });
     }
 
     private static Customer CreateCustomer()

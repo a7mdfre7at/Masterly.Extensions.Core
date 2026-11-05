@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using FluentAssertions;
+using Shouldly;
 using Xunit;
 
 namespace Masterly.Extensions.Core.UnitTests.Collections;
@@ -35,10 +35,10 @@ public sealed class RecursiveJoinTests
             .ToList();
 
         // Assert
-        roots.Select(node => node.Name).Should().Equal("Root", "SecondRoot");
-        roots[0].Children.Select(node => node.Name).Should().Equal("A", "B");
-        roots[0].Children[0].Children.Select(node => node.Name).Should().Equal("Grandchild");
-        roots[1].Children.Should().BeEmpty();
+        roots.Select(node => node.Name).ShouldBe(new[] { "Root", "SecondRoot" });
+        roots[0].Children.Select(node => node.Name).ShouldBe(new[] { "A", "B" });
+        roots[0].Children[0].Children.Select(node => node.Name).ShouldBe(new[] { "Grandchild" });
+        roots[1].Children.ShouldBeEmpty();
     }
 
     [Fact]
@@ -53,9 +53,9 @@ public sealed class RecursiveJoinTests
             .ToList();
 
         // Assert
-        roots.Select(node => node.Index).Should().Equal(0, 1);
-        roots[0].Children.Select(node => node.Index).Should().Equal(0, 1);
-        roots[0].Children[0].Children.Select(node => node.Index).Should().Equal(0);
+        roots.Select(node => node.Index).ShouldBe(new[] { 0, 1 });
+        roots[0].Children.Select(node => node.Index).ShouldBe(new[] { 0, 1 });
+        roots[0].Children[0].Children.Select(node => node.Index).ShouldBe(new[] { 0 });
     }
 
     [Fact]
@@ -70,10 +70,10 @@ public sealed class RecursiveJoinTests
             .ToList();
 
         // Assert
-        roots.Select(node => node.Depth).Should().Equal(0, 0);
-        roots[0].Children.Select(node => node.Depth).Should().Equal(1, 1);
-        roots[0].Children.Select(node => node.Index).Should().Equal(0, 1);
-        roots[0].Children[0].Children.Single().Depth.Should().Be(2);
+        roots.Select(node => node.Depth).ShouldBe(new[] { 0, 0 });
+        roots[0].Children.Select(node => node.Depth).ShouldBe(new[] { 1, 1 });
+        roots[0].Children.Select(node => node.Index).ShouldBe(new[] { 0, 1 });
+        roots[0].Children[0].Children.Single().Depth.ShouldBe(2);
     }
 
     [Fact]
@@ -90,8 +90,8 @@ public sealed class RecursiveJoinTests
             .ToList();
 
         // Assert
-        roots.Should().ContainSingle().Which.Name.Should().Be("Orphan");
-        roots[0].Children.Single().Name.Should().Be("Child");
+        roots.ShouldHaveSingleItem().Name.ShouldBe("Orphan");
+        roots[0].Children.Single().Name.ShouldBe("Child");
     }
 
     [Fact]
@@ -104,7 +104,7 @@ public sealed class RecursiveJoinTests
             (Category item, IEnumerable<TreeNode> children) => new TreeNode(item.Name, 0, 0, children.ToList()));
 
         // Assert
-        roots.Should().BeEmpty();
+        roots.ShouldBeEmpty();
     }
 
     [Fact]
@@ -122,7 +122,7 @@ public sealed class RecursiveJoinTests
             .ToList();
 
         // Assert
-        roots.Should().ContainSingle().Which.Children.Single().Name.Should().Be("Child");
+        roots.ShouldHaveSingleItem().Children.Single().Name.ShouldBe("Child");
     }
 
     [Fact]
@@ -146,8 +146,8 @@ public sealed class RecursiveJoinTests
             .ToList();
 
         // Assert
-        roots.Should().ContainSingle();
-        roots[0].Children.Select(node => node.Index).Should().Equal(0, 1);
+        roots.ShouldHaveSingleItem();
+        roots[0].Children.Select(node => node.Index).ShouldBe(new[] { 0, 1 });
     }
 
     [Fact]
@@ -166,7 +166,7 @@ public sealed class RecursiveJoinTests
             .ToList();
 
         // Assert
-        roots.Select(node => node.Name).Should().Equal("Root", "Child");
+        roots.Select(node => node.Name).ShouldBe(new[] { "Root", "Child" });
     }
 
     [Fact]
@@ -182,7 +182,7 @@ public sealed class RecursiveJoinTests
             (Category item, IEnumerable<TreeNode> children) => new TreeNode(item.Name, 0, 0, children.ToList()));
 
         // Assert
-        act.Should().Throw<ArgumentNullException>().WithParameterName("source");
+        Should.Throw<ArgumentNullException>(act).ParamName.ShouldBe("source");
     }
 
     [Fact]
@@ -195,7 +195,7 @@ public sealed class RecursiveJoinTests
             (Category item, IEnumerable<TreeNode> children) => new TreeNode(item.Name, 0, 0, children.ToList()));
 
         // Assert
-        act.Should().Throw<ArgumentNullException>().WithParameterName("parentKeySelector");
+        Should.Throw<ArgumentNullException>(act).ParamName.ShouldBe("parentKeySelector");
     }
 
     [Fact]
@@ -208,7 +208,7 @@ public sealed class RecursiveJoinTests
             (Category item, IEnumerable<TreeNode> children) => new TreeNode(item.Name, 0, 0, children.ToList()));
 
         // Assert
-        act.Should().Throw<ArgumentNullException>().WithParameterName("childKeySelector");
+        Should.Throw<ArgumentNullException>(act).ParamName.ShouldBe("childKeySelector");
     }
 
     [Fact]
@@ -221,7 +221,7 @@ public sealed class RecursiveJoinTests
             (Func<Category, IEnumerable<TreeNode>, TreeNode>)null!);
 
         // Assert
-        act.Should().Throw<ArgumentNullException>().WithParameterName("resultSelector");
+        Should.Throw<ArgumentNullException>(act).ParamName.ShouldBe("resultSelector");
     }
 
     [Fact]
@@ -234,7 +234,7 @@ public sealed class RecursiveJoinTests
             (Func<Category, int, IEnumerable<TreeNode>, TreeNode>)null!);
 
         // Assert
-        act.Should().Throw<ArgumentNullException>().WithParameterName("resultSelector");
+        Should.Throw<ArgumentNullException>(act).ParamName.ShouldBe("resultSelector");
     }
 
     [Fact]
@@ -247,6 +247,6 @@ public sealed class RecursiveJoinTests
             (Func<Category, int, int, IEnumerable<TreeNode>, TreeNode>)null!);
 
         // Assert
-        act.Should().Throw<ArgumentNullException>().WithParameterName("resultSelector");
+        Should.Throw<ArgumentNullException>(act).ParamName.ShouldBe("resultSelector");
     }
 }

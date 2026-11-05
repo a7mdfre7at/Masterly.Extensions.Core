@@ -2,12 +2,13 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.Globalization;
+using System.Linq;
 using System.Net;
 using System.Numerics;
 using System.Runtime.CompilerServices;
 using System.Text;
 using System.Threading.Tasks;
-using FluentAssertions;
+using Shouldly;
 using Xunit;
 
 namespace Masterly.Extensions.Core.UnitTests.Types;
@@ -122,7 +123,7 @@ public sealed class UriExtensionsTests
         Action act = () => ApiBase.Append("items", segment);
 
         // Assert
-        act.Should().Throw<ArgumentException>().WithParameterName("segments");
+        Should.Throw<ArgumentException>(act).ParamName.ShouldBe("segments");
     }
 
     [Fact]
@@ -132,7 +133,7 @@ public sealed class UriExtensionsTests
         Uri result = ApiBase.Append("orders", new GeneratedId(5));
 
         // Assert
-        result.AbsoluteUri.Should().Be("https://api.example.com/v1/orders/5");
+        result.AbsoluteUri.ShouldBe("https://api.example.com/v1/orders/5");
     }
 
     [Fact]
@@ -147,7 +148,7 @@ public sealed class UriExtensionsTests
         Uri result = ApiBase.Append(version, address, link);
 
         // Assert
-        result.AbsoluteUri.Should().Be("https://api.example.com/v1/2.0/%3A%3A1/https%3A%2F%2Fx.io%2Fa");
+        result.AbsoluteUri.ShouldBe("https://api.example.com/v1/2.0/%3A%3A1/https%3A%2F%2Fx.io%2Fa");
     }
 
     [Fact]
@@ -160,7 +161,7 @@ public sealed class UriExtensionsTests
         Uri result = ApiBase.Append(new CultureSensitiveValue(1.5m), 2.5m);
 
         // Assert
-        result.AbsoluteUri.Should().Be("https://api.example.com/v1/1%2C5/2.5");
+        result.AbsoluteUri.ShouldBe("https://api.example.com/v1/1%2C5/2.5");
     }
 
     [Fact]
@@ -170,7 +171,7 @@ public sealed class UriExtensionsTests
         Uri result = ApiBase.Append("users", 42, "orders");
 
         // Assert
-        result.AbsoluteUri.Should().Be("https://api.example.com/v1/users/42/orders");
+        result.AbsoluteUri.ShouldBe("https://api.example.com/v1/users/42/orders");
     }
 
     [Fact]
@@ -183,7 +184,7 @@ public sealed class UriExtensionsTests
         Uri result = ApiBase.Append("items", id);
 
         // Assert
-        result.AbsoluteUri.Should().Be("https://api.example.com/v1/items/3f2504e0-4f89-11d3-9a0c-0305e82c3301");
+        result.AbsoluteUri.ShouldBe("https://api.example.com/v1/items/3f2504e0-4f89-11d3-9a0c-0305e82c3301");
     }
 
     [Theory]
@@ -196,7 +197,7 @@ public sealed class UriExtensionsTests
         Uri result = new Uri(baseUrl).Append("users");
 
         // Assert
-        result.AbsoluteUri.Should().Be("https://api.example.com/v1/users");
+        result.AbsoluteUri.ShouldBe("https://api.example.com/v1/users");
     }
 
     [Fact]
@@ -206,7 +207,7 @@ public sealed class UriExtensionsTests
         Uri result = new Uri("https://example.com").Append("health");
 
         // Assert
-        result.AbsoluteUri.Should().Be("https://example.com/health");
+        result.AbsoluteUri.ShouldBe("https://example.com/health");
     }
 
     [Fact]
@@ -216,8 +217,8 @@ public sealed class UriExtensionsTests
         Uri result = ApiBase.Append("files", "a/b");
 
         // Assert
-        result.AbsoluteUri.Should().Be("https://api.example.com/v1/files/a%2Fb");
-        result.Segments.Should().HaveCount(4);
+        result.AbsoluteUri.ShouldBe("https://api.example.com/v1/files/a%2Fb");
+        result.Segments.Count().ShouldBe(4);
     }
 
     [Fact]
@@ -227,8 +228,8 @@ public sealed class UriExtensionsTests
         Uri result = ApiBase.Append("files", "../admin");
 
         // Assert
-        result.AbsoluteUri.Should().Be("https://api.example.com/v1/files/..%2Fadmin");
-        result.AbsolutePath.Should().StartWith("/v1/files/");
+        result.AbsoluteUri.ShouldBe("https://api.example.com/v1/files/..%2Fadmin");
+        result.AbsolutePath.ShouldStartWith("/v1/files/", Case.Sensitive);
     }
 
     [Theory]
@@ -240,7 +241,7 @@ public sealed class UriExtensionsTests
         Action act = () => ApiBase.Append("users", segment, "admin");
 
         // Assert
-        act.Should().Throw<ArgumentException>().WithParameterName("segments");
+        Should.Throw<ArgumentException>(act).ParamName.ShouldBe("segments");
     }
 
     [Fact]
@@ -250,7 +251,7 @@ public sealed class UriExtensionsTests
         Uri result = ApiBase.Append("search", "c# tips?");
 
         // Assert
-        result.AbsoluteUri.Should().Be("https://api.example.com/v1/search/c%23%20tips%3F");
+        result.AbsoluteUri.ShouldBe("https://api.example.com/v1/search/c%23%20tips%3F");
     }
 
     [Theory]
@@ -263,7 +264,7 @@ public sealed class UriExtensionsTests
         Action act = () => ApiBase.Append("users", userId, "orders");
 
         // Assert
-        act.Should().Throw<ArgumentException>().WithParameterName("segments");
+        Should.Throw<ArgumentException>(act).ParamName.ShouldBe("segments");
     }
 
     [Fact]
@@ -276,7 +277,7 @@ public sealed class UriExtensionsTests
         Uri result = ApiBase.Append("users", ids, "orders");
 
         // Assert
-        result.AbsoluteUri.Should().Be("https://api.example.com/v1/users/1/2/orders");
+        result.AbsoluteUri.ShouldBe("https://api.example.com/v1/users/1/2/orders");
     }
 
     [Fact]
@@ -289,7 +290,7 @@ public sealed class UriExtensionsTests
         Uri result = ApiBase.Append(parts);
 
         // Assert
-        result.AbsoluteUri.Should().Be("https://api.example.com/v1/a%20b/c%2Fd");
+        result.AbsoluteUri.ShouldBe("https://api.example.com/v1/a%20b/c%2Fd");
     }
 
     [Fact]
@@ -302,7 +303,7 @@ public sealed class UriExtensionsTests
         Action act = () => ApiBase.Append("users", parts);
 
         // Assert
-        act.Should().Throw<ArgumentException>().WithParameterName("segments");
+        Should.Throw<ArgumentException>(act).ParamName.ShouldBe("segments");
     }
 
     [Fact]
@@ -315,7 +316,7 @@ public sealed class UriExtensionsTests
         Action act = () => ApiBase.Append(parts);
 
         // Assert
-        act.Should().Throw<ArgumentException>().WithParameterName("segments");
+        Should.Throw<ArgumentException>(act).ParamName.ShouldBe("segments");
     }
 
     [Fact]
@@ -328,7 +329,7 @@ public sealed class UriExtensionsTests
         Action act = () => ApiBase.Append(parts);
 
         // Assert
-        act.Should().Throw<ArgumentException>().WithParameterName("segments");
+        Should.Throw<ArgumentException>(act).ParamName.ShouldBe("segments");
     }
 
     [Fact]
@@ -341,7 +342,7 @@ public sealed class UriExtensionsTests
         Action act = () => ApiBase.Append(parts);
 
         // Assert
-        act.Should().Throw<ArgumentException>().WithParameterName("segments");
+        Should.Throw<ArgumentException>(act).ParamName.ShouldBe("segments");
     }
 
     [Fact]
@@ -354,7 +355,7 @@ public sealed class UriExtensionsTests
         Uri result = uri.Append("items", 7);
 
         // Assert
-        result.AbsoluteUri.Should().Be("https://example.com/api/items/7?key=1#top");
+        result.AbsoluteUri.ShouldBe("https://example.com/api/items/7?key=1#top");
     }
 
     [Fact]
@@ -364,7 +365,7 @@ public sealed class UriExtensionsTests
         Uri result = new Uri("http://localhost:5000/api").Append("users");
 
         // Assert
-        result.AbsoluteUri.Should().Be("http://localhost:5000/api/users");
+        result.AbsoluteUri.ShouldBe("http://localhost:5000/api/users");
     }
 
     [Fact]
@@ -377,7 +378,7 @@ public sealed class UriExtensionsTests
         Action act = () => relative.Append("users");
 
         // Assert
-        act.Should().Throw<ArgumentException>().WithParameterName("uri");
+        Should.Throw<ArgumentException>(act).ParamName.ShouldBe("uri");
     }
 
     [Fact]
@@ -390,7 +391,7 @@ public sealed class UriExtensionsTests
         Action act = () => uri.Append("users");
 
         // Assert
-        act.Should().Throw<ArgumentNullException>().WithParameterName("uri");
+        Should.Throw<ArgumentNullException>(act).ParamName.ShouldBe("uri");
     }
 
     [Fact]
@@ -403,7 +404,7 @@ public sealed class UriExtensionsTests
         Action act = () => ApiBase.Append(segments);
 
         // Assert
-        act.Should().Throw<ArgumentNullException>().WithParameterName("segments");
+        Should.Throw<ArgumentNullException>(act).ParamName.ShouldBe("segments");
     }
 
     [Fact]
@@ -416,7 +417,7 @@ public sealed class UriExtensionsTests
         Uri result = uri.Append();
 
         // Assert
-        result.AbsoluteUri.Should().Be("https://api.example.com/api");
+        result.AbsoluteUri.ShouldBe("https://api.example.com/api");
     }
 
     [Fact]
@@ -430,7 +431,7 @@ public sealed class UriExtensionsTests
         Uri result = uri.Append(segments);
 
         // Assert
-        result.AbsoluteUri.Should().Be("https://api.example.com/api?key=1");
+        result.AbsoluteUri.ShouldBe("https://api.example.com/api?key=1");
     }
 
     [Fact]
@@ -443,7 +444,7 @@ public sealed class UriExtensionsTests
         Action act = () => relative.Append();
 
         // Assert
-        act.Should().Throw<ArgumentException>().WithParameterName("uri");
+        Should.Throw<ArgumentException>(act).ParamName.ShouldBe("uri");
     }
 
     [Fact]
@@ -456,7 +457,7 @@ public sealed class UriExtensionsTests
         Action act = () => ApiBase.Append(segments);
 
         // Assert
-        act.Should().Throw<ArgumentException>().WithParameterName("segments");
+        Should.Throw<ArgumentException>(act).ParamName.ShouldBe("segments");
     }
 
     [Fact]
@@ -469,7 +470,7 @@ public sealed class UriExtensionsTests
         Action act = () => ApiBase.Append("users", segment);
 
         // Assert
-        act.Should().Throw<ArgumentException>().WithParameterName("segments");
+        Should.Throw<ArgumentException>(act).ParamName.ShouldBe("segments");
     }
 
     [Fact]
@@ -482,7 +483,7 @@ public sealed class UriExtensionsTests
         Action act = () => ApiBase.Append("users", segment);
 
         // Assert
-        act.Should().Throw<ArgumentException>().WithParameterName("segments");
+        Should.Throw<ArgumentException>(act).ParamName.ShouldBe("segments");
     }
 
     [Fact]
@@ -495,7 +496,7 @@ public sealed class UriExtensionsTests
         Action act = () => ApiBase.Append(parts);
 
         // Assert
-        act.Should().Throw<ArgumentException>().WithParameterName("segments");
+        Should.Throw<ArgumentException>(act).ParamName.ShouldBe("segments");
     }
 
     [Fact]
@@ -508,8 +509,7 @@ public sealed class UriExtensionsTests
         Uri result = ApiBase.Append(DayOfWeek.Monday, 'x', 1.5m, true, id);
 
         // Assert
-        result.AbsoluteUri.Should()
-            .Be("https://api.example.com/v1/Monday/x/1.5/true/6f9619ff-8b86-d011-b42d-00c04fc964ff");
+        result.AbsoluteUri.ShouldBe("https://api.example.com/v1/Monday/x/1.5/true/6f9619ff-8b86-d011-b42d-00c04fc964ff");
     }
 
     [Fact]
@@ -523,7 +523,7 @@ public sealed class UriExtensionsTests
         Uri result = ApiBase.Append(big, version, new Sku("AB-1"));
 
         // Assert
-        result.AbsoluteUri.Should().Be("https://api.example.com/v1/123456789012345678901234567890/1.2.3/AB-1");
+        result.AbsoluteUri.ShouldBe("https://api.example.com/v1/123456789012345678901234567890/1.2.3/AB-1");
     }
 
     [Fact]
@@ -536,7 +536,7 @@ public sealed class UriExtensionsTests
         Uri result = ApiBase.Append("hosts", address);
 
         // Assert
-        result.AbsoluteUri.Should().Be("https://api.example.com/v1/hosts/10.0.0.1");
+        result.AbsoluteUri.ShouldBe("https://api.example.com/v1/hosts/10.0.0.1");
     }
 
     [Fact]
@@ -549,7 +549,7 @@ public sealed class UriExtensionsTests
         Uri result = ApiBase.Append("orders", orderId, new[] { new OrderId(7) });
 
         // Assert
-        result.AbsoluteUri.Should().Be("https://api.example.com/v1/orders/42/7");
+        result.AbsoluteUri.ShouldBe("https://api.example.com/v1/orders/42/7");
     }
 
     [Fact]
@@ -562,7 +562,7 @@ public sealed class UriExtensionsTests
         Action act = () => ApiBase.Append("orders", recordId);
 
         // Assert
-        act.Should().Throw<ArgumentException>().WithParameterName("segments");
+        Should.Throw<ArgumentException>(act).ParamName.ShouldBe("segments");
     }
 
     [Fact]
@@ -575,7 +575,7 @@ public sealed class UriExtensionsTests
         Action act = () => ApiBase.Append("users", segment);
 
         // Assert
-        act.Should().Throw<ArgumentException>().WithParameterName("segments");
+        Should.Throw<ArgumentException>(act).ParamName.ShouldBe("segments");
     }
 
     [Fact]
@@ -588,7 +588,7 @@ public sealed class UriExtensionsTests
         Action act = () => ApiBase.Append("users", segment);
 
         // Assert
-        act.Should().Throw<ArgumentException>().WithParameterName("segments");
+        Should.Throw<ArgumentException>(act).ParamName.ShouldBe("segments");
     }
 
     [Fact]
@@ -601,7 +601,7 @@ public sealed class UriExtensionsTests
         Action act = () => ApiBase.Append("users", segment);
 
         // Assert
-        act.Should().Throw<ArgumentException>().WithParameterName("segments");
+        Should.Throw<ArgumentException>(act).ParamName.ShouldBe("segments");
     }
 
     [Fact]
@@ -614,7 +614,7 @@ public sealed class UriExtensionsTests
         Action act = () => ApiBase.Append("users", segment);
 
         // Assert
-        act.Should().Throw<ArgumentException>().WithParameterName("segments");
+        Should.Throw<ArgumentException>(act).ParamName.ShouldBe("segments");
     }
 
     [Fact]
@@ -633,7 +633,7 @@ public sealed class UriExtensionsTests
         Uri result = uri.WithQuery(parameters);
 
         // Assert
-        result.Query.Should().Be("?amount=1%2C5&price=2.5");
+        result.Query.ShouldBe("?amount=1%2C5&price=2.5");
     }
 
     [Fact]
@@ -647,7 +647,7 @@ public sealed class UriExtensionsTests
         Uri result = uri.WithQuery(parameters);
 
         // Assert
-        result.AbsoluteUri.Should().Be("https://example.com/search?q=c%23%20tips&page=2");
+        result.AbsoluteUri.ShouldBe("https://example.com/search?q=c%23%20tips&page=2");
     }
 
     [Fact]
@@ -666,7 +666,7 @@ public sealed class UriExtensionsTests
         Uri result = uri.WithQuery(parameters);
 
         // Assert
-        result.AbsoluteUri.Should().Be("https://example.com/search?q=shoes&size=42");
+        result.AbsoluteUri.ShouldBe("https://example.com/search?q=shoes&size=42");
     }
 
     [Fact]
@@ -680,7 +680,7 @@ public sealed class UriExtensionsTests
         Uri result = uri.WithQuery(parameters);
 
         // Assert
-        result.AbsoluteUri.Should().Be("https://example.com/search?q=shoes");
+        result.AbsoluteUri.ShouldBe("https://example.com/search?q=shoes");
     }
 
     [Fact]
@@ -694,7 +694,7 @@ public sealed class UriExtensionsTests
         Uri result = uri.WithQuery(parameters);
 
         // Assert
-        result.AbsoluteUri.Should().Be("https://example.com/search?lang=en&page=3");
+        result.AbsoluteUri.ShouldBe("https://example.com/search?lang=en&page=3");
     }
 
     [Fact]
@@ -708,7 +708,7 @@ public sealed class UriExtensionsTests
         Uri result = uri.WithQuery(parameters);
 
         // Assert
-        result.AbsoluteUri.Should().Be("https://example.com/users?q=a&page=2");
+        result.AbsoluteUri.ShouldBe("https://example.com/users?q=a&page=2");
     }
 
     [Fact]
@@ -722,7 +722,7 @@ public sealed class UriExtensionsTests
         Uri result = uri.WithQuery(parameters);
 
         // Assert
-        result.AbsoluteUri.Should().Be("https://example.com/users?Page=1&page=2");
+        result.AbsoluteUri.ShouldBe("https://example.com/users?Page=1&page=2");
     }
 
     [Fact]
@@ -736,7 +736,7 @@ public sealed class UriExtensionsTests
         Uri result = uri.WithQuery(parameters);
 
         // Assert
-        result.AbsoluteUri.Should().Be("https://example.com/users?b=1&first%20name=z");
+        result.AbsoluteUri.ShouldBe("https://example.com/users?b=1&first%20name=z");
     }
 
     [Fact]
@@ -750,7 +750,7 @@ public sealed class UriExtensionsTests
         Uri result = uri.WithQuery(parameters);
 
         // Assert
-        result.AbsoluteUri.Should().Be("https://example.com/users?page=1");
+        result.AbsoluteUri.ShouldBe("https://example.com/users?page=1");
     }
 
     [Fact]
@@ -764,7 +764,7 @@ public sealed class UriExtensionsTests
         Uri result = uri.WithQuery(parameters);
 
         // Assert
-        result.AbsoluteUri.Should().Be("https://api.example.com/v1/users/?q=x&page=2");
+        result.AbsoluteUri.ShouldBe("https://api.example.com/v1/users/?q=x&page=2");
     }
 
     [Fact]
@@ -778,7 +778,7 @@ public sealed class UriExtensionsTests
         Uri result = uri.WithQuery(parameters);
 
         // Assert
-        result.AbsoluteUri.Should().Be("https://example.com/search?size=42");
+        result.AbsoluteUri.ShouldBe("https://example.com/search?size=42");
     }
 
     [Fact]
@@ -796,7 +796,7 @@ public sealed class UriExtensionsTests
         Uri result = uri.WithQuery(parameters);
 
         // Assert
-        result.AbsoluteUri.Should().Be("https://example.com/items?a=1&tag=1&tag=2");
+        result.AbsoluteUri.ShouldBe("https://example.com/items?a=1&tag=1&tag=2");
     }
 
     [Fact]
@@ -810,7 +810,7 @@ public sealed class UriExtensionsTests
         Uri result = uri.WithQuery(parameters);
 
         // Assert
-        result.AbsoluteUri.Should().Be("https://example.com/items?ids=1&ids=2");
+        result.AbsoluteUri.ShouldBe("https://example.com/items?ids=1&ids=2");
     }
 
     [Theory]
@@ -826,7 +826,9 @@ public sealed class UriExtensionsTests
         Action act = () => uri.WithQuery(parameters);
 
         // Assert
-        act.Should().Throw<ArgumentException>().WithParameterName("parameters").WithMessage("*UriBuilder.Query*");
+        Should.Throw<ArgumentException>(act).ShouldSatisfyAllConditions(
+            thrown => thrown.ParamName.ShouldBe("parameters"),
+            thrown => thrown.Message.ShouldMatchWildcard("*UriBuilder.Query*"));
     }
 
     [Fact]
@@ -839,7 +841,7 @@ public sealed class UriExtensionsTests
         Action act = () => ApiBase.WithQuery(parameters);
 
         // Assert
-        act.Should().Throw<ArgumentException>().WithParameterName("parameters");
+        Should.Throw<ArgumentException>(act).ParamName.ShouldBe("parameters");
     }
 
     [Fact]
@@ -855,7 +857,9 @@ public sealed class UriExtensionsTests
         Action act = () => ApiBase.WithQuery(parameters);
 
         // Assert
-        act.Should().Throw<ArgumentException>().WithParameterName("parameters").WithMessage("*'n'*");
+        Should.Throw<ArgumentException>(act).ShouldSatisfyAllConditions(
+            thrown => thrown.ParamName.ShouldBe("parameters"),
+            thrown => thrown.Message.ShouldMatchWildcard("*'n'*"));
     }
 
     [Fact]
@@ -869,7 +873,7 @@ public sealed class UriExtensionsTests
         Uri result = uri.WithQuery(parameters);
 
         // Assert
-        result.AbsoluteUri.Should().Be("https://example.com/slots?day=2026-11-04&at=14%3A30%3A45");
+        result.AbsoluteUri.ShouldBe("https://example.com/slots?day=2026-11-04&at=14%3A30%3A45");
     }
 
     [Fact]
@@ -883,7 +887,7 @@ public sealed class UriExtensionsTests
         Uri result = uri.WithQuery(parameters);
 
         // Assert
-        result.AbsoluteUri.Should().Be("https://example.com/docs?v=2#intro");
+        result.AbsoluteUri.ShouldBe("https://example.com/docs?v=2#intro");
     }
 
     [Fact]
@@ -897,7 +901,7 @@ public sealed class UriExtensionsTests
         Uri result = uri.WithQuery(parameters);
 
         // Assert
-        result.AbsoluteUri.Should().Be("https://example.com/items?ids=1&ids=2&ids=3");
+        result.AbsoluteUri.ShouldBe("https://example.com/items?ids=1&ids=2&ids=3");
     }
 
     [Fact]
@@ -911,7 +915,7 @@ public sealed class UriExtensionsTests
         Uri result = uri.WithQuery(parameters);
 
         // Assert
-        result.AbsoluteUri.Should().Be("https://example.com/items?ids=1&ids=2");
+        result.AbsoluteUri.ShouldBe("https://example.com/items?ids=1&ids=2");
     }
 
     [Fact]
@@ -924,7 +928,7 @@ public sealed class UriExtensionsTests
         Uri result = uri.WithQuery(new object());
 
         // Assert
-        result.AbsoluteUri.Should().Be("https://example.com/items?a=1");
+        result.AbsoluteUri.ShouldBe("https://example.com/items?a=1");
     }
 
     [Fact]
@@ -937,7 +941,7 @@ public sealed class UriExtensionsTests
         Action act = () => relative.WithQuery(new { q = "x" });
 
         // Assert
-        act.Should().Throw<ArgumentException>().WithParameterName("uri");
+        Should.Throw<ArgumentException>(act).ParamName.ShouldBe("uri");
     }
 
     [Fact]
@@ -950,7 +954,7 @@ public sealed class UriExtensionsTests
         Action act = () => uri.WithQuery(new { q = "x" });
 
         // Assert
-        act.Should().Throw<ArgumentNullException>().WithParameterName("uri");
+        Should.Throw<ArgumentNullException>(act).ParamName.ShouldBe("uri");
     }
 
     [Fact]
@@ -960,6 +964,6 @@ public sealed class UriExtensionsTests
         Action act = () => ApiBase.WithQuery(null!);
 
         // Assert
-        act.Should().Throw<ArgumentNullException>().WithParameterName("parameters");
+        Should.Throw<ArgumentNullException>(act).ParamName.ShouldBe("parameters");
     }
 }

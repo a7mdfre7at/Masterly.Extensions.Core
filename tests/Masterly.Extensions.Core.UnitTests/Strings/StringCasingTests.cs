@@ -1,5 +1,5 @@
 using System;
-using FluentAssertions;
+using Shouldly;
 using Xunit;
 
 namespace Masterly.Extensions.Core.UnitTests.Strings;
@@ -24,7 +24,7 @@ public sealed class StringCasingTests
         string[] result = input.SplitWords();
 
         // Assert
-        result.Should().Equal(expected);
+        result.ShouldBe(expected);
     }
 
     [Fact]
@@ -37,7 +37,7 @@ public sealed class StringCasingTests
         Action act = () => input.SplitWords();
 
         // Assert
-        act.Should().Throw<ArgumentNullException>().WithParameterName("str");
+        Should.Throw<ArgumentNullException>(act).ParamName.ShouldBe("str");
     }
 
     [Theory]
@@ -55,7 +55,7 @@ public sealed class StringCasingTests
         string? result = input.ToCamelCase();
 
         // Assert
-        result.Should().Be(expected);
+        result.ShouldBe(expected);
     }
 
     [Theory]
@@ -73,7 +73,7 @@ public sealed class StringCasingTests
         string? result = input.ToPascalCase();
 
         // Assert
-        result.Should().Be(expected);
+        result.ShouldBe(expected);
     }
 
     [Theory]
@@ -91,7 +91,7 @@ public sealed class StringCasingTests
         string? result = input.ToSnakeCase();
 
         // Assert
-        result.Should().Be(expected);
+        result.ShouldBe(expected);
     }
 
     [Theory]
@@ -108,7 +108,7 @@ public sealed class StringCasingTests
         string? result = input.ToKebabCase();
 
         // Assert
-        result.Should().Be(expected);
+        result.ShouldBe(expected);
     }
 
     [Fact]
@@ -118,7 +118,7 @@ public sealed class StringCasingTests
         string result = "HTMLParser".ToKebabCase();
 
         // Assert
-        result.Should().Be("html-parser");
+        result.ShouldBe("html-parser");
     }
 
     [Fact]
@@ -128,7 +128,7 @@ public sealed class StringCasingTests
         string result = "getHTTPResponse".ToKebabCase();
 
         // Assert
-        result.Should().Be("get-http-response");
+        result.ShouldBe("get-http-response");
     }
 
     [Theory]
@@ -146,7 +146,7 @@ public sealed class StringCasingTests
         string? result = input.ToConstantCase();
 
         // Assert
-        result.Should().Be(expected);
+        result.ShouldBe(expected);
     }
 
     [Theory]
@@ -164,7 +164,7 @@ public sealed class StringCasingTests
         string? result = input.ToTrainCase();
 
         // Assert
-        result.Should().Be(expected);
+        result.ShouldBe(expected);
     }
 
     [Theory]
@@ -182,7 +182,7 @@ public sealed class StringCasingTests
         string? result = input.ToTitleCase();
 
         // Assert
-        result.Should().Be(expected);
+        result.ShouldBe(expected);
     }
 
     [Theory]
@@ -199,7 +199,7 @@ public sealed class StringCasingTests
         string? result = input.ToSentenceCase();
 
         // Assert
-        result.Should().Be(expected);
+        result.ShouldBe(expected);
     }
 
     [Fact]
@@ -209,7 +209,7 @@ public sealed class StringCasingTests
         string result = "ThisIsSampleSentence".ToSentenceCase();
 
         // Assert
-        result.Should().Be("This is sample sentence");
+        result.ShouldBe("This is sample sentence");
     }
 
     [Fact]
@@ -222,7 +222,7 @@ public sealed class StringCasingTests
         string result = "ID".ToCamelCase();
 
         // Assert
-        result.Should().Be("id");
+        result.ShouldBe("id");
     }
 
     [Fact]
@@ -235,7 +235,7 @@ public sealed class StringCasingTests
         string result = "ID".ToCamelCase(useCurrentCulture: true);
 
         // Assert
-        result.Should().Be("ıd");
+        result.ShouldBe("ıd");
     }
 
 #pragma warning disable CS0618 // The obsolete overload must keep working.
@@ -249,7 +249,7 @@ public sealed class StringCasingTests
         string result = "HTTPResponse".ToCamelCase(false, handleAbbreviations);
 
         // Assert
-        result.Should().Be("httpResponse");
+        result.ShouldBe("httpResponse");
     }
 #pragma warning restore CS0618
 
@@ -264,7 +264,7 @@ public sealed class StringCasingTests
         string result = input.FirstCharToUpper();
 
         // Assert
-        result.Should().Be(expected);
+        result.ShouldBe(expected);
     }
 
     [Fact]
@@ -277,6 +277,6 @@ public sealed class StringCasingTests
         Action act = () => input.FirstCharToUpper();
 
         // Assert
-        act.Should().Throw<ArgumentNullException>().WithParameterName("input");
+        Should.Throw<ArgumentNullException>(act).ParamName.ShouldBe("input");
     }
 }

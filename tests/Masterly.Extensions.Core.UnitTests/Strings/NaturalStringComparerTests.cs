@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using FluentAssertions;
+using Shouldly;
 using Xunit;
 
 namespace Masterly.Extensions.Core.UnitTests.Strings;
@@ -30,8 +30,8 @@ public sealed class NaturalStringComparerTests
         int backward = NaturalStringComparer.Ordinal.Compare(second, first);
 
         // Assert
-        forward.Should().BeNegative();
-        backward.Should().BePositive();
+        forward.ShouldBeNegative();
+        backward.ShouldBePositive();
     }
 
     [Theory]
@@ -44,7 +44,7 @@ public sealed class NaturalStringComparerTests
         int result = NaturalStringComparer.Ordinal.Compare(first, second);
 
         // Assert
-        result.Should().Be(0);
+        result.ShouldBe(0);
     }
 
     [Fact]
@@ -54,7 +54,7 @@ public sealed class NaturalStringComparerTests
         int result = NaturalStringComparer.Ordinal.Compare("B2", "a10");
 
         // Assert
-        result.Should().BeNegative();
+        result.ShouldBeNegative();
     }
 
     [Fact]
@@ -65,8 +65,8 @@ public sealed class NaturalStringComparerTests
         int equal = NaturalStringComparer.OrdinalIgnoreCase.Compare("FILE10", "file10");
 
         // Assert
-        ordered.Should().BeNegative();
-        equal.Should().Be(0);
+        ordered.ShouldBeNegative();
+        equal.ShouldBe(0);
     }
 
     [Fact]
@@ -78,9 +78,9 @@ public sealed class NaturalStringComparerTests
         int bothNull = NaturalStringComparer.Ordinal.Compare(null, null);
 
         // Assert
-        nullFirst.Should().BeNegative();
-        nullSecond.Should().BePositive();
-        bothNull.Should().Be(0);
+        nullFirst.ShouldBeNegative();
+        nullSecond.ShouldBePositive();
+        bothNull.ShouldBe(0);
     }
 
     [Fact]
@@ -93,7 +93,7 @@ public sealed class NaturalStringComparerTests
         string[] sorted = names.OrderBy(name => name, NaturalStringComparer.Ordinal).ToArray();
 
         // Assert
-        sorted.Should().Equal("img1.png", "img1a.png", "img2.png", "img02.png", "img10.png", "img12.png");
+        sorted.ShouldBe(new[] { "img1.png", "img1a.png", "img2.png", "img02.png", "img10.png", "img12.png" });
     }
 
     [Fact]
@@ -106,11 +106,11 @@ public sealed class NaturalStringComparerTests
         List<string> sorted = values.OrderBy(value => value, NaturalStringComparer.Ordinal).ToList();
 
         // Assert
-        sorted.Should().Equal("a1b", "a01b", "a001b", "a1c");
-        NaturalStringComparer.Ordinal.Compare("a1b", "a01b").Should().BeNegative();
-        NaturalStringComparer.Ordinal.Compare("a01b", "a001b").Should().BeNegative();
-        NaturalStringComparer.Ordinal.Compare("a001b", "a1c").Should().BeNegative();
-        NaturalStringComparer.Ordinal.Compare("a1b", "a1c").Should().BeNegative();
+        sorted.ShouldBe(new[] { "a1b", "a01b", "a001b", "a1c" });
+        NaturalStringComparer.Ordinal.Compare("a1b", "a01b").ShouldBeNegative();
+        NaturalStringComparer.Ordinal.Compare("a01b", "a001b").ShouldBeNegative();
+        NaturalStringComparer.Ordinal.Compare("a001b", "a1c").ShouldBeNegative();
+        NaturalStringComparer.Ordinal.Compare("a1b", "a1c").ShouldBeNegative();
     }
 
     [Theory]
@@ -126,8 +126,8 @@ public sealed class NaturalStringComparerTests
         bool result = NaturalStringComparer.Ordinal.Equals(first, second);
 
         // Assert
-        result.Should().Be(expected);
-        (NaturalStringComparer.Ordinal.Compare(first, second) == 0).Should().Be(expected);
+        result.ShouldBe(expected);
+        (NaturalStringComparer.Ordinal.Compare(first, second) == 0).ShouldBe(expected);
     }
 
     [Fact]
@@ -137,7 +137,7 @@ public sealed class NaturalStringComparerTests
         bool result = NaturalStringComparer.OrdinalIgnoreCase.Equals("File10", "FILE10");
 
         // Assert
-        result.Should().BeTrue();
+        result.ShouldBeTrue();
     }
 
     [Theory]
@@ -152,7 +152,7 @@ public sealed class NaturalStringComparerTests
         int secondHash = NaturalStringComparer.Ordinal.GetHashCode(second);
 
         // Assert
-        firstHash.Should().Be(secondHash);
+        firstHash.ShouldBe(secondHash);
     }
 
     [Fact]
@@ -163,7 +163,7 @@ public sealed class NaturalStringComparerTests
         int upper = NaturalStringComparer.OrdinalIgnoreCase.GetHashCode("FILE10");
 
         // Assert
-        lower.Should().Be(upper);
+        lower.ShouldBe(upper);
     }
 
     [Fact]
@@ -173,7 +173,7 @@ public sealed class NaturalStringComparerTests
         Action act = () => NaturalStringComparer.Ordinal.GetHashCode(null);
 
         // Assert
-        act.Should().Throw<ArgumentNullException>().WithParameterName("obj");
+        Should.Throw<ArgumentNullException>(act).ParamName.ShouldBe("obj");
     }
 
     [Fact]
@@ -188,9 +188,9 @@ public sealed class NaturalStringComparerTests
         bool different = names.Add("chapter010");
 
         // Assert
-        first.Should().BeTrue();
-        duplicate.Should().BeFalse();
-        different.Should().BeTrue();
+        first.ShouldBeTrue();
+        duplicate.ShouldBeFalse();
+        different.ShouldBeTrue();
     }
 
     [Fact]
@@ -203,8 +203,8 @@ public sealed class NaturalStringComparerTests
         string[] sorted = names.OrderBy(name => name, StringComparer.Natural).ToArray();
 
         // Assert
-        sorted.Should().Equal("B3", "b2", "b10");
-        StringComparer.Natural.Should().BeSameAs(NaturalStringComparer.Ordinal);
+        sorted.ShouldBe(new[] { "B3", "b2", "b10" });
+        StringComparer.Natural.ShouldBeSameAs(NaturalStringComparer.Ordinal);
     }
 
     [Fact]
@@ -217,7 +217,7 @@ public sealed class NaturalStringComparerTests
         string[] sorted = names.OrderBy(name => name, StringComparer.NaturalIgnoreCase).ToArray();
 
         // Assert
-        sorted.Should().Equal("b2", "B3", "b10");
-        StringComparer.NaturalIgnoreCase.Should().BeSameAs(NaturalStringComparer.OrdinalIgnoreCase);
+        sorted.ShouldBe(new[] { "b2", "B3", "b10" });
+        StringComparer.NaturalIgnoreCase.ShouldBeSameAs(NaturalStringComparer.OrdinalIgnoreCase);
     }
 }

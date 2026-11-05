@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
-using FluentAssertions;
+using Shouldly;
 using Xunit;
 
 namespace Masterly.Extensions.Core.UnitTests.Tasks;
@@ -23,7 +23,7 @@ public sealed class AsyncExtensionsTests
         Func<Task> act = () => task.WithTimeout(GenerousTimeout);
 
         // Assert
-        await act.Should().NotThrowAsync();
+        await Should.NotThrowAsync(act);
     }
 
     [Fact]
@@ -36,7 +36,7 @@ public sealed class AsyncExtensionsTests
         Func<Task> act = () => neverCompletes.WithTimeout(ShortTimeout);
 
         // Assert
-        await act.Should().ThrowAsync<TimeoutException>();
+        await Should.ThrowAsync<TimeoutException>(act);
     }
 
     [Fact]
@@ -49,7 +49,7 @@ public sealed class AsyncExtensionsTests
         Func<Task> act = () => failing.WithTimeout(GenerousTimeout);
 
         // Assert
-        await act.Should().ThrowAsync<InvalidOperationException>().WithMessage("boom");
+        (await Should.ThrowAsync<InvalidOperationException>(act)).Message.ShouldMatchWildcard("boom");
     }
 
     [Fact]
@@ -63,7 +63,7 @@ public sealed class AsyncExtensionsTests
         Func<Task> act = () => neverCompletes.WithTimeout(GenerousTimeout, cancelled);
 
         // Assert
-        await act.Should().ThrowAsync<OperationCanceledException>();
+        await Should.ThrowAsync<OperationCanceledException>(act);
     }
 
     [Fact]
@@ -79,7 +79,7 @@ public sealed class AsyncExtensionsTests
         Func<Task> act = () => waiting;
 
         // Assert
-        await act.Should().ThrowAsync<OperationCanceledException>();
+        await Should.ThrowAsync<OperationCanceledException>(act);
     }
 
     [Fact]
@@ -92,7 +92,7 @@ public sealed class AsyncExtensionsTests
         Action act = () => task.WithTimeout(GenerousTimeout);
 
         // Assert
-        act.Should().Throw<ArgumentNullException>().WithParameterName("task");
+        Should.Throw<ArgumentNullException>(act).ParamName.ShouldBe("task");
     }
 
     [Fact]
@@ -105,7 +105,7 @@ public sealed class AsyncExtensionsTests
         int result = await task.WithTimeout(GenerousTimeout);
 
         // Assert
-        result.Should().Be(42);
+        result.ShouldBe(42);
     }
 
     [Fact]
@@ -121,7 +121,7 @@ public sealed class AsyncExtensionsTests
         string result = await waiting;
 
         // Assert
-        result.Should().Be("done");
+        result.ShouldBe("done");
     }
 
     [Fact]
@@ -134,7 +134,7 @@ public sealed class AsyncExtensionsTests
         Func<Task<int>> act = () => neverCompletes.WithTimeout(ShortTimeout);
 
         // Assert
-        await act.Should().ThrowAsync<TimeoutException>();
+        await Should.ThrowAsync<TimeoutException>(act);
     }
 
     [Fact]
@@ -148,7 +148,7 @@ public sealed class AsyncExtensionsTests
         Func<Task<int>> act = () => neverCompletes.WithTimeout(GenerousTimeout, cancelled);
 
         // Assert
-        await act.Should().ThrowAsync<OperationCanceledException>();
+        await Should.ThrowAsync<OperationCanceledException>(act);
     }
 
     [Fact]
@@ -161,7 +161,7 @@ public sealed class AsyncExtensionsTests
         Action act = () => task.WithTimeout(GenerousTimeout);
 
         // Assert
-        act.Should().Throw<ArgumentNullException>().WithParameterName("task");
+        Should.Throw<ArgumentNullException>(act).ParamName.ShouldBe("task");
     }
 
     [Fact]
@@ -179,7 +179,7 @@ public sealed class AsyncExtensionsTests
         Exception result = await reported.Task.WithTimeout(GenerousTimeout);
 
         // Assert
-        result.Should().BeSameAs(failure);
+        result.ShouldBeSameAs(failure);
     }
 
     [Fact]
@@ -192,7 +192,7 @@ public sealed class AsyncExtensionsTests
         Task.CompletedTask.Forget(_ => called = true);
 
         // Assert
-        called.Should().BeFalse();
+        called.ShouldBeFalse();
     }
 
     [Fact]
@@ -206,7 +206,7 @@ public sealed class AsyncExtensionsTests
         cancelled.Forget(_ => called = true);
 
         // Assert
-        called.Should().BeFalse();
+        called.ShouldBeFalse();
     }
 
     [Fact]
@@ -219,7 +219,7 @@ public sealed class AsyncExtensionsTests
         Action act = () => task.Forget(_ => { });
 
         // Assert
-        act.Should().Throw<ArgumentNullException>().WithParameterName("task");
+        Should.Throw<ArgumentNullException>(act).ParamName.ShouldBe("task");
     }
 
     [Fact]
@@ -229,7 +229,7 @@ public sealed class AsyncExtensionsTests
         Action act = () => Task.CompletedTask.Forget(null!);
 
         // Assert
-        act.Should().Throw<ArgumentNullException>().WithParameterName("onError");
+        Should.Throw<ArgumentNullException>(act).ParamName.ShouldBe("onError");
     }
 
     [Fact]
@@ -239,8 +239,8 @@ public sealed class AsyncExtensionsTests
         (int result, TimeSpan elapsed) = await DelayedValueAsync(42, TimeSpan.FromMilliseconds(40)).Timed();
 
         // Assert
-        result.Should().Be(42);
-        elapsed.Should().BeGreaterThanOrEqualTo(TimeSpan.FromMilliseconds(25));
+        result.ShouldBe(42);
+        elapsed.ShouldBeGreaterThanOrEqualTo(TimeSpan.FromMilliseconds(25));
     }
 
     [Fact]
@@ -250,8 +250,8 @@ public sealed class AsyncExtensionsTests
         (string result, TimeSpan elapsed) = await Task.FromResult("done").Timed();
 
         // Assert
-        result.Should().Be("done");
-        elapsed.Should().BeGreaterThanOrEqualTo(TimeSpan.Zero);
+        result.ShouldBe("done");
+        elapsed.ShouldBeGreaterThanOrEqualTo(TimeSpan.Zero);
     }
 
     [Fact]
@@ -264,7 +264,7 @@ public sealed class AsyncExtensionsTests
         Func<Task> act = () => failing.Timed();
 
         // Assert
-        await act.Should().ThrowAsync<InvalidOperationException>().WithMessage("boom");
+        (await Should.ThrowAsync<InvalidOperationException>(act)).Message.ShouldMatchWildcard("boom");
     }
 
     [Fact]
@@ -277,7 +277,7 @@ public sealed class AsyncExtensionsTests
         Action act = () => task.Timed();
 
         // Assert
-        act.Should().Throw<ArgumentNullException>().WithParameterName("task");
+        Should.Throw<ArgumentNullException>(act).ParamName.ShouldBe("task");
     }
 
     [Fact]
@@ -287,7 +287,7 @@ public sealed class AsyncExtensionsTests
         TimeSpan elapsed = await Task.Delay(TimeSpan.FromMilliseconds(40)).Timed();
 
         // Assert
-        elapsed.Should().BeGreaterThanOrEqualTo(TimeSpan.FromMilliseconds(25));
+        elapsed.ShouldBeGreaterThanOrEqualTo(TimeSpan.FromMilliseconds(25));
     }
 
     [Fact]
@@ -297,7 +297,7 @@ public sealed class AsyncExtensionsTests
         TimeSpan elapsed = await Task.CompletedTask.Timed();
 
         // Assert
-        elapsed.Should().BeGreaterThanOrEqualTo(TimeSpan.Zero);
+        elapsed.ShouldBeGreaterThanOrEqualTo(TimeSpan.Zero);
     }
 
     [Fact]
@@ -310,7 +310,7 @@ public sealed class AsyncExtensionsTests
         Func<Task> act = () => failing.Timed();
 
         // Assert
-        await act.Should().ThrowAsync<InvalidOperationException>().WithMessage("boom");
+        (await Should.ThrowAsync<InvalidOperationException>(act)).Message.ShouldMatchWildcard("boom");
     }
 
     [Fact]
@@ -323,7 +323,7 @@ public sealed class AsyncExtensionsTests
         Action act = () => task.Timed();
 
         // Assert
-        act.Should().Throw<ArgumentNullException>().WithParameterName("task");
+        Should.Throw<ArgumentNullException>(act).ParamName.ShouldBe("task");
     }
 
     [Fact]
@@ -343,8 +343,8 @@ public sealed class AsyncExtensionsTests
         late.SetResult(3);
 
         // Assert
-        completedAfterFailure.Should().BeFalse();
-        result.Should().Be(2);
+        completedAfterFailure.ShouldBeFalse();
+        result.ShouldBe(2);
     }
 
     [Fact]
@@ -360,8 +360,8 @@ public sealed class AsyncExtensionsTests
         string result = await first.WaitAsync(GenerousTimeout);
 
         // Assert
-        result.Should().Be("fast");
-        slow.Task.IsCompleted.Should().BeFalse();
+        result.ShouldBe("fast");
+        slow.Task.IsCompleted.ShouldBeFalse();
     }
 
     [Fact]
@@ -378,7 +378,7 @@ public sealed class AsyncExtensionsTests
         int result = await first.WaitAsync(GenerousTimeout);
 
         // Assert
-        result.Should().Be(5);
+        result.ShouldBe(5);
     }
 
     [Fact]
@@ -399,10 +399,11 @@ public sealed class AsyncExtensionsTests
         Func<Task> act = () => race.WaitAsync(GenerousTimeout);
 
         // Assert
-        AggregateException exception = (await act.Should().ThrowAsync<AggregateException>()).Which;
-        exception.InnerExceptions.Should().HaveCount(3);
-        exception.InnerExceptions.Should().Contain(firstFailure).And.Contain(secondFailure);
-        exception.InnerExceptions.Should().ContainSingle(inner => inner is OperationCanceledException);
+        AggregateException exception = await Should.ThrowAsync<AggregateException>(act);
+        exception.InnerExceptions.Count().ShouldBe(3);
+        exception.InnerExceptions.ShouldContain(firstFailure);
+        exception.InnerExceptions.ShouldContain(secondFailure);
+        exception.InnerExceptions.Where(inner => inner is OperationCanceledException).ShouldHaveSingleItem();
     }
 
     [Fact]
@@ -415,7 +416,7 @@ public sealed class AsyncExtensionsTests
         int result = await tasks.FirstSuccessful();
 
         // Assert
-        result.Should().Be(9);
+        result.ShouldBe(9);
     }
 
     [Fact]
@@ -425,7 +426,7 @@ public sealed class AsyncExtensionsTests
         Action act = () => Array.Empty<Task<int>>().FirstSuccessful();
 
         // Assert
-        act.Should().Throw<ArgumentException>().WithParameterName("tasks");
+        Should.Throw<ArgumentException>(act).ParamName.ShouldBe("tasks");
     }
 
     [Fact]
@@ -438,7 +439,7 @@ public sealed class AsyncExtensionsTests
         Action act = () => tasks.FirstSuccessful();
 
         // Assert
-        act.Should().Throw<ArgumentException>().WithParameterName("tasks");
+        Should.Throw<ArgumentException>(act).ParamName.ShouldBe("tasks");
     }
 
     [Fact]
@@ -451,7 +452,7 @@ public sealed class AsyncExtensionsTests
         Action act = () => tasks.FirstSuccessful();
 
         // Assert
-        act.Should().Throw<ArgumentNullException>().WithParameterName("tasks");
+        Should.Throw<ArgumentNullException>(act).ParamName.ShouldBe("tasks");
     }
 
     [Fact]
@@ -461,7 +462,7 @@ public sealed class AsyncExtensionsTests
         int result = await Task.FromResult(5).WithFallback(0);
 
         // Assert
-        result.Should().Be(5);
+        result.ShouldBe(5);
     }
 
     [Fact]
@@ -474,7 +475,7 @@ public sealed class AsyncExtensionsTests
         int result = await failing.WithFallback(-1);
 
         // Assert
-        result.Should().Be(-1);
+        result.ShouldBe(-1);
     }
 
     [Fact]
@@ -487,7 +488,7 @@ public sealed class AsyncExtensionsTests
         int result = await cancelled.WithFallback(-1);
 
         // Assert
-        result.Should().Be(-1);
+        result.ShouldBe(-1);
     }
 
     [Fact]
@@ -497,7 +498,7 @@ public sealed class AsyncExtensionsTests
         int result = await DelayedValueAsync(5, TimeSpan.FromMilliseconds(10)).WithFallback(0, GenerousTimeout);
 
         // Assert
-        result.Should().Be(5);
+        result.ShouldBe(5);
     }
 
     [Fact]
@@ -510,7 +511,7 @@ public sealed class AsyncExtensionsTests
         int result = await never.Task.WithFallback(-1, ShortTimeout);
 
         // Assert
-        result.Should().Be(-1);
+        result.ShouldBe(-1);
     }
 
     [Fact]
@@ -523,7 +524,7 @@ public sealed class AsyncExtensionsTests
         int result = await failing.WithFallback(-1, GenerousTimeout);
 
         // Assert
-        result.Should().Be(-1);
+        result.ShouldBe(-1);
     }
 
     [Fact]
@@ -538,8 +539,8 @@ public sealed class AsyncExtensionsTests
             .WithFallback(-1, Timeout.InfiniteTimeSpan, exception => received = exception);
 
         // Assert
-        result.Should().Be(-1);
-        received.Should().BeSameAs(failure);
+        result.ShouldBe(-1);
+        received.ShouldBeSameAs(failure);
     }
 
     [Fact]
@@ -553,8 +554,8 @@ public sealed class AsyncExtensionsTests
         int result = await never.Task.WithFallback(-1, ShortTimeout, exception => received = exception);
 
         // Assert
-        result.Should().Be(-1);
-        received.Should().BeOfType<TimeoutException>();
+        result.ShouldBe(-1);
+        received.ShouldBeOfType<TimeoutException>();
     }
 
     [Fact]
@@ -567,8 +568,8 @@ public sealed class AsyncExtensionsTests
         int result = await Task.FromResult(5).WithFallback(0, GenerousTimeout, exception => received = exception);
 
         // Assert
-        result.Should().Be(5);
-        received.Should().BeNull();
+        result.ShouldBe(5);
+        received.ShouldBeNull();
     }
 
     [Fact]
@@ -581,7 +582,7 @@ public sealed class AsyncExtensionsTests
         int result = await failing.WithFallback(-1, Timeout.InfiniteTimeSpan, null);
 
         // Assert
-        result.Should().Be(-1);
+        result.ShouldBe(-1);
     }
 
     [Fact]
@@ -594,7 +595,7 @@ public sealed class AsyncExtensionsTests
         Action act = () => task.WithFallback(0);
 
         // Assert
-        act.Should().Throw<ArgumentNullException>().WithParameterName("task");
+        Should.Throw<ArgumentNullException>(act).ParamName.ShouldBe("task");
     }
 
     [Fact]
@@ -607,7 +608,7 @@ public sealed class AsyncExtensionsTests
         Action act = () => task.WithFallback(0, GenerousTimeout);
 
         // Assert
-        act.Should().Throw<ArgumentNullException>().WithParameterName("task");
+        Should.Throw<ArgumentNullException>(act).ParamName.ShouldBe("task");
     }
 
     [Fact]
@@ -620,7 +621,7 @@ public sealed class AsyncExtensionsTests
         Action act = () => task.WithFallback(0, GenerousTimeout, _ => { });
 
         // Assert
-        act.Should().Throw<ArgumentNullException>().WithParameterName("task");
+        Should.Throw<ArgumentNullException>(act).ParamName.ShouldBe("task");
     }
 
     [Theory]
@@ -635,7 +636,7 @@ public sealed class AsyncExtensionsTests
         Action act = () => task.WithFallback(-1, TimeSpan.FromMilliseconds(milliseconds));
 
         // Assert
-        act.Should().Throw<ArgumentOutOfRangeException>().WithParameterName("timeout");
+        Should.Throw<ArgumentOutOfRangeException>(act).ParamName.ShouldBe("timeout");
     }
 
     [Fact]
@@ -648,7 +649,7 @@ public sealed class AsyncExtensionsTests
         Action act = () => task.WithFallback(-1, TimeSpan.MaxValue);
 
         // Assert
-        act.Should().Throw<ArgumentOutOfRangeException>().WithParameterName("timeout");
+        Should.Throw<ArgumentOutOfRangeException>(act).ParamName.ShouldBe("timeout");
     }
 
     [Fact]
@@ -662,8 +663,8 @@ public sealed class AsyncExtensionsTests
         Action act = () => task.WithFallback(-1, TimeSpan.FromSeconds(-5), exception => received = exception);
 
         // Assert
-        act.Should().Throw<ArgumentOutOfRangeException>().WithParameterName("timeout");
-        received.Should().BeNull();
+        Should.Throw<ArgumentOutOfRangeException>(act).ParamName.ShouldBe("timeout");
+        received.ShouldBeNull();
     }
 
     [Fact]
@@ -676,7 +677,7 @@ public sealed class AsyncExtensionsTests
         int result = await task.WithFallback(-1, TimeSpan.Zero);
 
         // Assert
-        result.Should().Be(42);
+        result.ShouldBe(42);
     }
 
     [Fact]
@@ -690,9 +691,9 @@ public sealed class AsyncExtensionsTests
         IReadOnlyList<TaskOutcome<int>> outcomes = await tasks.WhenAllSettled();
 
         // Assert
-        tasks[0].IsCanceled.Should().BeTrue();
-        outcomes[0].IsSuccess.Should().BeFalse();
-        outcomes[0].Error.Should().BeOfType<OperationCanceledException>();
+        tasks[0].IsCanceled.ShouldBeTrue();
+        outcomes[0].IsSuccess.ShouldBeFalse();
+        outcomes[0].Error.ShouldBeOfType<OperationCanceledException>();
     }
 
     [Fact]
@@ -712,17 +713,17 @@ public sealed class AsyncExtensionsTests
         IReadOnlyList<TaskOutcome<int>> outcomes = await tasks.WhenAllSettled();
 
         // Assert
-        outcomes.Should().HaveCount(4);
-        outcomes[0].IsSuccess.Should().BeTrue();
-        outcomes[0].Value.Should().Be(1);
-        outcomes[0].Error.Should().BeNull();
-        outcomes[1].IsSuccess.Should().BeFalse();
-        outcomes[1].Value.Should().Be(0);
-        outcomes[1].Error.Should().BeSameAs(failure);
-        outcomes[2].IsSuccess.Should().BeFalse();
-        outcomes[2].Error.Should().BeAssignableTo<OperationCanceledException>();
-        outcomes[3].IsSuccess.Should().BeTrue();
-        outcomes[3].Value.Should().Be(4);
+        outcomes.Count().ShouldBe(4);
+        outcomes[0].IsSuccess.ShouldBeTrue();
+        outcomes[0].Value.ShouldBe(1);
+        outcomes[0].Error.ShouldBeNull();
+        outcomes[1].IsSuccess.ShouldBeFalse();
+        outcomes[1].Value.ShouldBe(0);
+        outcomes[1].Error.ShouldBeSameAs(failure);
+        outcomes[2].IsSuccess.ShouldBeFalse();
+        outcomes[2].Error.ShouldBeAssignableTo<OperationCanceledException>();
+        outcomes[3].IsSuccess.ShouldBeTrue();
+        outcomes[3].Value.ShouldBe(4);
     }
 
     [Fact]
@@ -739,9 +740,9 @@ public sealed class AsyncExtensionsTests
         Func<Task<IReadOnlyList<TaskOutcome<string>>>> act = () => tasks.WhenAllSettled();
 
         // Assert
-        IReadOnlyList<TaskOutcome<string>> outcomes = (await act.Should().NotThrowAsync()).Subject;
-        outcomes[0].Error.Should().BeOfType<TimeoutException>();
-        outcomes[1].Error.Should().BeOfType<ArgumentException>();
+        IReadOnlyList<TaskOutcome<string>> outcomes = await act();
+        outcomes[0].Error.ShouldBeOfType<TimeoutException>();
+        outcomes[1].Error.ShouldBeOfType<ArgumentException>();
     }
 
     [Fact]
@@ -757,8 +758,8 @@ public sealed class AsyncExtensionsTests
         IReadOnlyList<TaskOutcome<int>> outcomes = await settling.WithTimeout(GenerousTimeout);
 
         // Assert
-        completedEarly.Should().BeFalse();
-        outcomes[1].Error.Should().BeOfType<InvalidOperationException>().Which.Message.Should().Be("late");
+        completedEarly.ShouldBeFalse();
+        outcomes[1].Error.ShouldBeOfType<InvalidOperationException>().Message.ShouldBe("late");
     }
 
     [Fact]
@@ -771,7 +772,7 @@ public sealed class AsyncExtensionsTests
         IReadOnlyList<TaskOutcome<int>> outcomes = await tasks.WhenAllSettled();
 
         // Assert
-        outcomes.Should().BeEmpty();
+        outcomes.ShouldBeEmpty();
     }
 
     [Fact]
@@ -784,7 +785,7 @@ public sealed class AsyncExtensionsTests
         Action act = () => tasks.WhenAllSettled();
 
         // Assert
-        act.Should().Throw<ArgumentException>().WithParameterName("tasks");
+        Should.Throw<ArgumentException>(act).ParamName.ShouldBe("tasks");
     }
 
     [Fact]
@@ -797,7 +798,7 @@ public sealed class AsyncExtensionsTests
         Action act = () => tasks.WhenAllSettled();
 
         // Assert
-        act.Should().Throw<ArgumentNullException>().WithParameterName("tasks");
+        Should.Throw<ArgumentNullException>(act).ParamName.ShouldBe("tasks");
     }
 
     private static async Task<int> DelayedValueAsync(int value, TimeSpan delay)

@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
-using FluentAssertions;
+using Shouldly;
 using Xunit;
 
 namespace Masterly.Extensions.Core.UnitTests.Collections;
@@ -15,9 +15,9 @@ public sealed class CollectionInitializerExtensionsTests
         Stack<int> stack = new Stack<int> { 1, 2, 3 };
 
         // Assert
-        stack.Pop().Should().Be(3);
-        stack.Pop().Should().Be(2);
-        stack.Pop().Should().Be(1);
+        stack.Pop().ShouldBe(3);
+        stack.Pop().ShouldBe(2);
+        stack.Pop().ShouldBe(1);
     }
 
     [Fact]
@@ -27,8 +27,8 @@ public sealed class CollectionInitializerExtensionsTests
         Queue<string> queue = new Queue<string> { "a", "b" };
 
         // Assert
-        queue.Dequeue().Should().Be("a");
-        queue.Dequeue().Should().Be("b");
+        queue.Dequeue().ShouldBe("a");
+        queue.Dequeue().ShouldBe("b");
     }
 
     [Fact]
@@ -38,8 +38,8 @@ public sealed class CollectionInitializerExtensionsTests
         LinkedList<string> list = new LinkedList<string> { "a", "b" };
 
         // Assert
-        list.Should().Equal("a", "b");
-        list.Last!.Value.Should().Be("b");
+        list.ShouldBe(new[] { "a", "b" });
+        list.Last!.Value.ShouldBe("b");
     }
 
     [Fact]
@@ -49,7 +49,7 @@ public sealed class CollectionInitializerExtensionsTests
         ConcurrentQueue<int> queue = new ConcurrentQueue<int> { 1, 2 };
 
         // Assert
-        queue.Should().Equal(1, 2);
+        queue.ShouldBe(new[] { 1, 2 });
     }
 
     [Fact]
@@ -59,8 +59,8 @@ public sealed class CollectionInitializerExtensionsTests
         ConcurrentStack<int> stack = new ConcurrentStack<int> { 1, 2 };
 
         // Assert
-        stack.TryPeek(out int top).Should().BeTrue();
-        top.Should().Be(2);
+        stack.TryPeek(out int top).ShouldBeTrue();
+        top.ShouldBe(2);
     }
 
     [Fact]
@@ -70,7 +70,7 @@ public sealed class CollectionInitializerExtensionsTests
         Dictionary<string, int> ports = new Dictionary<string, int> { ("http", 80), ("https", 443) };
 
         // Assert
-        ports.Should().Equal(new Dictionary<string, int> { ["http"] = 80, ["https"] = 443 });
+        ports.ShouldBe(new Dictionary<string, int> { ["http"] = 80, ["https"] = 443 });
     }
 
     [Fact]
@@ -80,7 +80,7 @@ public sealed class CollectionInitializerExtensionsTests
         Action act = () => new Dictionary<string, int> { ("a", 1), ("a", 2) };
 
         // Assert
-        act.Should().Throw<ArgumentException>();
+        Should.Throw<ArgumentException>(act);
     }
 
     [Fact]
@@ -93,7 +93,7 @@ public sealed class CollectionInitializerExtensionsTests
         List<int> list = new List<int> { 1, middle, 4 };
 
         // Assert
-        list.Should().Equal(1, 2, 3, 4);
+        list.ShouldBe(new[] { 1, 2, 3, 4 });
     }
 
     [Fact]
@@ -103,7 +103,7 @@ public sealed class CollectionInitializerExtensionsTests
         HashSet<string> set = new HashSet<string> { "a", Array.Empty<string>() };
 
         // Assert
-        set.Should().Equal("a");
+        set.ShouldBe(new[] { "a" });
     }
 
     [Fact]
@@ -116,7 +116,7 @@ public sealed class CollectionInitializerExtensionsTests
         List<object> list = new List<object> { inner };
 
         // Assert
-        list.Should().ContainSingle().Which.Should().BeSameAs(inner);
+        list.ShouldHaveSingleItem().ShouldBeSameAs(inner);
     }
 
     [Fact]
@@ -129,7 +129,7 @@ public sealed class CollectionInitializerExtensionsTests
         Action act = () => stack.Add(1);
 
         // Assert
-        act.Should().Throw<ArgumentNullException>().WithParameterName("stack");
+        Should.Throw<ArgumentNullException>(act).ParamName.ShouldBe("stack");
     }
 
     [Fact]
@@ -142,7 +142,7 @@ public sealed class CollectionInitializerExtensionsTests
         Action act = () => queue.Add(1);
 
         // Assert
-        act.Should().Throw<ArgumentNullException>().WithParameterName("queue");
+        Should.Throw<ArgumentNullException>(act).ParamName.ShouldBe("queue");
     }
 
     [Fact]
@@ -155,7 +155,7 @@ public sealed class CollectionInitializerExtensionsTests
         Action act = () => list.Add(1);
 
         // Assert
-        act.Should().Throw<ArgumentNullException>().WithParameterName("list");
+        Should.Throw<ArgumentNullException>(act).ParamName.ShouldBe("list");
     }
 
     [Fact]
@@ -168,7 +168,7 @@ public sealed class CollectionInitializerExtensionsTests
         Action act = () => queue.Add(1);
 
         // Assert
-        act.Should().Throw<ArgumentNullException>().WithParameterName("queue");
+        Should.Throw<ArgumentNullException>(act).ParamName.ShouldBe("queue");
     }
 
     [Fact]
@@ -181,7 +181,7 @@ public sealed class CollectionInitializerExtensionsTests
         Action act = () => stack.Add(1);
 
         // Assert
-        act.Should().Throw<ArgumentNullException>().WithParameterName("stack");
+        Should.Throw<ArgumentNullException>(act).ParamName.ShouldBe("stack");
     }
 
     [Fact]
@@ -194,7 +194,7 @@ public sealed class CollectionInitializerExtensionsTests
         Action act = () => dictionary.Add(("a", 1));
 
         // Assert
-        act.Should().Throw<ArgumentNullException>().WithParameterName("dictionary");
+        Should.Throw<ArgumentNullException>(act).ParamName.ShouldBe("dictionary");
     }
 
     [Fact]
@@ -207,7 +207,7 @@ public sealed class CollectionInitializerExtensionsTests
         Action act = () => collection.Add(new[] { 1 });
 
         // Assert
-        act.Should().Throw<ArgumentNullException>().WithParameterName("collection");
+        Should.Throw<ArgumentNullException>(act).ParamName.ShouldBe("collection");
     }
 
     [Fact]
@@ -220,6 +220,6 @@ public sealed class CollectionInitializerExtensionsTests
         Action act = () => new List<int>().Add(items);
 
         // Assert
-        act.Should().Throw<ArgumentNullException>().WithParameterName("items");
+        Should.Throw<ArgumentNullException>(act).ParamName.ShouldBe("items");
     }
 }

@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Text.RegularExpressions;
-using FluentAssertions;
+using Shouldly;
 using Xunit;
 
 namespace Masterly.Extensions.Core.UnitTests.Objects;
@@ -25,7 +25,7 @@ public sealed class ObjectIdentityTests
         string json = value.ToCanonicalJson();
 
         // Assert
-        json.Should().Be("{\"Address\":{\"City\":\"Amman\",\"Street\":\"Rainbow\"},\"Age\":40,\"Zip\":\"11183\"}");
+        json.ShouldBe("{\"Address\":{\"City\":\"Amman\",\"Street\":\"Rainbow\"},\"Age\":40,\"Zip\":\"11183\"}");
     }
 
     [Fact]
@@ -42,7 +42,7 @@ public sealed class ObjectIdentityTests
         string json = value.ToCanonicalJson();
 
         // Assert
-        json.Should().Be("{\"Items\":[{\"Qty\":2,\"Sku\":\"b\"},{\"Qty\":1,\"Sku\":\"a\"}],\"Tags\":[\"z\",\"a\"]}");
+        json.ShouldBe("{\"Items\":[{\"Qty\":2,\"Sku\":\"b\"},{\"Qty\":1,\"Sku\":\"a\"}],\"Tags\":[\"z\",\"a\"]}");
     }
 
     [Fact]
@@ -55,7 +55,7 @@ public sealed class ObjectIdentityTests
         string json = value.ToCanonicalJson();
 
         // Assert
-        json.Should().Be("{\"B\":1,\"a\":3,\"b\":2}");
+        json.ShouldBe("{\"B\":1,\"a\":3,\"b\":2}");
     }
 
     [Fact]
@@ -68,7 +68,7 @@ public sealed class ObjectIdentityTests
         string json = value.ToCanonicalJson();
 
         // Assert
-        json.Should().Be("null");
+        json.ShouldBe("null");
     }
 
     [Fact]
@@ -78,7 +78,7 @@ public sealed class ObjectIdentityTests
         string json = 1.5.ToCanonicalJson();
 
         // Assert
-        json.Should().Be("1.5");
+        json.ShouldBe("1.5");
     }
 
     [Fact]
@@ -93,8 +93,8 @@ public sealed class ObjectIdentityTests
         string contactHash = contact.ContentHash();
 
         // Assert
-        personHash.Should().Be(contactHash);
-        personHash.Should().MatchRegex(LowerHex64);
+        personHash.ShouldBe(contactHash);
+        personHash.ShouldMatch(LowerHex64.ToString());
     }
 
     [Fact]
@@ -105,7 +105,7 @@ public sealed class ObjectIdentityTests
         object second = new { Age = 40, Name = "Ahmad" };
 
         // Act & Assert
-        first.ContentHash().Should().Be(second.ContentHash());
+        first.ContentHash().ShouldBe(second.ContentHash());
     }
 
     [Fact]
@@ -116,7 +116,7 @@ public sealed class ObjectIdentityTests
         SortedDictionary<string, int> sorted = new SortedDictionary<string, int> { ["a"] = 1, ["b"] = 2 };
 
         // Act & Assert
-        hashed.ContentHash().Should().Be(sorted.ContentHash());
+        hashed.ContentHash().ShouldBe(sorted.ContentHash());
     }
 
     [Fact]
@@ -127,7 +127,7 @@ public sealed class ObjectIdentityTests
         Customer after = new Customer { Name = "Ahmad", Age = 41 };
 
         // Act & Assert
-        before.ContentHash().Should().NotBe(after.ContentHash());
+        before.ContentHash().ShouldNotBe(after.ContentHash());
     }
 
     [Fact]
@@ -140,8 +140,8 @@ public sealed class ObjectIdentityTests
         string hash = value.ContentHash();
 
         // Assert
-        hash.Should().Be("null".ToSha256().ToLowerInvariant());
-        hash.Should().MatchRegex(LowerHex64);
+        hash.ShouldBe("null".ToSha256().ToLowerInvariant());
+        hash.ShouldMatch(LowerHex64.ToString());
     }
 
     [Fact]
@@ -159,10 +159,10 @@ public sealed class ObjectIdentityTests
         before.CompareProperties(after).ApplyTo(target);
 
         // Assert
-        target.CompareProperties(after).Should().BeEmpty();
-        target.Name.Should().Be("Omar");
-        target.Address!.City.Should().Be("Irbid");
-        target.Tags.Should().Equal("gold");
+        target.CompareProperties(after).ShouldBeEmpty();
+        target.Name.ShouldBe("Omar");
+        target.Address!.City.ShouldBe("Irbid");
+        target.Tags.ShouldBe(new[] { "gold" });
     }
 
     [Fact]
@@ -176,7 +176,7 @@ public sealed class ObjectIdentityTests
         changes.ApplyTo(target);
 
         // Assert
-        target.Age.Should().Be(42);
+        target.Age.ShouldBe(42);
     }
 
     [Fact]
@@ -190,7 +190,7 @@ public sealed class ObjectIdentityTests
         Array.Empty<PropertyChange>().ApplyTo(target);
 
         // Assert
-        target.CompareProperties(expected).Should().BeEmpty();
+        target.CompareProperties(expected).ShouldBeEmpty();
     }
 
     [Fact]
@@ -204,7 +204,7 @@ public sealed class ObjectIdentityTests
         Action act = () => changes.ApplyTo(target);
 
         // Assert
-        act.Should().Throw<ArgumentException>().WithMessage("*Address.Planet*Planet*");
+        Should.Throw<ArgumentException>(act).Message.ShouldMatchWildcard("*Address.Planet*Planet*");
     }
 
     [Fact]
@@ -219,7 +219,7 @@ public sealed class ObjectIdentityTests
         Action act = () => changes.ApplyTo(target);
 
         // Assert
-        act.Should().Throw<ArgumentException>().WithMessage("*Address.City*null*");
+        Should.Throw<ArgumentException>(act).Message.ShouldMatchWildcard("*Address.City*null*");
     }
 
     [Fact]
@@ -233,7 +233,7 @@ public sealed class ObjectIdentityTests
         Action act = () => changes.ApplyTo(target);
 
         // Assert
-        act.Should().Throw<ArgumentException>().WithMessage("*Id*read-only*");
+        Should.Throw<ArgumentException>(act).Message.ShouldMatchWildcard("*Id*read-only*");
     }
 
     [Fact]
@@ -247,7 +247,7 @@ public sealed class ObjectIdentityTests
         Action act = () => changes.ApplyTo(target);
 
         // Assert
-        act.Should().Throw<ArgumentException>().WithParameterName("changes");
+        Should.Throw<ArgumentException>(act).ParamName.ShouldBe("changes");
     }
 
     [Fact]
@@ -260,7 +260,7 @@ public sealed class ObjectIdentityTests
         Action act = () => changes.ApplyTo(CreateCustomer());
 
         // Assert
-        act.Should().Throw<ArgumentNullException>().WithParameterName("changes");
+        Should.Throw<ArgumentNullException>(act).ParamName.ShouldBe("changes");
     }
 
     [Fact]
@@ -270,7 +270,7 @@ public sealed class ObjectIdentityTests
         Action act = () => Array.Empty<PropertyChange>().ApplyTo(null!);
 
         // Assert
-        act.Should().Throw<ArgumentNullException>().WithParameterName("target");
+        Should.Throw<ArgumentNullException>(act).ParamName.ShouldBe("target");
     }
 
     [Theory]
@@ -287,7 +287,7 @@ public sealed class ObjectIdentityTests
         Action act = () => changes.ApplyTo(target);
 
         // Assert
-        act.Should().Throw<ArgumentException>().WithMessage($"*'{path}'*not valid*");
+        Should.Throw<ArgumentException>(act).Message.ShouldMatchWildcard($"*'{path}'*not valid*");
     }
 
     [Fact]
@@ -300,7 +300,7 @@ public sealed class ObjectIdentityTests
         string result = change.ToString();
 
         // Assert
-        result.Should().Be("Owner: <old> -> <new>");
+        result.ShouldBe("Owner: <old> -> <new>");
     }
 
     private static Customer CreateCustomer()

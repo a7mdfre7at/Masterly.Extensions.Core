@@ -1,6 +1,6 @@
 using System;
 using System.Collections.Generic;
-using FluentAssertions;
+using Shouldly;
 using Xunit;
 
 namespace Masterly.Extensions.Core.UnitTests.Collections;
@@ -16,7 +16,7 @@ public sealed class EnumerableRobustStatisticsTests
         IEnumerable<double> result = new[] { 10.0, 12, 11, 13, 12, 95 }.WithoutOutliers();
 
         // Assert
-        result.Should().Equal(10.0, 12, 11, 13, 12);
+        result.ShouldBe(new[] { 10.0, 12, 11, 13, 12 });
     }
 
     [Fact]
@@ -26,7 +26,7 @@ public sealed class EnumerableRobustStatisticsTests
         IEnumerable<double> result = new[] { -50.0, 10, 12, 11, 13, 12 }.WithoutOutliers();
 
         // Assert
-        result.Should().Equal(10.0, 12, 11, 13, 12);
+        result.ShouldBe(new[] { 10.0, 12, 11, 13, 12 });
     }
 
     [Fact]
@@ -39,7 +39,7 @@ public sealed class EnumerableRobustStatisticsTests
         IEnumerable<double> result = values.WithoutOutliers();
 
         // Assert
-        result.Should().Equal(9.0, 10, 12, 11, 13, 12, 15);
+        result.ShouldBe(new[] { 9.0, 10, 12, 11, 13, 12, 15 });
     }
 
     [Fact]
@@ -49,7 +49,7 @@ public sealed class EnumerableRobustStatisticsTests
         IEnumerable<double> result = new[] { 5.0, 5, 5, 5, 5 }.WithoutOutliers();
 
         // Assert
-        result.Should().Equal(5.0, 5, 5, 5, 5);
+        result.ShouldBe(new[] { 5.0, 5, 5, 5, 5 });
     }
 
     [Fact]
@@ -59,7 +59,7 @@ public sealed class EnumerableRobustStatisticsTests
         IEnumerable<double> result = new[] { 1.0, 1000, 2 }.WithoutOutliers();
 
         // Assert
-        result.Should().Equal(1.0, 1000, 2);
+        result.ShouldBe(new[] { 1.0, 1000, 2 });
     }
 
     [Fact]
@@ -69,7 +69,7 @@ public sealed class EnumerableRobustStatisticsTests
         IEnumerable<double> result = Array.Empty<double>().WithoutOutliers();
 
         // Assert
-        result.Should().BeEmpty();
+        result.ShouldBeEmpty();
     }
 
     [Fact]
@@ -79,7 +79,7 @@ public sealed class EnumerableRobustStatisticsTests
         IEnumerable<int> result = new[] { 10, 12, 11, 13, 12, 95 }.WithoutOutliers();
 
         // Assert
-        result.Should().Equal(10, 12, 11, 13, 12);
+        result.ShouldBe(new[] { 10, 12, 11, 13, 12 });
     }
 
     [Fact]
@@ -89,7 +89,7 @@ public sealed class EnumerableRobustStatisticsTests
         IEnumerable<long> result = new[] { 10L, 12, 11, 13, 12, -95 }.WithoutOutliers();
 
         // Assert
-        result.Should().Equal(10L, 12, 11, 13, 12);
+        result.ShouldBe(new[] { 10L, 12, 11, 13, 12 });
     }
 
     [Fact]
@@ -106,9 +106,9 @@ public sealed class EnumerableRobustStatisticsTests
         Action actLongs = () => longs.WithoutOutliers();
 
         // Assert
-        actDoubles.Should().Throw<ArgumentNullException>().WithParameterName("source");
-        actInts.Should().Throw<ArgumentNullException>().WithParameterName("source");
-        actLongs.Should().Throw<ArgumentNullException>().WithParameterName("source");
+        Should.Throw<ArgumentNullException>(actDoubles).ParamName.ShouldBe("source");
+        Should.Throw<ArgumentNullException>(actInts).ParamName.ShouldBe("source");
+        Should.Throw<ArgumentNullException>(actLongs).ParamName.ShouldBe("source");
     }
 
     [Fact]
@@ -118,7 +118,7 @@ public sealed class EnumerableRobustStatisticsTests
         int result = new[] { 3, 1, 3, 2, 1, 3 }.Mode();
 
         // Assert
-        result.Should().Be(3);
+        result.ShouldBe(3);
     }
 
     [Fact]
@@ -128,7 +128,7 @@ public sealed class EnumerableRobustStatisticsTests
         char result = "mississippi".Mode();
 
         // Assert
-        result.Should().Be('s');
+        result.ShouldBe('s');
     }
 
     [Fact]
@@ -138,7 +138,7 @@ public sealed class EnumerableRobustStatisticsTests
         string result = new[] { "b", "a", "a", "b" }.Mode();
 
         // Assert
-        result.Should().Be("a");
+        result.ShouldBe("a");
     }
 
     [Fact]
@@ -148,7 +148,7 @@ public sealed class EnumerableRobustStatisticsTests
         int result = new[] { 7, 8, 9 }.Mode();
 
         // Assert
-        result.Should().Be(7);
+        result.ShouldBe(7);
     }
 
     [Fact]
@@ -158,7 +158,7 @@ public sealed class EnumerableRobustStatisticsTests
         Action act = () => Array.Empty<int>().Mode();
 
         // Assert
-        act.Should().Throw<InvalidOperationException>().WithMessage("Sequence contains no elements.");
+        Should.Throw<InvalidOperationException>(act).Message.ShouldMatchWildcard("Sequence contains no elements.");
     }
 
     [Fact]
@@ -171,7 +171,7 @@ public sealed class EnumerableRobustStatisticsTests
         Action act = () => source.Mode();
 
         // Assert
-        act.Should().Throw<ArgumentNullException>().WithParameterName("source");
+        Should.Throw<ArgumentNullException>(act).ParamName.ShouldBe("source");
     }
 
     [Fact]
@@ -181,8 +181,8 @@ public sealed class EnumerableRobustStatisticsTests
         (double slope, double intercept) = new[] { 2.0, 4, 6, 8 }.LinearTrend();
 
         // Assert
-        slope.Should().BeApproximately(2.0, Precision);
-        intercept.Should().BeApproximately(2.0, Precision);
+        slope.ShouldBe(2.0, Precision);
+        intercept.ShouldBe(2.0, Precision);
     }
 
     [Fact]
@@ -192,8 +192,8 @@ public sealed class EnumerableRobustStatisticsTests
         (double slope, double intercept) = new[] { 1.0, 2, 3, 5 }.LinearTrend();
 
         // Assert
-        slope.Should().BeApproximately(1.3, Precision);
-        intercept.Should().BeApproximately(0.8, Precision);
+        slope.ShouldBe(1.3, Precision);
+        intercept.ShouldBe(0.8, Precision);
     }
 
     [Fact]
@@ -203,8 +203,8 @@ public sealed class EnumerableRobustStatisticsTests
         (double slope, double intercept) = new[] { 10.0, 8, 6 }.LinearTrend();
 
         // Assert
-        slope.Should().BeApproximately(-2.0, Precision);
-        intercept.Should().BeApproximately(10.0, Precision);
+        slope.ShouldBe(-2.0, Precision);
+        intercept.ShouldBe(10.0, Precision);
     }
 
     [Fact]
@@ -214,8 +214,8 @@ public sealed class EnumerableRobustStatisticsTests
         (double slope, double intercept) = new[] { 5.0, 5, 5 }.LinearTrend();
 
         // Assert
-        slope.Should().Be(0.0);
-        intercept.Should().BeApproximately(5.0, Precision);
+        slope.ShouldBe(0.0);
+        intercept.ShouldBe(5.0, Precision);
     }
 
     [Fact]
@@ -225,7 +225,7 @@ public sealed class EnumerableRobustStatisticsTests
         Action act = () => new[] { 1.0 }.LinearTrend();
 
         // Assert
-        act.Should().Throw<InvalidOperationException>();
+        Should.Throw<InvalidOperationException>(act);
     }
 
     [Fact]
@@ -238,7 +238,7 @@ public sealed class EnumerableRobustStatisticsTests
         Action act = () => source.LinearTrend();
 
         // Assert
-        act.Should().Throw<ArgumentNullException>().WithParameterName("source");
+        Should.Throw<ArgumentNullException>(act).ParamName.ShouldBe("source");
     }
 
     [Fact]
@@ -248,8 +248,8 @@ public sealed class EnumerableRobustStatisticsTests
         (double slope, double intercept) = new[] { (1.0, 3.0), (2.0, 5.0), (3.0, 7.0) }.LinearTrend();
 
         // Assert
-        slope.Should().BeApproximately(2.0, Precision);
-        intercept.Should().BeApproximately(1.0, Precision);
+        slope.ShouldBe(2.0, Precision);
+        intercept.ShouldBe(1.0, Precision);
     }
 
     [Fact]
@@ -259,8 +259,8 @@ public sealed class EnumerableRobustStatisticsTests
         (double slope, double intercept) = new[] { (0.0, 1.0), (10.0, 21.0), (100.0, 201.0) }.LinearTrend();
 
         // Assert
-        slope.Should().BeApproximately(2.0, Precision);
-        intercept.Should().BeApproximately(1.0, Precision);
+        slope.ShouldBe(2.0, Precision);
+        intercept.ShouldBe(1.0, Precision);
     }
 
     [Fact]
@@ -270,7 +270,7 @@ public sealed class EnumerableRobustStatisticsTests
         Action act = () => new[] { (1.0, 2.0), (1.0, 3.0) }.LinearTrend();
 
         // Assert
-        act.Should().Throw<InvalidOperationException>();
+        Should.Throw<InvalidOperationException>(act);
     }
 
     [Fact]
@@ -280,7 +280,7 @@ public sealed class EnumerableRobustStatisticsTests
         Action act = () => Array.Empty<(double X, double Y)>().LinearTrend();
 
         // Assert
-        act.Should().Throw<InvalidOperationException>();
+        Should.Throw<InvalidOperationException>(act);
     }
 
     [Fact]
@@ -293,6 +293,6 @@ public sealed class EnumerableRobustStatisticsTests
         Action act = () => points.LinearTrend();
 
         // Assert
-        act.Should().Throw<ArgumentNullException>().WithParameterName("points");
+        Should.Throw<ArgumentNullException>(act).ParamName.ShouldBe("points");
     }
 }

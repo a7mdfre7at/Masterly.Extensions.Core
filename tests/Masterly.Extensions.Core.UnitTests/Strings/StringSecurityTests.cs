@@ -1,5 +1,5 @@
 using System;
-using FluentAssertions;
+using Shouldly;
 using Xunit;
 
 namespace Masterly.Extensions.Core.UnitTests.Strings;
@@ -18,7 +18,7 @@ public sealed class StringSecurityTests
         string result = Rfc4231Data.ToHmacSha256(Rfc4231Key);
 
         // Assert
-        result.Should().Be(Rfc4231Mac);
+        result.ShouldBe(Rfc4231Mac);
     }
 
     [Fact]
@@ -28,7 +28,8 @@ public sealed class StringSecurityTests
         string result = string.Empty.ToHmacSha256("secret");
 
         // Assert
-        result.Should().HaveLength(64).And.MatchRegex("^[0-9a-f]+$");
+        result.Length.ShouldBe(64);
+        result.ShouldMatch("^[0-9a-f]+$");
     }
 
     [Fact]
@@ -41,7 +42,7 @@ public sealed class StringSecurityTests
         Action act = () => payload.ToHmacSha256("secret");
 
         // Assert
-        act.Should().Throw<ArgumentNullException>().WithParameterName("payload");
+        Should.Throw<ArgumentNullException>(act).ParamName.ShouldBe("payload");
     }
 
     [Fact]
@@ -51,7 +52,7 @@ public sealed class StringSecurityTests
         Action act = () => "body".ToHmacSha256(null!);
 
         // Assert
-        act.Should().Throw<ArgumentNullException>().WithParameterName("secret");
+        Should.Throw<ArgumentNullException>(act).ParamName.ShouldBe("secret");
     }
 
     [Theory]
@@ -67,7 +68,7 @@ public sealed class StringSecurityTests
         bool result = Rfc4231Data.VerifyHmacSha256(Rfc4231Key, signature);
 
         // Assert
-        result.Should().BeTrue();
+        result.ShouldBeTrue();
     }
 
     [Theory]
@@ -86,7 +87,7 @@ public sealed class StringSecurityTests
         bool result = Rfc4231Data.VerifyHmacSha256(Rfc4231Key, signature);
 
         // Assert
-        result.Should().BeFalse();
+        result.ShouldBeFalse();
     }
 
     [Fact]
@@ -96,7 +97,7 @@ public sealed class StringSecurityTests
         bool result = Rfc4231Data.VerifyHmacSha256("Jeff", Rfc4231Mac);
 
         // Assert
-        result.Should().BeFalse();
+        result.ShouldBeFalse();
     }
 
     [Fact]
@@ -109,7 +110,7 @@ public sealed class StringSecurityTests
         Action act = () => payload.VerifyHmacSha256("secret", Rfc4231Mac);
 
         // Assert
-        act.Should().Throw<ArgumentNullException>().WithParameterName("payload");
+        Should.Throw<ArgumentNullException>(act).ParamName.ShouldBe("payload");
     }
 
     [Fact]
@@ -119,7 +120,7 @@ public sealed class StringSecurityTests
         Action act = () => "body".VerifyHmacSha256(null!, Rfc4231Mac);
 
         // Assert
-        act.Should().Throw<ArgumentNullException>().WithParameterName("secret");
+        Should.Throw<ArgumentNullException>(act).ParamName.ShouldBe("secret");
     }
 
     [Theory]
@@ -133,7 +134,7 @@ public sealed class StringSecurityTests
         byte[] result = hex.FromHex();
 
         // Assert
-        result.Should().Equal(expected);
+        result.ShouldBe(expected);
     }
 
     [Theory]
@@ -147,7 +148,7 @@ public sealed class StringSecurityTests
         Action act = () => hex.FromHex();
 
         // Assert
-        act.Should().Throw<FormatException>();
+        Should.Throw<FormatException>(act);
     }
 
     [Fact]
@@ -160,7 +161,7 @@ public sealed class StringSecurityTests
         Action act = () => hex.FromHex();
 
         // Assert
-        act.Should().Throw<ArgumentNullException>().WithParameterName("hex");
+        Should.Throw<ArgumentNullException>(act).ParamName.ShouldBe("hex");
     }
 
     [Theory]
@@ -175,7 +176,7 @@ public sealed class StringSecurityTests
         string result = text.ToBase64Url();
 
         // Assert
-        result.Should().Be(expected);
+        result.ShouldBe(expected);
     }
 
     [Fact]
@@ -188,7 +189,7 @@ public sealed class StringSecurityTests
         Action act = () => text.ToBase64Url();
 
         // Assert
-        act.Should().Throw<ArgumentNullException>().WithParameterName("text");
+        Should.Throw<ArgumentNullException>(act).ParamName.ShouldBe("text");
     }
 
     [Theory]
@@ -202,7 +203,7 @@ public sealed class StringSecurityTests
         byte[] fromPadded = padded.FromBase64Url();
 
         // Assert
-        fromUnpadded.Should().Equal(fromPadded);
+        fromUnpadded.ShouldBe(fromPadded);
     }
 
     [Fact]
@@ -212,7 +213,7 @@ public sealed class StringSecurityTests
         byte[] result = "-_8".FromBase64Url();
 
         // Assert
-        result.Should().Equal(0xFB, 0xFF);
+        result.ShouldBe(new byte[] { 0xFB, 0xFF });
     }
 
     [Theory]
@@ -235,7 +236,7 @@ public sealed class StringSecurityTests
         Action act = () => text.FromBase64Url();
 
         // Assert
-        act.Should().Throw<FormatException>();
+        Should.Throw<FormatException>(act);
     }
 
     [Fact]
@@ -248,7 +249,7 @@ public sealed class StringSecurityTests
         Action act = () => text.FromBase64Url();
 
         // Assert
-        act.Should().Throw<ArgumentNullException>().WithParameterName("base64Url");
+        Should.Throw<ArgumentNullException>(act).ParamName.ShouldBe("base64Url");
     }
 
     [Theory]
@@ -266,7 +267,7 @@ public sealed class StringSecurityTests
         bool result = email.IsValidEmail();
 
         // Assert
-        result.Should().BeTrue();
+        result.ShouldBeTrue();
     }
 
     [Theory]
@@ -300,7 +301,7 @@ public sealed class StringSecurityTests
         bool result = email.IsValidEmail();
 
         // Assert
-        result.Should().BeFalse();
+        result.ShouldBeFalse();
     }
 
     [Fact]
@@ -313,7 +314,7 @@ public sealed class StringSecurityTests
         bool result = email.IsValidEmail();
 
         // Assert
-        result.Should().BeFalse();
+        result.ShouldBeFalse();
     }
 
     [Fact]
@@ -326,7 +327,7 @@ public sealed class StringSecurityTests
         bool result = email.IsValidEmail();
 
         // Assert
-        result.Should().BeTrue();
+        result.ShouldBeTrue();
     }
 
     [Fact]
@@ -339,7 +340,7 @@ public sealed class StringSecurityTests
         bool result = email.IsValidEmail();
 
         // Assert
-        result.Should().BeFalse();
+        result.ShouldBeFalse();
     }
 
     [Fact]
@@ -353,8 +354,8 @@ public sealed class StringSecurityTests
         bool result = email.IsValidEmail();
 
         // Assert
-        email.Length.Should().BeGreaterThan(254);
-        result.Should().BeFalse();
+        email.Length.ShouldBeGreaterThan(254);
+        result.ShouldBeFalse();
     }
 
     [Theory]
@@ -369,7 +370,7 @@ public sealed class StringSecurityTests
         bool result = url.IsValidUrl();
 
         // Assert
-        result.Should().BeTrue();
+        result.ShouldBeTrue();
     }
 
     [Theory]
@@ -393,7 +394,7 @@ public sealed class StringSecurityTests
         bool result = url.IsValidUrl();
 
         // Assert
-        result.Should().BeFalse();
+        result.ShouldBeFalse();
     }
 
     [Theory]
@@ -414,7 +415,7 @@ public sealed class StringSecurityTests
         bool result = url.IsValidUrl();
 
         // Assert
-        result.Should().BeFalse();
+        result.ShouldBeFalse();
     }
 
     [Theory]
@@ -429,7 +430,7 @@ public sealed class StringSecurityTests
         bool result = url.IsValidUrl();
 
         // Assert
-        result.Should().BeFalse();
+        result.ShouldBeFalse();
     }
 
     [Theory]
@@ -443,7 +444,7 @@ public sealed class StringSecurityTests
         bool result = url.IsValidUrl();
 
         // Assert
-        result.Should().BeFalse();
+        result.ShouldBeFalse();
     }
 
     // The surrogates are built at run time: xUnit would turn a lone surrogate in InlineData text into U+FFFD.
@@ -461,7 +462,7 @@ public sealed class StringSecurityTests
         bool result = url.IsValidUrl();
 
         // Assert
-        result.Should().BeFalse();
+        result.ShouldBeFalse();
     }
 
     [Fact]
@@ -474,7 +475,7 @@ public sealed class StringSecurityTests
         bool result = url.IsValidUrl();
 
         // Assert
-        result.Should().BeFalse();
+        result.ShouldBeFalse();
     }
 
     [Fact]
@@ -487,7 +488,7 @@ public sealed class StringSecurityTests
         bool result = url.IsValidUrl();
 
         // Assert
-        result.Should().BeFalse();
+        result.ShouldBeFalse();
     }
 
     [Theory]
@@ -499,7 +500,7 @@ public sealed class StringSecurityTests
         bool result = url.IsValidUrl();
 
         // Assert
-        result.Should().BeTrue();
+        result.ShouldBeTrue();
     }
 
     [Theory]
@@ -514,7 +515,7 @@ public sealed class StringSecurityTests
         bool result = url.IsValidUrl();
 
         // Assert
-        result.Should().BeTrue();
+        result.ShouldBeTrue();
     }
 
     [Theory]
@@ -533,7 +534,7 @@ public sealed class StringSecurityTests
         bool result = url.IsValidUrl();
 
         // Assert
-        result.Should().BeFalse();
+        result.ShouldBeFalse();
     }
 
     [Theory]
@@ -547,7 +548,7 @@ public sealed class StringSecurityTests
         bool result = url.IsValidUrl();
 
         // Assert
-        result.Should().BeFalse();
+        result.ShouldBeFalse();
     }
 
     [Theory]
@@ -563,7 +564,7 @@ public sealed class StringSecurityTests
         bool result = url.IsValidUrl();
 
         // Assert
-        result.Should().BeTrue();
+        result.ShouldBeTrue();
     }
 
     // Each case hides text in tag characters (U+E0000 + the ASCII code), which renders as nothing.
@@ -586,7 +587,7 @@ public sealed class StringSecurityTests
         bool result = url.IsValidUrl();
 
         // Assert
-        result.Should().BeFalse();
+        result.ShouldBeFalse();
     }
 
     [Theory]
@@ -606,7 +607,7 @@ public sealed class StringSecurityTests
         bool result = url.IsValidUrl();
 
         // Assert
-        result.Should().BeFalse();
+        result.ShouldBeFalse();
     }
 
     [Theory]
@@ -619,7 +620,7 @@ public sealed class StringSecurityTests
         bool result = url.IsValidUrl();
 
         // Assert
-        result.Should().BeFalse();
+        result.ShouldBeFalse();
     }
 
     [Theory]
@@ -634,7 +635,7 @@ public sealed class StringSecurityTests
         bool result = url.IsValidUrl();
 
         // Assert
-        result.Should().BeTrue();
+        result.ShouldBeTrue();
     }
 
     // A combining mark that is not a virama (such as the acute accent U+0301) does not allow a joiner in the host;
@@ -650,7 +651,7 @@ public sealed class StringSecurityTests
         bool result = url.IsValidUrl();
 
         // Assert
-        result.Should().BeFalse();
+        result.ShouldBeFalse();
     }
 
     [Theory]
@@ -663,7 +664,7 @@ public sealed class StringSecurityTests
         bool result = url.IsValidUrl();
 
         // Assert
-        result.Should().BeTrue();
+        result.ShouldBeTrue();
     }
 
     [Theory]
@@ -678,7 +679,7 @@ public sealed class StringSecurityTests
         bool result = url.IsValidUrl();
 
         // Assert
-        result.Should().BeFalse();
+        result.ShouldBeFalse();
     }
 
     [Theory]
@@ -693,7 +694,7 @@ public sealed class StringSecurityTests
         bool result = url.IsValidUrl();
 
         // Assert
-        result.Should().BeTrue();
+        result.ShouldBeTrue();
     }
 
     [Fact]
@@ -706,7 +707,7 @@ public sealed class StringSecurityTests
         bool result = url.IsValidUrl();
 
         // Assert
-        result.Should().BeTrue();
+        result.ShouldBeTrue();
     }
 
     [Theory]
@@ -722,7 +723,7 @@ public sealed class StringSecurityTests
         bool result = iban.IsValidIban();
 
         // Assert
-        result.Should().BeTrue();
+        result.ShouldBeTrue();
     }
 
     [Theory]
@@ -747,7 +748,7 @@ public sealed class StringSecurityTests
         bool result = iban.IsValidIban();
 
         // Assert
-        result.Should().BeFalse();
+        result.ShouldBeFalse();
     }
 
     [Theory]
@@ -764,7 +765,7 @@ public sealed class StringSecurityTests
         bool result = json.IsValidJson();
 
         // Assert
-        result.Should().BeTrue();
+        result.ShouldBeTrue();
     }
 
     [Theory]
@@ -782,7 +783,7 @@ public sealed class StringSecurityTests
         bool result = json.IsValidJson();
 
         // Assert
-        result.Should().BeFalse();
+        result.ShouldBeFalse();
     }
 
     [Fact]
@@ -795,7 +796,7 @@ public sealed class StringSecurityTests
         bool result = json.IsValidJson();
 
         // Assert
-        result.Should().BeFalse();
+        result.ShouldBeFalse();
     }
 
     [Theory]
@@ -807,7 +808,7 @@ public sealed class StringSecurityTests
         bool result = url.IsValidUrl();
 
         // Assert
-        result.Should().BeTrue();
+        result.ShouldBeTrue();
     }
 
     [Theory]
@@ -820,7 +821,7 @@ public sealed class StringSecurityTests
         bool result = url.IsValidUrl();
 
         // Assert
-        result.Should().BeFalse();
+        result.ShouldBeFalse();
     }
 
     [Fact]
@@ -833,6 +834,6 @@ public sealed class StringSecurityTests
         bool result = url.IsValidUrl();
 
         // Assert
-        result.Should().BeFalse();
+        result.ShouldBeFalse();
     }
 }
